@@ -1,8 +1,8 @@
 # MazeRunner v5.4.5 graphics design
 
-Start with the design philosophy and the first Figma task if you are contributing art. For implementation details, use the renderer and integration reference below. Section 8 proposes a workflow for future collaboration with Figma designers. [Production source](src/) · [Screenshot catalogue](04-Build-Test-and-Reproduce.md)
+**Designers** can go straight to the [complete Figma brief](#figma-brief-for-a-complete-redraw). It covers all the screens and characters, with a starter pack, worked examples and a handoff checklist. The visual principles below explain which details players rely on.
 
-**Where artwork goes in v5.4.5.** The existing Figma starter still matches all twelve drawings. For a first contribution, send one goblin frame with the reference image beside it. The developer can change [the indexed drawing](src/graphics/Sprites.hpp) and [its colours](src/graphics/Geometry.cpp) independently of monster behaviour. Menu positions live in [UiState.cpp](src/ui/UiState.cpp), text and panels in [UiRenderer.cpp](src/ui/UiRenderer.cpp), and letter shapes in [Font.cpp](src/ui/Font.cpp). Section 4 has direct links to each edit point.
+**Developers** can start at [the rendering reference](#1-existing-graphics-implementation). Sections 1–7 cover implementation and tests. Section 8 preserves the proposed Figma collaboration roadmap.
 
 ## Original design philosophy
 
@@ -16,27 +16,152 @@ A player looking at a crowded maze needs to answer three questions quickly: Wher
 
 **Let the player trust what they see and click.** The knight’s bob and a creature’s hover give the pieces life while their positions still read as single grid cells. Keep each actor’s footprint and the player marker readable beside walls. Apply the same principle to menus: the visible button should occupy the area that responds to a click, and a keyboard player should be able to see which button has focus. The original guide includes single-file pixel art, texture sheets and 3D characters as different redesign paths. The exercise below uses the art pipeline that ships with v5.4.5.
 
-## First Figma task: redraw one goblin
+## Figma brief for a complete redraw
 
-**Deliver one editable Figma frame and one file named `goblin.png`.** The frame lets another designer adjust your work. The PNG is the finished picture the developer converts for the game. Everything in this exercise can be done in Figma.
+**Your job is to design what the player sees.** Redraw the menus, in-game controls, player, exit and ten creatures. Show how stone, paths and markers look together. The developer will make the buttons work, build the maze, move the characters and put your art into the game. You can finish the entire assignment in Figma.
 
-[Download the Figma starter ZIP](design/MazeRunner-v5.4.4-Figma-starter.zip). If GitHub opens a file page, choose **Download raw file**. Unzip the download. Open `reference/goblin.png` to see the starting artwork. A *pixel* is one square of color. This picture is 20 pixels across and 20 down. The empty border counts toward those dimensions.
+[Download the Figma starter pack](design/MazeRunner-v5.4.5-Figma-starter.zip) · [See the current setup](artifacts/screenshots/setup.png) · [See a chase](artifacts/screenshots/hud.png) · [Meet the cast](artifacts/screenshots/monsters.png)
 
-1. **Make the canvas.** Open a Figma Design file. Press **F** for the Frame tool and draw a frame. In the right panel set **W** and **H** to **20**. Double-click the frame name in Layers and type `goblin`. Remove the frame’s background fill and enable **Clip content**. A *frame* is the box that sets the size of the exported image.
-2. **Bring in the editable drawing.** Drag `editable/goblin.svg` into the design file. In the Layers panel, drag the imported layer under `goblin` so it is indented inside the frame. Keep it at the original size. Compare the placement with `reference/goblin.png`: the top and bottom rows should be empty. If the art shifted when imported, place the reference inside the frame at X=0, Y=0, W=20, H=20, align the artwork to it, then hide the reference using its eye icon. Zoom in until you can see individual squares.
-3. **Change one feature.** Try lengthening the left ear by one green pixel. Press **R** for Rectangle, draw a square, set W=1 and H=1, and give it the same green fill as the adjoining ear pixel. Use whole-number X and Y values so the edges stay sharp. Keep the four gold eye pixels in this master. The game recolors those pixels for each monster state. Look at `examples/goblin-states.png` to see the same face roaming, searching and hunting from left to right.
-4. **Export the drawing.** In Layers select the outer **goblin** frame. Under **Export** in the right panel, add an export setting, select **PNG** and **1×**, then select **Export goblin**. Open the PNG’s file information: the expected size is **20 × 20**. A 40 × 40 export means the scale was 2×. A cropped export usually means only the artwork was selected. A solid background means a frame fill or reference layer is still visible. [Figma export help](https://help.figma.com/hc/en-us/articles/360040028114-Export-static-designs-from-Figma)
-5. **Hand it over.** Compare the PNG on both light and dark backgrounds and look at it at actual size. Copy a link to the editable frame with access for the project team. Send the link, PNG and one sentence describing the change, such as “Extended the left ear by one pixel and kept the foot position.” The developer converts the PNG into the game’s palette and checks the result in play.
+**Start with a small review.** Show one redesigned Setup screen, a knight and a goblin side by side, and a corner of the maze with both characters in it. Ask the reviewer to point to the player, identify the selected difficulty and find the button to start. If any answer takes a second look, fix that before drawing the other nine creatures. Once the style is agreed, use the full checklist below.
 
-### If you were assigned a wall, button or letter
+### What to send at the end
 
-| Asset | First exercise | What to hand over |
+Send **one editable Figma link and one ZIP**. This is a suggested handoff for a full redraw. For this game, keep each character drawing at 20 × 20 pixels. The folder names and review boards below are a way to keep the work easy to check.
+
+| Inside your ZIP | What goes there | Size of each exported PNG |
 |---|---|---|
-| Stone wall | Use a screenshot of one corner. Mark the north edge with an arrow, duplicate the view and make that edge brighter in the second drawing. Look at both from a distance. | Editable frame plus a PNG showing before and after, with a color swatch beside the arrow. The developer applies it to the procedural wall material. |
-| Start button | On a 1000×760 frame, place ENTER THE MAZE at X=50, Y=658, W=500, H=56. Draw four versions: ready to click, selected by keyboard, being pressed, and unavailable. Check that the label fits all four. | Frame link and proposed bounds. The starter’s `examples/start-button.csv` shows how to record the position and size. |
-| Capital A | Open `examples/glyph-A.svg`. Draw inside five columns and seven rows. Place a copy beside another letter with a one-pixel gap to check spacing. | Frame link and a transparent 5×7 PNG named `glyph-A.png`. The developer converts its filled squares into the game's font data. |
+| **Characters** | 12 separate drawings with transparent backgrounds. Use the exact names in the cast list below. | 20 × 20 pixels |
+| **Screens** | 10 complete screen previews, from `01-setup.png` to `10-caught.png`. Use the names in the screen list. | 1000 × 760 pixels |
+| **Review** | Four boards named `controls.png`, `cast.png`, `world.png` and `sizes.png`. Their contents are described below. | Choose a frame size that fits the content. Export at 1× with readable labels. |
 
-For a first sprite assignment, you can stop here. The sections below preserve the renderer specification, integration instructions and longer-term redesign options for the development team.
+That makes **26 PNGs** for the standard handoff. Only the 12 character files go through the game's artwork conversion. Screen previews show how the developer should assemble the interface. The four boards explain variations and behavior. Keep the editable originals in Figma. You can leave programming, spreadsheets, file conversion and testing the game to the developer.
+
+### Set up your Figma file
+
+1. Unzip the starter pack. Open **OPEN-FIRST.html** in a browser to see the reference sheets. Keep the folders together. The pack contains SVGs you can drag into Figma and PNGs of the running game.
+2. Create a Figma Design file. Use six named sections on one page, or separate pages if you prefer. Label them **Start**, **Components**, **Screens**, **Characters**, **World** and **Review**. In Start, record the date, what is approved and anything still undecided.
+3. Set the file's color profile to **sRGB**. Put reference images on locked layers. Keep your redesigned layers above them. Name layers by what they do, such as **Start button**, **Difficulty selected** or **Eyes**.
+4. On Screens, make a **1000 × 760** frame. Drag `layouts/01-setup.svg` into it at X 0, Y 0, width 1000, height 760. Lock this guide, then build your own components over it. The guide's lettering is made of shapes. Copy the words from `Screen-copy.txt` into editable text layers. Hide the guide to check that your design stands on its own.
+5. Use the ten layouts as size and spacing references. The area labeled **MAZE PREVIEW** is a placeholder. Fill it with a crop of the playfield from `captures/hud.png` or your new maze example. Remove the placeholder label. Keep the game's controls out of the crop so they don't appear twice.
+
+### A. Draw ten screen previews
+
+These are ten moments in one game. Reuse the same components and duplicate frames for changes of state. The **HUD** is the strip that shows the player's time, steps and danger level during play.
+
+| Frame and export name | What the player must be able to see |
+|---|---|
+| `01-setup` | Title and version, three difficulty cards with two short descriptions each, Small / Standard / Large presets, Width, Height and Monsters fields with minus and plus buttons, ten monster slots, run summary, knight, instructions, **Enter the Maze** and **Quit**. Show Medium, width 31, height 21 and five monsters. None of the square presets is selected. |
+| `02-error` | Duplicate Setup. Type **999** in Width. Show **WIDTH MUST BE BETWEEN 5 AND 501.**, **CHECK SETTINGS** in the summary and a visibly unavailable start button. Keep the field easy to find and fix. |
+| `03-loading` | Center the knight above **CARVING YOUR MAZE...** and **PREPARING PATHS AND MONSTERS**. This is a short wait with no choices or percentage. |
+| `04-ready` | Show the maze, knight, exit, **MOVE OR PRESS G TO START**, **AUTO-SOLVE: OFF**, **PAUSE** and the bottom keyboard hints. The clock has yet to start. |
+| `05-playing` | Show elapsed time, difficulty, steps, **NORMAL**, the M number, RADIO count and search area. Turn auto-solve on and draw the normal route. Leave the alert space empty for a quiet moment. |
+| `06-search` | Show **5 SEARCHING** in orange. Show one creature looking down a passage with a small amber diamond on that side. Keep the eyes and the diamond separate. |
+| `07-hunt` | Match the [busy example](artifacts/screenshots/hud.png). Fit **BACKSTAGE M57**, **RADIO 2**, **21X25**, **MEDIUM**, **12.4 S**, **114 STEPS** and **3 HUNTING**. Hunting takes priority over searching in the alert space. Show a risky amber route. |
+| `08-paused` | Keep the maze and status visible behind an opaque panel. Show **PAUSED**, **TAKE A BREATHER.**, **RESUME**, **NEW GAME** and **QUIT**. Resume has keyboard focus. Hide the two live play buttons. |
+| `09-escaped` | **YOU ESCAPED!**, time in seconds, steps, **PLAY AGAIN**, **CHANGE SETUP**, **QUIT**. Give Play Again the strongest emphasis and keyboard focus. |
+| `10-caught` | Reuse the result layout. Change the heading to **CAUGHT!** and show a different time and step count. Make the outcome clear even in grayscale. |
+
+![Current Setup screen with difficulty cards, numeric fields, monster slots and summary](artifacts/screenshots/setup.png)
+
+### B. Build reusable controls and show how they change
+
+On **Components**, make each control once and reuse copies linked to that original. On **Review**, arrange the examples below in labeled rows on the **controls** board. You only need one example of a shared style for each state.
+
+| Row | What to draw side by side |
+|---|---|
+| Main and secondary buttons | Use **ENTER THE MAZE** and **QUIT**. Show resting, pointer over, keyboard focus and pressed. Add an unavailable version of Enter the Maze. Keep the same outer size in every state. |
+| Difficulty cards and presets | Show selected, unselected, hover and focus. Include **Medium selected while High has keyboard focus**. A persistent underline can show the choice while an outline shows where the next key press will go. |
+| Number fields and steppers | Show normal, selected text ready to replace, typing, empty and invalid. Draw the separate minus and plus buttons. Test 5, 31, 501 and 999. An even width of 20 becomes 21 in the summary. |
+| Monster slots and messages | Show 0, 5 and 10 occupied slots. Leave room for **HEIGHT MUST BE BETWEEN 5 AND 501.**, **MONSTERS MUST BE BETWEEN 0 AND 10.** and **COULD NOT CREATE MAZE. TRY A SMALLER SIZE.** in the same message area, one at a time. |
+| In-game controls and status | Show auto-solve on and off, Pause, the start prompt, NORMAL / RELIEF / BACKSTAGE, and the quiet / searching / hunting alternatives. Try **M100**, **RADIO 123** and **10 SEARCHING** for fit. Keep the written labels visible alongside color. |
+| Color and type | Label swatches for surface, panel, text, muted text, focus, selection, success, warning and error. Show heading, button, field, helper and HUD text with font name, weight, size, line spacing, letter spacing and color. Include a long label at its intended size. |
+
+**Worked example.** In the Setup frame, draw a 500 × 56 rectangle at X 50, Y 658. Center **ENTER THE MAZE** inside. Turn it into a component, duplicate it for the other states and keep the entire rectangle clickable. On the board, outline the click area in a contrasting color and add a note such as “Enter starts loading when all three numbers are valid.” Keep the outline and note off the finished screen. If you move the button, show its new position, including the click area.
+
+Use these current positions as a starting point. X is the distance from the left of the outer frame and Y is the distance from the top. All measurements are in Figma pixels.
+
+| Element | X, Y | Width × height |
+|---|---|---|
+| Low, Medium, High | 50, 158 · 272, 158 · 494, 158 | 206 × 116 each |
+| Run summary | 730, 158 | 220 × 556 |
+| Enter the Maze / Quit | 50, 658 · 568, 658 | 500 × 56 · 132 × 56 |
+| Top status strip | 18, 16 | 964 × 62 |
+| Auto-solve / Pause | 560, 22 · 836, 22 | 260 × 48 · 130 × 48 |
+| Maze area at the design size | 0, 94 | 1000 × 608 |
+| Bottom hints | 18, 711 | 964 × 35 |
+| Pause / result panels | 284, 224 | 440 × 332 · 440 × 396 |
+
+Keep important text and controls outside the maze during play. Pause and result panels intentionally cover part of it. The current lettering uses a tiny block alphabet. A new font can communicate your visual direction. Mark it as a proposed change and include the font family and a link to its source. You can leave individual letter drawings out unless a new pixel alphabet is part of the assignment.
+
+### C. Draw the knight, exit and ten creatures
+
+The characters in this version are small flat drawings that face the player. Each **master** is the one drawing the game uses. Put the shading, shine, cloth, fur or stone markings directly into that drawing. One facing per character is enough. The game handles turning and hovering, and draws the blue player ring.
+
+![The knight, exit and ten monsters together in the game](artifacts/screenshots/monsters.png)
+
+| Exact filename | What should still read at a tiny size |
+|---|---|
+| `knight.png` | A clear helmet and plume, with a distinct shield side. Leave the blue ring out of the file. |
+| `exit.png` | A green doorway with an open center. Keep the opening easy to see beside a gray wall. |
+| `goblin.png` | Wide pointed ears and a compact body. |
+| `demon.png` | Two high horns and broad shoulders. Separate the horn tips from the head. |
+| `wraith.png` | A hood and tapering, floating hem. Leave air between the hanging edges. |
+| `skeleton.png` | A pale skull, thin limbs and visible gaps between bones. |
+| `slime.png` | A low, broad mound with a simple highlight. |
+| `bat.png` | Outstretched wings with clear gaps under the tips. |
+| `spider.png` | Thin separated legs around a central body. Keep it distinct from the bat. |
+| `stone-golem.png` | A squared head, heavy fists and a wide stance. |
+| `evil-eye.png` | One dominant floating eye. Keep the central pupil readable. |
+| `mushroom.png` | A broad cap and narrow stem. Separate the cap from the face. |
+
+**Try one goblin first.** The same process works for the other eleven pieces.
+
+1. Make a frame named **goblin**, width **20**, height **20**. Remove its background fill, turn on Clip content and zoom in until you see individual pixels. Set a 1-pixel square grid. The empty space around the ears and feet is part of the drawing.
+2. Place `reference/goblin.png` at X 0, Y 0 and size 20 × 20. Lock it. Drag in `editable/goblin.svg` and align it to the reference. If the import trimmed empty space, line up the ears and feet with the PNG before you start. Hide the reference.
+3. Lengthen one ear by a single green square. Use rectangles with whole-number positions and dimensions. Draw solid squares at full opacity or leave them empty. Avoid strokes, blur, shadows, gradients and half-transparent edge pixels. Keep the body centered so it stays put when flipped.
+4. Keep the goblin's four gold eye squares together on an **Eyes** layer. Use the same layer name on every monster, even if the number of eye squares differs. Use **#FFD43B** only where the game should change the color. Use **#FFD46E** for permanent yellow trim.
+5. Duplicate the goblin for the **cast** board. Leave the first copy gold for roaming. Recolor only Eyes to **#FF851A** for searching and **#FF1F14** for hunting. Place them in that order. The starter's `examples/goblin-states.png` shows the result. Only the roaming version belongs in Characters.
+6. Hide guides and references. Select the **outer frame** and export PNG at **1×**. Check its file information for **20 × 20**. A 40 × 40 file was exported at 2×. A smaller file usually means you exported the visible shapes. A white square around the drawing means a background is still visible.
+
+![One goblin with gold roaming eyes, orange searching eyes and red hunting eyes](design/goblin-states.png)
+
+**Color sheet.** Use the starter swatches below for the twelve masters, plus the gold eye color above. Pick from the editable art or paste the hex values into Figma. A screenshot can shift colors. If you want a new palette, put it on a separate proposal board for approval before repainting the cast.
+
+| Family | Current drawing colors |
+|---|---|
+| Ink, steel, shine, bone | `#0B0D11` · `#4A596E` · `#DBEBF7` · `#F0DEAB` |
+| Yellow, ochre, brown, blue | `#FFD46E` · `#D19430` · `#733B1F` · `#3066DE` |
+| Red, dark red, green, dark green | `#F53036` · `#8C0F1F` · `#66C745` · `#2B6321` |
+| Purple, dark purple, cyan, dark cyan | `#B54AC4` · `#5C1C6E` · `#52BAD6` · `#245782` |
+
+On the **cast** board, put the knight and exit at the top. Below, make ten rows, one per monster, with columns for roaming, searching and hunting. Show all twelve originals at **actual size** as well as a larger view at **8×**. Try them on a light background and a near-black one. Flip a copy sideways to check for a jump. Use the same artwork for the little monster slots on Setup.
+
+### D. Show the maze, textures and markers
+
+On **world**, draw a short L-shaped wall beside a black passage. Show a top view and a view tilted like the [game screenshot](artifacts/screenshots/game.png). Mark the top face, bright rim and darker sides with swatches. Label the north edge. Show the same corner with simplified shading at a small size. A player must be able to tell a wall crack from a route they can walk through.
+
+Add a small scene with the knight, a monster and the exit. Show the blue ring under the knight, a normal route, an amber risky route and the small amber diamond on the side a monster is checking. A useful comparison shows that diamond above, below, left and right of the same creature. Keep the ring, path and diamond on independent layers so they can move separately from the drawings.
+
+**If the assignment says “textures” or “models.”** In this version, character surface detail lives inside each 20 × 20 picture and walls use colored faces. The character files and world board cover that work. For a proposed painted wall, add a **32 × 32** top tile, a side tile and a **3 × 3** repeat preview so seams are visible. For a proposed 3D character, show front, side and back views at the same height on a common foot line, plus a three-quarter color view and material swatches. Label these **Concept only**. A modeler can use the drawings to build the 3D object later. Neither extra is part of the 26-file handoff.
+
+### E. Check sizes and deliver
+
+On **sizes**, compare Setup and the busiest in-game display in **800 × 600**, **1600 × 900** and **600 × 1000** frames. Scale the whole interface proportionally and center it. The portrait frame is a stress test. On a 1600 × 900 frame the interface is about 1184 pixels wide with 208 pixels on each side. The maze can fill the extra width. Show the controls over a crowded maze at fit zoom and close up. Use the starter's small, wide, portrait and zoom captures for comparison.
+
+Before sending, hide the guides, open the exported images and check the following.
+
+- [ ] All ten screen previews have the same outer size. No placeholder text or measurement arrows remain.
+- [ ] The selected difficulty and the keyboard focus are easy to tell apart. An invalid width visibly blocks starting.
+- [ ] HUD text leaves room for the buttons. The player, doorway and risky route are recognizable at small size.
+- [ ] Characters contains exactly twelve transparent 20 × 20 PNGs. Only monster eyes change between the three preview columns.
+- [ ] The four boards explain the controls, cast, world and size checks. New ideas are labeled separately.
+- [ ] The Figma link opens for the intended team and gives the developer access to inspect and export the approved frames. Keep the source editable and mark the current revision clearly.
+
+**Example handoff message**
+
+> MazeRunner redraw 01 is ready for review. The approved frames are linked on the Start page. The ZIP contains 12 characters, 10 screens and four review boards. I moved Pause 12 pixels left and marked the new click area on Controls. The painted stone sample is an optional concept. Please check the monster eyes and button focus in the game.
+
+**Your design handoff ends here.** The remaining sections are for the developer who will translate the artwork into the game. Section 8 describes future improvements to that process.
 
 ## 1. Existing graphics implementation
 
@@ -133,7 +258,7 @@ The embedded bitmap font stores seven five-bit rows per glyph. Most labels upper
 
 ## 3. Technical reference for the full art pipeline
 
-A contributor can replace any shipped sprite or glyph by delivering its indexed grid. Walls and menus are drawn by C++ from numeric specifications. The game opens no artwork directory at startup. Choose the deliverable in this table before drawing so that the artist and integrator agree on what can actually ship in v5.4.5.
+The developer converts the approved Figma frames and PNGs into the values used by the game. These tables, masks and source edits are engineering tasks. The artist supplies the editable file and the exports listed in the brief.
 
 | Asset | Full integration materials (developer prepares numeric formats) | Developer integration point |
 |---|---|---|
@@ -145,7 +270,7 @@ A contributor can replace any shipped sprite or glyph by delivering its indexed 
 
 ### Build the character masters
 
-Create three pages named **Masters**, **State previews** and **Handoff** in the Figma file. On Masters, make a 20×20 **frame** for each asset, disable its background fill, enable clipping and set a square layout grid of one pixel. Put the frame and child rectangles on integer coordinates. Use 1×1 filled rectangles or merged rectangles of the same color, with no strokes, blur, shadows or fractional transforms. Turn on the pixel grid when zoomed in. A larger presentation frame can display a scaled instance; export the original master. [Figma zoom and pixel grid](https://help.figma.com/hc/en-us/articles/360041065034-Adjust-your-zoom-and-view-options)
+Use the **Characters** section of the shared Figma file and the exported 20 × 20 PNGs. Check whole-pixel alignment and transparent margins against the reference images. The review board contains enlarged copies and color variations. Use the original roaming masters for conversion.
 
 Name the masters `knight`, `exit`, `goblin`, `demon`, `wraith`, `skeleton`, `slime`, `bat`, `spider`, `stone-golem`, `evil-eye` and `mushroom`. Use top-to-bottom rows and left-to-right columns, indices 0–19. Compare to the current master before shifting the baseline. In world units the box is 0.88 cells wide, centered on the cell’s horizontal midpoint, with the foot line at row-coordinate +0.82. Bottom-row pixels have zero local height. An off-center new pose will jump horizontally when mirrored. The renderer applies mirroring, bobbing and hover, so deliver one canonical facing per asset for the current build. Distinguish a bat from a wraith and a golem from a slime first by their outer contour at 1×.
 
@@ -164,7 +289,7 @@ Use named sRGB color styles corresponding to the palette below. Values are an in
 | `E` | `#FFD43B` | `E / Searching` | `#FF851A` |
 | `E / Hunting` | `#FF1F14` | `.` | `transparent` |
 
-In Figma select each master frame, add a **PNG / 1×** export setting and export with its frame name. Verify that the file is really 20×20 RGBA, transparent outside the figure, at the intended sRGB values. Exporting only the visible layer group can trim the transparent border and change the pivot. Keep state variants and enlarged inspection images in a separate preview directory. The integrator needs the editable Figma file or shared source, the canonical PNGs and the indexed rows below. A flattened PDF of the board is suitable for comments only. [Figma static export](https://help.figma.com/hc/en-us/articles/360040028114-Export-static-designs-from-Figma) · [Export settings and color profiles](https://help.figma.com/hc/en-us/articles/13402894554519-Export-formats-and-settings-for-static-designs)
+In Figma select each master frame, add a **PNG / 1×** export setting and export with its frame name. Verify that the file is really 20×20 RGBA, transparent outside the figure, at the intended sRGB values. Exporting only the visible layer group can trim the transparent border and change the pivot. Keep state variants and enlarged inspection images in a separate preview directory. The integrator generates the indexed rows below from the canonical PNGs. A flattened PDF of the board is suitable for comments only. [Figma static export](https://help.figma.com/hc/en-us/articles/360040028114-Export-static-designs-from-Figma) · [Export settings and color profiles](https://help.figma.com/hc/en-us/articles/13402894554519-Export-formats-and-settings-for-static-designs)
 
 ### Convert a master into a source-ready sprite
 
@@ -219,21 +344,21 @@ Draw one annotated orthographic cap, four exposed sides and a three-tile corner 
 }
 ```
 
-This example records the current material in a designer-readable form. Hand over proposed changes in a similarly labeled `stone-style.json` and mark the affected faces in the Figma frame. The developer applies them in C++. For a future texture-loader proposal, a useful proof asset is a seamless 32×32 opaque sRGB PNG for the top, with separate side family, a 3×3 repeat preview and orientation labels. Those dimensions are a proposed design contract. Paint the tile edges to match, specify nearest-neighbor sampling, and decide with the renderer developer whether face tint multiplies the painted color. UVs, texture storage and sampler state are prerequisites for displaying it.
+This example records the current material. The developer can record proposed changes in `stone-style.json` using the annotated faces on the World board. The developer applies them in C++. For a future texture-loader proposal, a useful proof asset is a seamless 32×32 opaque sRGB PNG for the top, with separate side family, a 3×3 repeat preview and orientation labels. Those dimensions are a proposed design contract. Paint the tile edges to match, specify nearest-neighbor sampling, and decide with the renderer developer whether face tint multiplies the painted color. UVs, texture storage and sampler state are prerequisites for displaying it.
 
-### Hand off the interface and font
+### Translate the interface and font into game data
 
-Start a 1000×760 logical frame. Reconstruct Setup, Loading, Playing/HUD, Paused and both Result outcomes from the reference captures. Build button and numeric-field components with default, focus, pressed and disabled variants; also draw the invalid-value state and the pre-first-move hint. For each interactive control export a table with its existing widget ID, parent screen, top-left logical coordinates, width, height, text scale, alignment and focus order. Use actual production labels, including the longest radio footprint, counters and the numeric version string. Present read-only panels and clickable controls as separate layers so engineers can map them to their owners. Overlay each proposed hit rectangle on the visible button to catch alignment errors.
+For integration, derive the control table from the approved 1000 × 760 frames and the Controls board. Record the widget ID, parent screen, logical bounds, text scale, alignment and focus order. Compare drawn and clickable bounds in each state. Test the pre-move prompt, both outcomes, invalid input, the longest radio footprint, counters and version label.
 
 Test the composition in an 800×600 minimum-size frame, a wide frame and a portrait frame. For a framebuffer of size $W,H$, UI scale is $s=\min(W/1000,H/760)$ and the content offset is $((W-1000s)/2,(H-760s)/2)$. Use centered, uniform scale in these preview instances. At 1600×900, $s=900/760$ and the side margins are about 208 pixels each. Include a 2× framebuffer preview of one button with the same logical hit target, plus a zoomed-out HUD over a 101×101 map. A HUD label that passes on a blank canvas may disappear over bright wall tops. [Setup](artifacts/screenshots/setup.png) · [Portrait](artifacts/screenshots/setup-portrait.png) · [High-zoom view](artifacts/screenshots/zoom.png)
 
-For the font, use a frame of five columns by seven rows for each supported glyph. Keep the sixth advance column empty. Deliver rows as seven integers 0–31, top first, with the leftmost pixel as bit 4. For example the current capital A is `[14,17,17,31,17,17,17]`; its crossbar 31 fills all five columns. Include A–Z, digits, the punctuation handled by `ui_glyph`, space, the question-mark fallback and the supported lowercase suffix letters. Supply a proof reading `BACKSTAGE M100`, `V5.4.5` and `21X25`, at actual text scale. A TTF can accompany a concept board, but replacing the runtime font needs these masks or a separate font rasterization feature.
+If a font change is approved, the developer converts each glyph to five columns by seven rows. Keep the sixth advance column empty. Encode each glyph as seven integers 0–31, top first, with the leftmost pixel as bit 4. For example the current capital A is `[14,17,17,31,17,17,17]`; its crossbar 31 fills all five columns. Include A–Z, digits, the punctuation handled by `ui_glyph`, space, the question-mark fallback and the supported lowercase suffix letters. Supply a proof reading `BACKSTAGE M100`, `V5.4.5` and `21X25`, at actual text scale. A TTF can accompany a concept board, but replacing the runtime font needs these masks or a separate font rasterization feature.
 
 Before sign-off, run the build and offscreen render/app suites. Compare the monster roster, zoom, setup-wide, setup-small and HUD captures. Look for a mismatched eye role, trimmed pivot, white seam, invisible scan direction, clipped glyph, or control whose click area disagrees with its visible frame. For a purely visual edit, repeat a fixed headless run and compare its simulation outcome and counters. [Build, reproduction and screenshot catalogue](04-Build-Test-and-Reproduce.md)
 
 ## 4. Redesign path A: keep the embedded art pipeline
 
-This is the smallest engineering change for a graphic designer's first pass. Keep all simulation code and the appearance registry order intact. Redraw each sprite on an exact 20×20 canvas using the existing palette, preserving a common foot position and the knight's approximate cell footprint. Replace the twenty corresponding string rows. Each row must contain exactly twenty symbols, and every symbol must be in `valid_sprite`'s whitelist. Compile-time assertions catch malformed dimensions and unknown symbols before the game runs.
+This implementation path preserves the current artwork format. Keep all simulation code and the appearance registry order intact. Redraw each sprite on an exact 20×20 canvas using the existing palette, preserving a common foot position and the knight's approximate cell footprint. Replace the twenty corresponding string rows. Each row must contain exactly twenty symbols, and every symbol must be in `valid_sprite`'s whitelist. Compile-time assertions catch malformed dimensions and unknown symbols before the game runs.
 
 Use silhouette to distinguish creatures before relying on color: wings, horns, eye shape, body mass, leg count, and cap outline remain meaningful at small scale. Keep intentional transparency around limbs. Reserve `E` for visible state-sensitive eye details and inspect the roaming, hunting, and searching versions. Avoid changing a shared palette entry casually: modifying `W`, for example, changes every sprite using that symbol, including UI illustrations. For new colors, update both `sprite_color` and the whitelist, then consider whether tests expecting palette ranges need a deliberate update.
 
@@ -287,7 +412,7 @@ For new assets or shader effects, extend tests around the changed contract rathe
 
 ## 8. Figma collaboration roadmap (proposed)
 
-This section proposes how future art work with Figma designers could be organized. **None of it is implemented in v5.4.5.** It keeps the current contract (20×20 indexed sprites compiled from a shared header, with no artwork loaded at runtime) and removes the manual steps that are easiest to get wrong.
+**Developer planning only.** These are ideas for automating future handoffs. The designer can complete the current brief without any of these tools. **None of it is implemented in v5.4.5.** It keeps the current contract (20×20 indexed sprites compiled from a shared header, with no artwork loaded at runtime) and removes the manual steps that are easiest to get wrong.
 
 ### Where the current handoff loses time
 
@@ -314,7 +439,7 @@ Upload the PNGs written by the EGL render suite (roster, HUD, fit zoom and setup
 
 ### 8.4 Give monster state a cue that does not depend on hue
 
-The roaming, searching and hunting eyes ([``](src/graphics/Geometry.cpp#L86)) differ only in hue. A simulation of colour-vision deficiency (Machado, Oliveira and Fernandes 2009, full severity), measured as CIEDE2000 colour differences, gives:
+The roaming, searching and hunting eyes ([eye palette](src/graphics/Geometry.cpp#L86)) differ only in hue. A simulation of colour-vision deficiency (Machado, Oliveira and Fernandes 2009, full severity), measured as CIEDE2000 colour differences, gives:
 
 | Eye colours | Normal vision | Deuteranopia | Protanopia | Tritanopia |
 |---|---:|---:|---:|---:|
@@ -322,7 +447,7 @@ The roaming, searching and hunting eyes ([``](src/graphics/Geometry.cpp#L86)) di
 | Searching vs hunting | 21.3 | 9.3 | 20.0 | 14.6 |
 | Roaming vs hunting | 48.3 | 20.3 | 36.3 | 30.7 |
 
-The eyes are only 2–4 pixels, so for players with deuteranopia, searching and hunting become hard to tell apart at fit zoom. Following "silhouette before colour", give each state its own eye shape (for example a narrow slit while hunting) or add a small head marker. Preview every state in Figma with a colour-vision simulation, and have the importer enforce a minimum simulated difference between the state colours.
+The eyes can occupy just a few pixels, so for players with deuteranopia, searching and hunting become hard to tell apart at fit zoom. Following "silhouette before colour", give each state its own eye shape (for example a narrow slit while hunting) or add a small head marker. Preview every state in Figma with a colour-vision simulation, and have the importer enforce a minimum simulated difference between the state colours.
 
 ### 8.5 Put the interface layout in one table
 

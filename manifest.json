@@ -65,8 +65,8 @@
     },
     {
       "path": ".github/README.md",
-      "bytes": 6994,
-      "sha256": "d7b95cfc6712ab3984cb261cb9cd4eeca596176c24e183abd2ca94e444a77dc2"
+      "bytes": 6977,
+      "sha256": "fd77dc8a04247d55a353fd1faf23a25a208dcf410cacf015b39506afc12f0d75"
     },
     {
       "path": ".github/workflows/validate.yml",
@@ -90,8 +90,8 @@
     },
     {
       "path": "03-Graphics-Design.md",
-      "bytes": 44964,
-      "sha256": "fa76b756dced579c1e01f91743454f70673b440067147cc7826c495796fed7dc"
+      "bytes": 56794,
+      "sha256": "8898260ff857e2a2cfc52e1001aa9b6a56b90fa0808b664496fc6bef742de509"
     },
     {
       "path": "04-Build-Test-and-Reproduce.md",
@@ -186,7 +186,7 @@
     {
       "path": "artifacts/results/documentation-audit.json",
       "bytes": 1546,
-      "sha256": "a2f6cac0f86fe2ce3b332d2557376d34ad4ecbd296b90d2226fc539f33d80fd8"
+      "sha256": "3587de829797911ae7015d502fdfa2e03d1027b74160748f5ab431b73aa8dfa0"
     },
     {
       "path": "artifacts/results/documentation-coverage.json",
@@ -429,6 +429,16 @@
       "sha256": "57b389280f2091d047f433ca545367fb5a52e327ae6bceff442a0a8723be6290"
     },
     {
+      "path": "design/MazeRunner-v5.4.5-Figma-starter.zip",
+      "bytes": 236183,
+      "sha256": "d88c326874061b1f4ef7e05865ddd15ee1fac853586923729a20bbc7253524bd"
+    },
+    {
+      "path": "design/goblin-states.png",
+      "bytes": 1379,
+      "sha256": "fb6e81ca3cbd971f999ffc539abb682cbba961646e25c1592f5747d77d8c573a"
+    },
+    {
       "path": "scripts/audit_documentation.py",
       "bytes": 11070,
       "sha256": "5c803560230cc4bf9484667364bd77d9a923edacbb55e4d8019296939f2c528b"
@@ -445,8 +455,8 @@
     },
     {
       "path": "scripts/devkit-files.txt",
-      "bytes": 4775,
-      "sha256": "4dec8e9d2aee94f6a9dd4531ae50104e1677d7c71f736040357603f251edfde3"
+      "bytes": 4843,
+      "sha256": "306742c81338db7ccf5736486b61f0d93a96a13d918e6856102f87a62d629723"
     },
     {
       "path": "scripts/package_devkit.py",

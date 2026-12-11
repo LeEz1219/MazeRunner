@@ -12,7 +12,7 @@ The setup screen offers Low, Medium, and High difficulty, a configurable monster
 
 The game, headless simulator and tests now link the same [C++17 simulation](../src/simulation/Maze.hpp). The [monster target selector](../src/ai/MonsterAI.hpp) can use clues and pack evidence without seeing the player's coordinates. The [Director](../src/ai/DirectorRadio.cpp) still sends intermittent approximate sectors. Difficulty, movement rules, seeds and encounter pacing carry forward from v5.4.4.
 
-Artists can edit [sprites](../src/graphics/Sprites.hpp), [colours and geometry](../src/graphics/Geometry.cpp), [menus](../src/ui/UiState.cpp) and [the HUD](../src/ui/UiRenderer.cpp) independently. The [graphics guide](../03-Graphics-Design.md) includes the original visual principles and proposed Figma roadmap.
+Designers can follow the [complete Figma brief](../03-Graphics-Design.md#figma-brief-for-a-complete-redraw) and [download the starter pack](../design/MazeRunner-v5.4.5-Figma-starter.zip). It includes ten screen layouts, twelve editable drawings, all eighteen game captures and an offline guide.
 
 A [paired replay comparison](../artifacts/results/replay-comparison.json) matched v5.4.4 in 3,612 cases. The suite compares sampled positions, route choices, Director state, verbose events, terrain and final outcomes.
 
