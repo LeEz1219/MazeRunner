@@ -14,21 +14,14 @@
     {
       "name": "build-headless",
       "command": [
-        "g++",
-        "src/mazerunnerV5.4.4.cpp",
-        "-std=c++17",
-        "-Wall",
-        "-Wextra",
-        "-Wpedantic",
-        "-Werror",
-        "-pthread",
-        "-O2",
-        "-DMAZERUNNER_HEADLESS",
-        "-o",
-        "build/maze-headless"
+        "python3",
+        "scripts/build_direct.py",
+        "headless",
+        "--compiler",
+        "g++"
       ],
       "exit_code": 0,
-      "seconds": 7.054,
+      "seconds": 7.067,
       "status": "passed"
     },
     {
@@ -38,7 +31,7 @@
         "--help"
       ],
       "exit_code": 0,
-      "seconds": 0.003,
+      "seconds": 0.004,
       "status": "passed"
     },
     {
@@ -55,7 +48,7 @@
         "medium"
       ],
       "exit_code": 0,
-      "seconds": 0.008,
+      "seconds": 0.003,
       "status": "passed"
     },
     {
@@ -72,26 +65,20 @@
         "medium"
       ],
       "exit_code": 0,
-      "seconds": 0.029,
+      "seconds": 0.033,
       "status": "passed"
     },
     {
       "name": "build-regressions",
       "command": [
-        "g++",
-        "tests/ui_tests.cpp",
-        "-std=c++17",
-        "-Wall",
-        "-Wextra",
-        "-Wpedantic",
-        "-Werror",
-        "-pthread",
-        "-O2",
-        "-o",
-        "build/regressions"
+        "python3",
+        "scripts/build_direct.py",
+        "regressions",
+        "--compiler",
+        "g++"
       ],
       "exit_code": 0,
-      "seconds": 10.572,
+      "seconds": 12.004,
       "status": "passed"
     },
     {
@@ -100,28 +87,20 @@
         "./build/regressions"
       ],
       "exit_code": 0,
-      "seconds": 1.854,
+      "seconds": 2.088,
       "status": "passed"
     },
     {
       "name": "build-sanitizers",
       "command": [
-        "g++",
-        "tests/ui_tests.cpp",
-        "-std=c++17",
-        "-Wall",
-        "-Wextra",
-        "-Wpedantic",
-        "-Werror",
-        "-pthread",
-        "-O1",
-        "-g",
-        "-fsanitize=address,undefined",
-        "-o",
-        "build/regressions-asan"
+        "python3",
+        "scripts/build_direct.py",
+        "sanitizers",
+        "--compiler",
+        "g++"
       ],
       "exit_code": 0,
-      "seconds": 30.501,
+      "seconds": 32.399,
       "status": "passed"
     },
     {
@@ -130,7 +109,7 @@
         "./build/regressions-asan"
       ],
       "exit_code": 0,
-      "seconds": 18.339,
+      "seconds": 17.292,
       "status": "passed"
     },
     {
@@ -148,7 +127,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.006,
+      "seconds": 0.005,
       "status": "passed"
     },
     {
@@ -166,7 +145,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.006,
+      "seconds": 0.005,
       "status": "passed"
     },
     {
@@ -184,7 +163,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.008,
+      "seconds": 0.006,
       "status": "passed"
     },
     {
@@ -202,7 +181,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.007,
+      "seconds": 0.006,
       "status": "passed"
     },
     {
@@ -220,7 +199,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.006,
+      "seconds": 0.005,
       "status": "passed"
     },
     {
@@ -256,7 +235,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.007,
+      "seconds": 0.005,
       "status": "passed"
     },
     {
@@ -274,7 +253,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.006,
+      "seconds": 0.005,
       "status": "passed"
     },
     {
@@ -310,7 +289,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.007,
+      "seconds": 0.005,
       "status": "passed"
     },
     {
@@ -328,7 +307,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.006,
+      "seconds": 0.005,
       "status": "passed"
     },
     {
@@ -346,7 +325,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.006,
+      "seconds": 0.008,
       "status": "passed"
     },
     {
@@ -364,7 +343,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.009,
+      "seconds": 0.008,
       "status": "passed"
     },
     {
@@ -382,7 +361,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.01,
+      "seconds": 0.008,
       "status": "passed"
     },
     {
@@ -400,7 +379,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.01,
+      "seconds": 0.008,
       "status": "passed"
     },
     {
@@ -418,7 +397,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.01,
+      "seconds": 0.008,
       "status": "passed"
     },
     {
@@ -436,7 +415,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.01,
+      "seconds": 0.008,
       "status": "passed"
     },
     {
@@ -454,47 +433,33 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.011,
+      "seconds": 0.007,
       "status": "passed"
     },
     {
       "name": "graphical-syntax",
       "command": [
-        "g++",
-        "src/mazerunnerV5.4.4.cpp",
-        "-std=c++17",
-        "-Wall",
-        "-Wextra",
-        "-Wpedantic",
-        "-Werror",
-        "-pthread",
-        "-Itests/support/syntax",
-        "-fsyntax-only"
+        "python3",
+        "scripts/build_direct.py",
+        "syntax",
+        "--compiler",
+        "g++"
       ],
       "exit_code": 0,
-      "seconds": 1.274,
+      "seconds": 4.005,
       "status": "passed"
     },
     {
       "name": "build-render",
       "command": [
-        "g++",
-        "tests/render_tests.cpp",
-        "-std=c++17",
-        "-Wall",
-        "-Wextra",
-        "-Wpedantic",
-        "-Werror",
-        "-pthread",
-        "-O2",
-        "-Itests/support/egl",
-        "-l:libEGL.so.1",
-        "-l:libGL.so.1",
-        "-o",
-        "build/render-tests"
+        "python3",
+        "scripts/build_direct.py",
+        "render",
+        "--compiler",
+        "g++"
       ],
       "exit_code": 0,
-      "seconds": 7.671,
+      "seconds": 7.955,
       "status": "passed"
     },
     {
@@ -503,29 +468,20 @@
         "./build/render-tests"
       ],
       "exit_code": 0,
-      "seconds": 0.496,
+      "seconds": 0.616,
       "status": "passed"
     },
     {
       "name": "build-app",
       "command": [
-        "g++",
-        "tests/app_tests.cpp",
-        "-std=c++17",
-        "-Wall",
-        "-Wextra",
-        "-Wpedantic",
-        "-Werror",
-        "-pthread",
-        "-O2",
-        "-Itests/support/app",
-        "-l:libEGL.so.1",
-        "-l:libGL.so.1",
-        "-o",
-        "build/app-tests"
+        "python3",
+        "scripts/build_direct.py",
+        "app",
+        "--compiler",
+        "g++"
       ],
       "exit_code": 0,
-      "seconds": 8.022,
+      "seconds": 7.848,
       "status": "passed"
     },
     {
@@ -534,7 +490,7 @@
         "./build/app-tests"
       ],
       "exit_code": 0,
-      "seconds": 0.102,
+      "seconds": 0.106,
       "status": "passed"
     }
   ]

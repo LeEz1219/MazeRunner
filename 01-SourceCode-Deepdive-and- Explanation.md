@@ -1,8 +1,29 @@
-# MazeRunner v5.4.4 source code deep dive
+# MazeRunner v5.4.5 source code deep dive
 
-This is a reading guide for C++ developers studying the design of a deterministic game simulation. The production program fits in one translation unit. Its important boundaries are ownership, the source of an observation, the clock on which it becomes valid, and the point at which a prediction can diverge from live state. Each chapter follows one of those boundaries. Its function index links to the exact definition and gives the design reason for keeping it.
+This is a reading guide for C++ developers studying the design of a deterministic game simulation. The production program links separate C++17 translation units through a shared simulation library. Its important boundaries are ownership, the source of an observation, the clock on which it becomes valid, and the point at which a prediction can diverge from live state. Each chapter follows one of those boundaries. Its function index links to the exact definition and gives the design reason for keeping it.
 
-For a simulation walk-through, start with **Generation**, follow **Simulation events** and **Evidence**, then read **Automatic navigation**. For the desktop application, start at **Setup and input**, follow **Application and native callbacks**, then trace one frame through **Artwork** and **Font, shaders and rendering**. The CLI, desktop and tests all exercise the same Maze implementation. [Production translation unit](src/mazerunnerV5.4.4.cpp) · [Algorithm proofs and costs](02-AI-Design-Deepdive.md) · [Renderer and design assets](03-Graphics-Design.md)
+For a simulation walk-through, start with **Generation**, follow **Simulation events** and **Evidence**, then read **Automatic navigation**. For the desktop application, start at **Setup and input**, follow **Application and native callbacks**, then trace one frame through **Artwork** and **Font, shaders and rendering**. The CLI, desktop and tests all exercise the same Maze implementation. [Production modules](src/) · [Algorithm proofs and costs](02-AI-Design-Deepdive.md) · [Renderer and design assets](03-Graphics-Design.md)
+
+## Reading the modular source
+
+The desktop, command line and test fixtures each own a [`Maze`](src/simulation/Maze.hpp) session. A session owns its [terrain](src/maze/MazeGraph.hpp), Director memory, monster memories, route workspace and one seeded generator. `Maze` methods span several files so that a change to scheduling, radio policy or rendering has a predictable home. Keep cross-system mutations in the simulation. Small decision objects borrow state for one call and can never outlive the session through a stored self-reference.
+
+| If you are changing | Start here | Preserve |
+|---|---|---|
+| Generation or graph storage | [Generator](src/maze/MazeGenerator.cpp) and [graph](src/maze/MazeGraph.cpp) | Rebuild through `Maze::rebuild_graph()` after fixture edits. Calling the inner graph rebuild alone leaves session scratch stale. |
+| Player controls or ties | [Player](src/simulation/PlayerController.cpp) and [scheduler](src/simulation/Maze.cpp) | One clock, monsters first on ties, immediate capture checks |
+| Search and pursuit | [MonsterAI](src/ai/MonsterAI.hpp), [Perception](src/ai/Perception.cpp), [movement](src/ai/MonsterMovement.cpp) | Search targets use private clues. Sight requires line of sight and the existing notice rule. |
+| Global pressure | [Pacing](src/ai/EncounterPacing.cpp), [reports](src/ai/DirectorRadio.cpp), [pack](src/ai/PackCoordinator.cpp) | Reports describe fixed sectors. Confinement widens them and Backstage suspends them. |
+| Automatic play | [Planner](src/solver/RoutePlanner.cpp), [forecast](src/solver/ThreatForecast.cpp), [recovery](src/solver/Recovery.cpp) | Predict on pack copies. Never draw from the live RNG in a forecast. |
+| Appearance or UI | [Sprites](src/graphics/Sprites.hpp), [world](src/graphics/Renderer.cpp), [HUD](src/ui/UiRenderer.cpp), [controls](src/ui/UiState.cpp) | Renderer state stays on the context thread. Menu geometry and hit testing use the same logical coordinates. |
+
+### Boundaries and incremental builds
+
+`mazerunner_core` has no dependency on the presentation library, GLFW, GLEW or shaders. `mazerunner_cli` and `mazerunner_presentation` both consume it. The former provides argument parsing and simulation reporting. The latter owns CPU geometry, glyphs and menu state. `mazerunner_graphics` adds the desktop GL backend. The EGL tests compile the same renderer sources against test declarations and link the system GL implementation. This separation matters because GLEW may expand a GL function to a function pointer while the offscreen harness calls a symbol directly.
+
+A player step publishes evidence through `Maze::publish_movement_hint`. A remote receiver gets a `LocationHint`. When it next needs a goal, `MonsterAI` borrows the map, pack, learned flags, search buffers, clock and RNG. The type has no player cell or session pointer. The graph reference is mutable for cached BFS queries. Terrain changes remain the generator's responsibility. The selected target goes to `MonsterMovement` with the batch reservations. The forecast invokes the movement rules on copied monsters, preserving the live pack and RNG. Adding an observation should begin with a test that distinguishes what two monsters could actually know.
+
+Header edits can rebuild many consumers. Keep algorithm bodies in the owning implementation unless they need constant evaluation or are tiny hot accessors. The sprite registry uses inline C++17 constants with stable program-wide identity and references to complete drawings. An art edit recompiles its consumers without recompiling the simulation. When adding a source, register it in [CMake](CMakeLists.txt), the [direct build](scripts/build_direct.py) where needed, and the [release list](scripts/devkit-files.txt). Update the function links below and run the [verification procedure](04-Build-Test-and-Reproduce.md).
 
 ## Difficulty and map coordinates
 
@@ -15,19 +36,21 @@ A difficulty profile collects policy in a value. It controls topology requiremen
 
 | Function | What it does | Why it exists |
 |---|---|---|
-| [`Point::operator==`](src/mazerunnerV5.4.4.cpp#L101) | Coordinate equality compares both axes. Vector<Point> route comparisons rely on this operation. | Coordinates serve as values in route and replay comparisons. |
-| [`Point::operator!=`](src/mazerunnerV5.4.4.cpp#L103) | Inequality delegates to equality so the two operators remain consistent. | Keeping inequality tied to equality prevents inconsistent coordinate tests. |
-| [`difficulty_settings`](src/mazerunnerV5.4.4.cpp#L131) | Return a complete immutable balance profile. constexpr permits compile-time evaluation for known difficulty values. | A single profile feeds generation, clocks, clues and the calibration harness. |
-| [`parse_difficulty`](src/mazerunnerV5.4.4.cpp#L141) | Normalize a supplied difficulty token and return the corresponding enum. Used by CLI parsing and the retained stream-prompt helper. | The CLI and interactive prompt accept the same names and numbers. |
-| [`prompt_difficulty`](src/mazerunnerV5.4.4.cpp#L153) | Retained stream-based prompt, useful to tests/legacy callers. The graphical startup path no longer invokes it. | An invalid answer can be retried without losing the next setup input. |
-| [`LocationHint::contains`](src/mazerunnerV5.4.4.cpp#L171) | Membership query for candidate hunting destinations inside a clue rectangle. | Listeners can plan from rectangular evidence without a hidden player coordinate. |
-| [`Maze::Maze`](src/mazerunnerV5.4.4.cpp#L262) | Constructor accepts dimensions, an unsigned seed, and an optional logging stream. Its parameter list continues below. | Normalizing the grid at construction establishes valid dimensions for every index. |
-| [`Maze::id`](src/mazerunnerV5.4.4.cpp#L278) | Checked coordinate-to-index conversion. Returning -1 lets callers reject out-of-bounds neighbors uniformly. | A compact integer key indexes the terrain and every navigation field. |
-| [`Maze::point`](src/mazerunnerV5.4.4.cpp#L282) | Inverse flattening for valid, nonnegative indices: integer division yields row and remainder yields column. | Coordinates are needed for corridor geometry, input and drawing. |
-| [`Maze::walkable`](src/mazerunnerV5.4.4.cpp#L284) | Terrain-only traversability query, deliberately independent of monsters and the player. | One terrain predicate keeps movement and search consistent at the border. |
-| [`Maze::manhattan`](src/mazerunnerV5.4.4.cpp#L288) | Compute the Manhattan heuristic between two valid cells. It ignores walls and therefore underestimates corridor distance. | The inexpensive lower bound rejects obviously distant acoustic candidates. |
-| [`Maze::neighbors`](src/mazerunnerV5.4.4.cpp#L293) | Return the precomputed four-neighbor array by const reference. Consumers must supply a valid cell index. | A common cardinal adjacency order makes traversals reproducible. |
-| [`Maze::degree`](src/mazerunnerV5.4.4.cpp#L295) | Expose cached graph degree for junction and dead-end heuristics. | Searchers need to distinguish junctions, corridor interiors and tips. |
+| [`Point::operator==`](src/core/Types.hpp#L75) | Coordinate equality compares both axes. Vector<Point> route comparisons rely on this operation. | Coordinates serve as values in route and replay comparisons. |
+| [`Point::operator!=`](src/core/Types.hpp#L77) | Inequality delegates to equality so the two operators remain consistent. | Keeping inequality tied to equality prevents inconsistent coordinate tests. |
+| [`difficulty_settings`](src/core/Difficulty.hpp#L26) | Return a complete immutable balance profile. constexpr permits compile-time evaluation for known difficulty values. | A single profile feeds generation, clocks, clues and the calibration harness. |
+| [`parse_difficulty`](src/core/Difficulty.cpp#L7) | Normalize a supplied difficulty token and return the corresponding enum. Used by CLI parsing and the retained stream-prompt helper. | The CLI and interactive prompt accept the same names and numbers. |
+| [`prompt_difficulty`](src/core/Difficulty.cpp#L19) | Retained stream-based prompt, useful to tests/legacy callers. The graphical startup path no longer invokes it. | An invalid answer can be retried without losing the next setup input. |
+| [`LocationHint::center`](src/ai/Monster.hpp#L14) | Return the integer midpoint of the delivered bounds. | Lead assignment and search use the same representative even near map edges. |
+| [`LocationHint::contains`](src/ai/Monster.hpp#L18) | Membership query for candidate hunting destinations inside a clue rectangle. | Listeners can plan from rectangular evidence without a hidden player coordinate. |
+| [`MazeGraph::MazeGraph`](src/maze/MazeGraph.cpp#L7) | Validate dimensions and establish grid storage and endpoints. | The graph can be constructed without a player, a renderer or a clock. |
+| [`Maze::Maze`](src/simulation/Maze.cpp#L6) | Construct the terrain, player, log destination, profile and seeded generator in member order. | Normalizing the grid at construction establishes valid dimensions for every index. |
+| [`MazeGraph::id`](src/maze/MazeGraph.hpp#L28) | Checked coordinate-to-index conversion. Returning -1 lets callers reject out-of-bounds neighbors uniformly. | A compact integer key indexes the terrain and every navigation field. |
+| [`MazeGraph::point`](src/maze/MazeGraph.hpp#L32) | Inverse flattening for valid, nonnegative indices: integer division yields row and remainder yields column. | Coordinates are needed for corridor geometry, input and drawing. |
+| [`MazeGraph::walkable`](src/maze/MazeGraph.hpp#L34) | Terrain-only traversability query, deliberately independent of monsters and the player. | One terrain predicate keeps movement and search consistent at the border. |
+| [`MazeGraph::manhattan`](src/maze/MazeGraph.hpp#L38) | Compute the Manhattan heuristic between two valid cells. It ignores walls and therefore underestimates corridor distance. | The inexpensive lower bound rejects obviously distant acoustic candidates. |
+| [`MazeGraph::neighbors`](src/maze/MazeGraph.hpp#L43) | Return the precomputed four-neighbor array by const reference. Consumers must supply a valid cell index. | A common cardinal adjacency order makes traversals reproducible. |
+| [`MazeGraph::degree`](src/maze/MazeGraph.hpp#L45) | Expose cached graph degree for junction and dead-end heuristics. | Searchers need to distinguish junctions, corridor interiors and tips. |
 
 </details>
 
@@ -43,30 +66,31 @@ The return type of `distance_field` has two independent properties:
 std::shared_ptr<const std::vector<int>> distance_field(int destination);
 ```
 
-Here `shared_ptr` expresses lifetime and the inner `const` restricts mutation through that handle. A caller may retain the exit field while 24 other goals displace it from the cache. A reference directly into a recycled buffer would still compile, and might return plausible *wrong distances*. This is precisely where a memory-safety test can pass while a replay diverges. To diagnose it, retain a small field, request enough distinct source/radius pairs to trigger recycling, and re-read the original distances. To diagnose a stale adjacency bug instead, hash or regenerate the terrain and compare fields only after rebuilding the graph. [Full and bounded fields](src/mazerunnerV5.4.4.cpp#L639)
+Here `shared_ptr` expresses lifetime and the inner `const` restricts mutation through that handle. A caller may retain the exit field while 24 other goals displace it from the cache. A reference directly into a recycled buffer would still compile, and might return plausible *wrong distances*. This is precisely where a memory-safety test can pass while a replay diverges. To diagnose it, retain a small field, request enough distinct source/radius pairs to trigger recycling, and re-read the original distances. To diagnose a stale adjacency bug instead, hash or regenerate the terrain and compare fields only after rebuilding the graph. [Full and bounded fields](src/maze/MazeGraph.cpp#L180)
 
 <details>
 <summary>Functions in this section · behavior and design notes</summary>
 
 | Function | What it does | Why it exists |
 |---|---|---|
-| [`Maze::generate`](src/mazerunnerV5.4.4.cpp#L300) | Generate terrain until the profile topology certificate passes, falling back to adding connections after 64 attempts so generation always terminates. Then spawn monsters. | Seeded carving supplies a new playable maze with reproducible terrain and spawns. |
-| [`Maze::route_diversity_met`](src/mazerunnerV5.4.4.cpp#L382) | Apply the selected profile’s route-diversity requirement to the current terrain. | A shared acceptance rule enforces the profile’s required route diversity. |
-| [`Maze::add_connections_until_diverse`](src/mazerunnerV5.4.4.cpp#L390) | Generation fallback: open connecting walls in seeded batches until the requirement holds. Always terminates. | Bounded retries keep awkward thin grids from spending unbounded time regenerating. |
-| [`Maze::has_at_least_two_solutions`](src/mazerunnerV5.4.4.cpp#L420) | Determine whether at least two distinct simple entrance-to-exit paths exist in O(V+E), using iterative bridge analysis. | An alternate route must help get from the entrance to the exit. |
-| [`Maze::solution_diversity`](src/mazerunnerV5.4.4.cpp#L462) | Compute a capped lower-bound certificate for up to four simple solutions, with optional minimum-size filtering of useful cyclic blocks. | A conservative lower bound checks Low's extra choices without enumerating paths. |
-| [`Maze::rebuild_graph`](src/mazerunnerV5.4.4.cpp#L514) | Rebuild adjacency, dead-end structure, cached fields, the exit chokepoint tree, patrol regions, and the terrain signature after terrain changes. | Reusing the graph makes frequent sensing and movement queries inexpensive. |
-| [`Maze::terrain_signature`](src/mazerunnerV5.4.4.cpp#L569) | FNV-1a hash of the terrain, recorded when caches are rebuilt. | Changing terrain invalidates every derived path field. |
-| [`Maze::verify_graph`](src/mazerunnerV5.4.4.cpp#L577) | Debug-only check that terrain was not edited without rebuild_graph(). | Debug builds catch map edits that would otherwise produce stale routes. |
-| [`Maze::reset_game`](src/mazerunnerV5.4.4.cpp#L585) | Reset a run’s dynamic state, including clues, detour history, and patrol regions, without carving a map or reseeding the RNG. | An independent replay starts with fresh clocks, clues, lessons and solver memory. |
-| [`Maze::spawn_monsters`](src/mazerunnerV5.4.4.cpp#L611) | Populate monsters in unique cells far from the player. Their spawn-relative deadlines stay frozen until the first input. | Distinct initial positions avoid immediate stacking and favor room to start. |
-| [`Maze::distance_field`](src/mazerunnerV5.4.4.cpp#L639) | Return a shared reverse BFS field from a least-recently-used cache. A miss traverses the whole terrain graph. | Repeated queries to the same destination can reuse exact corridor distances. |
-| [`Maze::LocalField::at`](src/mazerunnerV5.4.4.cpp#L672) | Read the distance under this field’s generation stamp, or return its radius plus one. | A truncated search still needs a safe distance for cells beyond its radius. |
-| [`Maze::local_field`](src/mazerunnerV5.4.4.cpp#L677) | Build or reuse a bounded BFS by source and radius. Threat forecasts and step listeners can request different bounds. | Short-range threat and hearing queries avoid exploring a whole large maze. |
-| [`Maze::build_exit_tree`](src/mazerunnerV5.4.4.cpp#L763) | Iterative Tarjan traversal rooted at the exit that marks route chokepoints. | Precomputed articulation relationships make frequent cutter assignment practical. |
-| [`Maze::exit_chokepoints`](src/mazerunnerV5.4.4.cpp#L790) | List cells every route from a clue cell to the exit must pass, with exact distances. | An assigned intercept should sit on a route the player actually has to traverse. |
-| [`Maze::mark_region`](src/mazerunnerV5.4.4.cpp#L804) | Record that a monster covered an 8x8 patrol region. | A visit by one agent can spread later patrols across the pack. |
-| [`Maze::region_age`](src/mazerunnerV5.4.4.cpp#L809) | Time since any monster entered the region containing a cell. | Patrol decisions need a comparable age for each candidate region. |
+| [`Maze::generate`](src/maze/MazeGenerator.cpp#L8) | Generate terrain until the profile topology certificate passes, falling back to adding connections after 64 attempts so generation always terminates. Then spawn monsters. | Seeded carving supplies a new playable maze with reproducible terrain and spawns. |
+| [`Maze::route_diversity_met`](src/maze/MazeGenerator.cpp#L90) | Apply the selected profile’s route-diversity requirement to the current terrain. | A shared acceptance rule enforces the profile’s required route diversity. |
+| [`Maze::add_connections_until_diverse`](src/maze/MazeGenerator.cpp#L98) | Generation fallback: open connecting walls in seeded batches until the requirement holds. Always terminates. | Bounded retries keep awkward thin grids from spending unbounded time regenerating. |
+| [`MazeGraph::has_at_least_two_solutions`](src/maze/MazeGraph.cpp#L22) | Determine whether at least two distinct simple entrance-to-exit paths exist in O(V+E), using iterative bridge analysis. | An alternate route must help get from the entrance to the exit. |
+| [`MazeGraph::solution_diversity`](src/maze/MazeGraph.cpp#L64) | Compute a capped lower-bound certificate for up to four simple solutions, with optional minimum-size filtering of useful cyclic blocks. | A conservative lower bound checks Low's extra choices without enumerating paths. |
+| [`MazeGraph::rebuild_graph`](src/maze/MazeGraph.cpp#L116) | Recompute adjacency, prune branches, rebuild exit fields and invalidate stale distances. | Graph caches depend only on the terrain. Actor and beam buffers are invalidated by the session. |
+| [`Maze::rebuild_graph`](src/simulation/Maze.cpp#L13) | Rebuild adjacency, dead-end structure, cached fields, the exit chokepoint tree, patrol regions, and the terrain signature after terrain changes. | Reusing the graph makes frequent sensing and movement queries inexpensive. |
+| [`MazeGraph::terrain_signature`](src/maze/MazeGraph.cpp#L163) | FNV-1a hash of the terrain, recorded when caches are rebuilt. | Changing terrain invalidates every derived path field. |
+| [`MazeGraph::verify_graph`](src/maze/MazeGraph.cpp#L171) | Debug-only check that terrain was not edited without rebuild_graph(). | Debug builds catch map edits that would otherwise produce stale routes. |
+| [`Maze::reset_game`](src/simulation/Maze.cpp#L27) | Reset a run’s dynamic state, including clues, detour history, and patrol regions, without carving a map or reseeding the RNG. | An independent replay starts with fresh clocks, clues, lessons and solver memory. |
+| [`Maze::spawn_monsters`](src/simulation/Maze.cpp#L53) | Populate monsters in unique cells far from the player. Their spawn-relative deadlines stay frozen until the first input. | Distinct initial positions avoid immediate stacking and favor room to start. |
+| [`MazeGraph::distance_field`](src/maze/MazeGraph.cpp#L180) | Return a shared reverse BFS field from a least-recently-used cache. A miss traverses the whole terrain graph. | Repeated queries to the same destination can reuse exact corridor distances. |
+| [`MazeGraph::LocalField::at`](src/maze/MazeGraph.hpp#L67) | Read the distance under this field’s generation stamp, or return its radius plus one. | A truncated search still needs a safe distance for cells beyond its radius. |
+| [`MazeGraph::local_field`](src/maze/MazeGraph.cpp#L206) | Build or reuse a bounded BFS by source and radius. Threat forecasts and step listeners can request different bounds. | Short-range threat and hearing queries avoid exploring a whole large maze. |
+| [`MazeGraph::build_exit_tree`](src/maze/MazeGraph.cpp#L248) | Iterative Tarjan traversal rooted at the exit that marks route chokepoints. | Precomputed articulation relationships make frequent cutter assignment practical. |
+| [`Maze::exit_chokepoints`](src/ai/Interception.cpp#L8) | List cells every route from a clue cell to the exit must pass, with exact distances. | An assigned intercept should sit on a route the player actually has to traverse. |
+| [`Maze::mark_region`](src/ai/Inspection.cpp#L7) | Record that a monster covered an 8x8 patrol region. | A visit by one agent can spread later patrols across the pack. |
+| [`MonsterAI::region_age`](src/ai/MonsterAI.cpp#L6) | Time since any monster entered the region containing a cell. | Patrol decisions need a comparable age for each candidate region. |
 
 </details>
 
@@ -81,25 +105,25 @@ The seed-26 Medium trace provides a concrete audit. Menace crosses the entry thr
 
 | Function | What it does | Why it exists |
 |---|---|---|
-| [`Maze::configuration_summary`](src/mazerunnerV5.4.4.cpp#L817) | Compose the startup summary, including hearing radius, interceptors, sight, and search time, without modifying state. | A player can reproduce a run using the settings printed at startup. |
-| [`Maze::director_hint_width`](src/mazerunnerV5.4.4.cpp#L842) | Nominal uncertain rectangle width equals base side length plus twice the padding. Actual bounds may be clipped by map size. | Tests can observe the local clue footprint during relief. |
-| [`Maze::director_phase`](src/mazerunnerV5.4.4.cpp#L843) | Expose the director's current intensity phase. Positive clue padding corresponds to RELIEF. | The HUD and traces need a consistent name for confinement precision. |
-| [`Maze::menace`](src/mazerunnerV5.4.4.cpp#L844) | Read the Director’s current pressure score from 0 to 100. | Pressure can be compared between otherwise identical encounter replays. |
-| [`Maze::withdrawing`](src/mazerunnerV5.4.4.cpp#L845) | Read the Backstage pacing flag. | The HUD can show Backstage while confinement precision has a separate state. |
-| [`Maze::withdrawal_episodes`](src/mazerunnerV5.4.4.cpp#L846) | Read the count of Backstage episodes begun in this run. | Telemetry distinguishes a new withdrawal episode from another retreat step. |
-| [`Maze::withdrawal_steps`](src/mazerunnerV5.4.4.cpp#L847) | Read the number of cardinal steps physically taken under a withdrawal order. | The release fixtures can distinguish a physical retreat from a duty assignment. |
-| [`Maze::junction_scans`](src/mazerunnerV5.4.4.cpp#L848) | Read the number of junction scans performed in live play. | A real pause at a junction is observable in headless validation. |
-| [`Maze::director_reports`](src/mazerunnerV5.4.4.cpp#L849) | Return the cumulative broadcast count for the HUD, terminal and regressions. | Radio activity can be measured independently of local footsteps. |
-| [`Maze::radio_area_label`](src/mazerunnerV5.4.4.cpp#L851) | Format the current strategic footprint for diagnostics without changing simulation state. | Edge clipping changes what the player actually sees reported on a rectangular map. |
-| [`Maze::route_progress_percent`](src/mazerunnerV5.4.4.cpp#L857) | Calculate the greatest fraction of the entrance-to-exit corridor distance covered so far. | Backtracking should preserve progress already earned in the radio ramp. |
-| [`Maze::radio_interval_ms`](src/mazerunnerV5.4.4.cpp#L867) | Interpolate the normal radio cooldown from the opening interval to its full rate at 50% best progress. | An opening search can expire before the next broadcast while late pursuit tightens. |
-| [`Maze::auto_recovery_target`](src/mazerunnerV5.4.4.cpp#L875) | Expose only the active recovery waypoint ID for testing/diagnostics, or -1 if none. | Recovery detours can be inspected independently of the displayed full route. |
-| [`Maze::hearing_radius`](src/mazerunnerV5.4.4.cpp#L878) | Compute acoustic reach in walkable steps using the profile and longer map axis. | Corridor sound should scale with map size and remain consistent at walls. |
-| [`Maze::auto_boldness`](src/mazerunnerV5.4.4.cpp#L882) | Solver loop-detection level from detours in the last 20 seconds (0–4). | Repeated detours should influence the solver’s appetite for another retreat. |
-| [`Maze::cell_label`](src/mazerunnerV5.4.4.cpp#L888) | Format a terrain-valid cell for logs. This utility does not grant monsters player-position access. | Uniform point formatting makes movement traces comparable. |
-| [`Maze::log_event`](src/mazerunnerV5.4.4.cpp#L895) | Append one timestamped diagnostic event when a logging destination exists. | Headless and graphical play can expose the same timestamped events. |
-| [`Maze::log_status`](src/mazerunnerV5.4.4.cpp#L903) | Emit a snapshot of player state, director status, and hunting/searching counts. | A compact status snapshot supports comparison across replay seeds. |
-| [`Maze::monster_name`](src/mazerunnerV5.4.4.cpp#L923) | One-based monster label for logs. | Stable actor names let a reader follow an individual through job changes. |
+| [`Maze::configuration_summary`](src/simulation/Diagnostics.cpp#L8) | Compose the startup summary, including hearing radius, interceptors, sight, and search time, without modifying state. | A player can reproduce a run using the settings printed at startup. |
+| [`Maze::director_hint_width`](src/simulation/Diagnostics.cpp#L34) | Nominal uncertain rectangle width equals base side length plus twice the padding. Actual bounds may be clipped by map size. | Tests can observe the local clue footprint during relief. |
+| [`Maze::director_phase`](src/simulation/Diagnostics.cpp#L36) | Expose the director's current intensity phase. Positive clue padding corresponds to RELIEF. | The HUD and traces need a consistent name for confinement precision. |
+| [`Maze::menace`](src/simulation/Diagnostics.cpp#L38) | Read the Director’s current pressure score from 0 to 100. | Pressure can be compared between otherwise identical encounter replays. |
+| [`Maze::withdrawing`](src/simulation/Diagnostics.cpp#L40) | Read the Backstage pacing flag. | The HUD can show Backstage while confinement precision has a separate state. |
+| [`Maze::withdrawal_episodes`](src/simulation/Diagnostics.cpp#L42) | Read the count of Backstage episodes begun in this run. | Telemetry distinguishes a new withdrawal episode from another retreat step. |
+| [`Maze::withdrawal_steps`](src/simulation/Diagnostics.cpp#L44) | Read the number of cardinal steps physically taken under a withdrawal order. | The release fixtures can distinguish a physical retreat from a duty assignment. |
+| [`Maze::junction_scans`](src/simulation/Diagnostics.cpp#L46) | Read the number of junction scans performed in live play. | A real pause at a junction is observable in headless validation. |
+| [`Maze::director_reports`](src/simulation/Diagnostics.cpp#L48) | Return the cumulative broadcast count for the HUD, terminal and regressions. | Radio activity can be measured independently of local footsteps. |
+| [`Maze::radio_area_label`](src/simulation/Diagnostics.cpp#L51) | Format the current strategic footprint for diagnostics without changing simulation state. | Edge clipping changes what the player actually sees reported on a rectangular map. |
+| [`Maze::route_progress_percent`](src/simulation/Diagnostics.cpp#L58) | Calculate the greatest fraction of the entrance-to-exit corridor distance covered so far. | Backtracking should preserve progress already earned in the radio ramp. |
+| [`Maze::radio_interval_ms`](src/simulation/Diagnostics.cpp#L68) | Interpolate the normal radio cooldown from the opening interval to its full rate at 50% best progress. | An opening search can expire before the next broadcast while late pursuit tightens. |
+| [`Maze::auto_recovery_target`](src/simulation/Diagnostics.cpp#L76) | Expose only the active recovery waypoint ID for testing/diagnostics, or -1 if none. | Recovery detours can be inspected independently of the displayed full route. |
+| [`Maze::hearing_radius`](src/simulation/Diagnostics.cpp#L80) | Compute acoustic reach in walkable steps using the profile and longer map axis. | Corridor sound should scale with map size and remain consistent at walls. |
+| [`Maze::auto_boldness`](src/simulation/Diagnostics.cpp#L85) | Solver loop-detection level from detours in the last 20 seconds (0–4). | Repeated detours should influence the solver’s appetite for another retreat. |
+| [`Maze::cell_label`](src/simulation/Diagnostics.cpp#L96) | Format a terrain-valid cell for logs. This utility does not grant monsters player-position access. | Uniform point formatting makes movement traces comparable. |
+| [`Maze::log_event`](src/simulation/Diagnostics.cpp#L103) | Append one timestamped diagnostic event when a logging destination exists. | Headless and graphical play can expose the same timestamped events. |
+| [`Maze::log_status`](src/simulation/Diagnostics.cpp#L111) | Emit a snapshot of player state, director status, and hunting/searching counts. | A compact status snapshot supports comparison across replay seeds. |
+| [`Maze::monster_name`](src/simulation/Diagnostics.cpp#L130) | One-based monster label for logs. | Stable actor names let a reader follow an individual through job changes. |
 
 </details>
 
@@ -116,37 +140,38 @@ for (int v = best; v != m.cell; v = retreat_parent[v])
     m.retreat_route.push_back(v);
 ```
 
-For a planned leg A→B→C→D the vector holds [D,C,B]. Taking B needs `back()` and `pop_back()`, and leaves [D,C] for the next action. A supporter reserving this vector cares about membership, not iteration order. With blocked destinations, ordinary hunting may use a side step to get unstuck. Doing that on an ordered retreat could send the actor straight back toward the clue. That is why the withdrawal branch precedes the generic target-gradient branch and holds when replanning finds no outward edge. [Leg construction](src/mazerunnerV5.4.4.cpp#L1345) · [Consumption and repair](src/mazerunnerV5.4.4.cpp#L2088)
+For a planned leg A→B→C→D the vector holds [D,C,B]. Taking B needs `back()` and `pop_back()`, and leaves [D,C] for the next action. A supporter reserving this vector cares about membership, not iteration order. With blocked destinations, ordinary hunting may use a side step to get unstuck. Doing that on an ordered retreat could send the actor straight back toward the clue. That is why the withdrawal branch precedes the generic target-gradient branch and holds when replanning finds no outward edge. [Leg construction](src/ai/MonsterMovement.cpp#L13) · [Consumption and repair](src/ai/MonsterMovement.cpp#L61)
 
 <details>
 <summary>Functions in this section · behavior and design notes</summary>
 
 | Function | What it does | Why it exists |
 |---|---|---|
-| [`Maze::radio_sector_size`](src/mazerunnerV5.4.4.cpp#L926) | Calculate the normal map-wide radio sector before relief padding or clipping by axis. | The Director needs a broader clue while respecting small maps. |
-| [`Maze::widen_hint`](src/mazerunnerV5.4.4.cpp#L931) | Work on a copy of a remembered rectangle so callers choose which stored memory to replace. | Relief can reduce precision without disclosing any new location. |
-| [`Maze::make_location_hint`](src/mazerunnerV5.4.4.cpp#L943) | Quantize an actual displacement by local or radio sector size, clip it to the board and apply current relief. | Quantization gives different hidden positions an identical local report. |
-| [`Maze::sector_center`](src/mazerunnerV5.4.4.cpp#L952) | Compute the midpoint from the clue boundaries shared with the listener. | Hearing can compare sector transitions without storing a player cell. |
-| [`Maze::clue_anchor`](src/mazerunnerV5.4.4.cpp#L957) | Reuse a walkable center when available and return a sentinel for an absent clue. | A walkable representative lets a rectangular clue seed real corridor searches. |
-| [`Maze::note_evidence`](src/mazerunnerV5.4.4.cpp#L973) | Insert a source-clue revision into the pack’s evidence set for a pending tactic. | Several listeners and late-finishing searches can share one causal observation. |
-| [`Maze::unlock_lessons`](src/mazerunnerV5.4.4.cpp#L978) | At a Director tick, unlock the best supported pending tactic with at least two distinct observations. Space unlocks by 12 seconds. | Spacing makes separate learned behaviors visible over a sufficiently long run. |
-| [`Maze::junction_ahead`](src/mazerunnerV5.4.4.cpp#L995) | Search outward from a clue anchor for a usable junction beyond the leading edge of the heard heading. | A lead can intercept using heard direction and known terrain. |
-| [`Maze::pack_learned`](src/mazerunnerV5.4.4.cpp#L1011) | Read the current run’s shared unlock flag for one tactic. | Diagnostics can read a shared lesson without changing its state. |
-| [`Maze::lesson_evidence`](src/mazerunnerV5.4.4.cpp#L1012) | Count the distinct source-clue IDs credited to a tactic. | Tests distinguish observing evidence from reaching the scheduled unlock time. |
-| [`Maze::clear_heard_route`](src/mazerunnerV5.4.4.cpp#L1016) | Clear the heard sector, recent departures, directional streak and continuous-contact flag. | A disconnected chase or widened clue cannot complete an earlier precise route. |
-| [`Maze::sector_circuit`](src/mazerunnerV5.4.4.cpp#L1025) | Follow the observed sectors in order through cardinal passages and require a real closing edge back to the starting cell. | Returning after a delay also happens on straight paths and in cut-open rings. |
-| [`Maze::observe_footstep`](src/mazerunnerV5.4.4.cpp#L1073) | Track up to six audible departures. Credit a sustained U-turn or a continuous return compatible with a terrain cycle. | Only a continuous sequence of audible transitions supports a directional habit. |
-| [`Maze::set_duty`](src/mazerunnerV5.4.4.cpp#L1096) | Transfer pack duty, release an incompatible waypoint and cancel unfinished local-search evidence on withdrawal. | A job change must release incompatible plans and reservations. |
-| [`Maze::coordinate_pack`](src/mazerunnerV5.4.4.cpp#L1111) | Find a single eligible investigator in stable monster order. | One investigator and several perimeter agents reduce crowding on a single clue. |
-| [`Maze::deliver_hint`](src/mazerunnerV5.4.4.cpp#L1130) | Give a hearing monster the latest clue, switching it to hunting and keeping a valid target. | Physical hearing can start a hunt without teaching other agents an exact cell. |
-| [`Maze::investigate_report`](src/mazerunnerV5.4.4.cpp#L1154) | Deliver a coarse report to a monster eligible for remote investigation. | A remote report motivates a search without renewing a listener’s scent. |
-| [`Maze::publish_movement_hint`](src/mazerunnerV5.4.4.cpp#L1171) | Determine acoustic listeners, renew physical contact, publish eligible local clues and independently broadcast a strategic area. | The Director and listeners share a causal step while retaining different precision. |
-| [`Maze::assign_interceptors`](src/mazerunnerV5.4.4.cpp#L1235) | Reserve existing guards and assign eligible listeners to distinct chokepoints within the global profile cap. | Reservations spread eligible guards over reachable chokepoints or learned ambushes. |
-| [`Maze::set_director_precision`](src/mazerunnerV5.4.4.cpp#L1311) | Widen stored clues, clear precise hearing history and release stale guard targets when relief increases. | Widened clues must invalidate stale headings and targets before the next move. |
-| [`Maze::retreat_anchor`](src/mazerunnerV5.4.4.cpp#L1338) | Choose a fresh firsthand sighting or a walkable representative of this monster’s clue. | Monotone withdrawal requires an origin the actor could legitimately know. |
-| [`Maze::plan_retreat`](src/mazerunnerV5.4.4.cpp#L1345) | Explore outward edges, reject occupied or claimed cells, rank endpoints, and retain the path in reverse order. | The first step and every later step must separate from the clue. A destination alone cannot enforce this. |
-| [`Maze::pace_encounter`](src/mazerunnerV5.4.4.cpp#L1388) | Advance menace, order a primary retreat, optionally select one sustained-pressure supporter and end the quiet interval. | Hysteresis separates entry from exit. Per-monster evidence and a two-order cap constrain how pacing can intervene. |
-| [`Maze::update_director`](src/mazerunnerV5.4.4.cpp#L1455) | Run one fixed-time director sample: confinement, relief escalation, and recovery hysteresis. A manual player standing still is not counted as confined. | Confinement relief depends on sustained movement history and recovery. |
+| [`RadioPolicy::radio_sector_size`](src/ai/RadioPolicy.cpp#L5) | Calculate the normal map-wide radio sector before relief padding or clipping by axis. | The Director needs a broader clue while respecting small maps. |
+| [`RadioPolicy::widen_hint`](src/ai/RadioPolicy.cpp#L10) | Work on a copy of a remembered rectangle so callers choose which stored memory to replace. | Relief can reduce precision without disclosing any new location. |
+| [`RadioPolicy::make_location_hint`](src/ai/RadioPolicy.cpp#L22) | Quantize an actual displacement by local or radio sector size, clip it to the board and apply current relief. | Quantization gives different hidden positions an identical local report. |
+| [`RadioPolicy::sector_center`](src/ai/RadioPolicy.cpp#L31) | Compute the midpoint from the clue boundaries shared with the listener. | Hearing can compare sector transitions without storing a player cell. |
+| [`RadioPolicy::clue_anchor`](src/ai/RadioPolicy.cpp#L36) | Reuse a walkable center when available and return a sentinel for an absent clue. | A walkable representative lets a rectangular clue seed real corridor searches. |
+| [`Maze::note_evidence`](src/ai/PackLearning.cpp#L7) | Insert a source-clue revision into the pack’s evidence set for a pending tactic. | Several listeners and late-finishing searches can share one causal observation. |
+| [`Maze::unlock_lessons`](src/ai/PackLearning.cpp#L12) | At a Director tick, unlock the best supported pending tactic with at least two distinct observations. Space unlocks by 12 seconds. | Spacing makes separate learned behaviors visible over a sufficiently long run. |
+| [`MonsterAI::junction_ahead`](src/ai/MonsterAI.cpp#L14) | Search outward from a clue anchor for a usable junction beyond the leading edge of the heard heading. | A lead can intercept using heard direction and known terrain. |
+| [`Maze::pack_learned`](src/simulation/Diagnostics.cpp#L91) | Read the current run’s shared unlock flag for one tactic. | Diagnostics can read a shared lesson without changing its state. |
+| [`Maze::lesson_evidence`](src/simulation/Diagnostics.cpp#L93) | Count the distinct source-clue IDs credited to a tactic. | Tests distinguish observing evidence from reaching the scheduled unlock time. |
+| [`Maze::clear_heard_route`](src/ai/PackLearning.cpp#L28) | Clear the heard sector, recent departures, directional streak and continuous-contact flag. | A disconnected chase or widened clue cannot complete an earlier precise route. |
+| [`Maze::sector_circuit`](src/ai/PackLearning.cpp#L37) | Follow the observed sectors in order through cardinal passages and require a real closing edge back to the starting cell. | Returning after a delay also happens on straight paths and in cut-open rings. |
+| [`Maze::observe_footstep`](src/ai/PackLearning.cpp#L85) | Track up to six audible departures. Credit a sustained U-turn or a continuous return compatible with a terrain cycle. | Only a continuous sequence of audible transitions supports a directional habit. |
+| [`set_duty`](src/ai/PackCoordinator.cpp#L4) | Transfer pack duty, release an incompatible waypoint and cancel unfinished local-search evidence on withdrawal. | A job change must release incompatible plans and reservations. |
+| [`coordinate_pack`](src/ai/PackCoordinator.cpp#L19) | Find a single eligible investigator in stable monster order. | One investigator and several perimeter agents reduce crowding on a single clue. |
+| [`Maze::deliver_hint`](src/ai/DirectorRadio.cpp#L8) | Give a hearing monster the latest clue, switching it to hunting and keeping a valid target. | Physical hearing can start a hunt without teaching other agents an exact cell. |
+| [`Maze::investigate_report`](src/ai/DirectorRadio.cpp#L32) | Deliver a coarse report to a monster eligible for remote investigation. | A remote report motivates a search without renewing a listener’s scent. |
+| [`Maze::publish_movement_hint`](src/ai/DirectorRadio.cpp#L49) | Determine acoustic listeners, renew physical contact, publish eligible local clues and independently broadcast a strategic area. | The Director and listeners share a causal step while retaining different precision. |
+| [`Maze::assign_interceptors`](src/ai/Interception.cpp#L24) | Reserve existing guards and assign eligible listeners to distinct chokepoints within the global profile cap. | Reservations spread eligible guards over reachable chokepoints or learned ambushes. |
+| [`Maze::set_director_precision`](src/ai/DirectorRadio.cpp#L115) | Widen stored clues, clear precise hearing history and release stale guard targets when relief increases. | Widened clues must invalidate stale headings and targets before the next move. |
+| [`MonsterMovement::retreat_anchor`](src/ai/MonsterMovement.cpp#L6) | Choose a fresh firsthand sighting or a walkable representative of this monster’s clue. | Monotone withdrawal requires an origin the actor could legitimately know. |
+| [`MonsterMovement::plan_retreat`](src/ai/MonsterMovement.cpp#L13) | Explore outward edges, reject occupied or claimed cells, rank endpoints, and retain the path in reverse order. | The first step and every later step must separate from the clue. A destination alone cannot enforce this. |
+| [`DirectorState::integrate_pressure`](src/ai/EncounterPacing.cpp#L135) | Accumulate nearby threats, separation and relief, apply phase decay and clamp the gauge. | One update per Director tick keeps pressure independent of rendering cadence. |
+| [`Maze::pace_encounter`](src/ai/EncounterPacing.cpp#L9) | Advance menace, order a primary retreat, optionally select one sustained-pressure supporter and end the quiet interval. | Hysteresis separates entry from exit. Per-monster evidence and a two-order cap constrain how pacing can intervene. |
+| [`Maze::update_director`](src/ai/EncounterPacing.cpp#L75) | Run one fixed-time director sample: confinement, relief escalation, and recovery hysteresis. A manual player standing still is not counted as confined. | Confinement relief depends on sustained movement history and recovery. |
 
 </details>
 
@@ -165,29 +190,29 @@ update_director();
 update_monsters();
 ```
 
-Only after these calls, provided the player is still alive, can the due automatic step or held manual repeat run. For example, if scent expiry, a 200 ms Director tick and a monster move share a deadline, the Director observes the *expired* sensory state. The monster then acts under the duty selected for that state. A capture here wins the race against a pending player move. Advancing to the same destination in two calls processes the same due timestamps in the same order under the same inputs; only the intermediate overlay refresh differs. Moving a gait update into the draw loop would invalidate that argument. [Scheduler](src/mazerunnerV5.4.4.cpp#L1609) · [Partitioned replay tests](tests/stalker_tests.cpp)
+Only after these calls, provided the player is still alive, can the due automatic step or held manual repeat run. For example, if scent expiry, a 200 ms Director tick and a monster move share a deadline, the Director observes the *expired* sensory state. The monster then acts under the duty selected for that state. A capture here wins the race against a pending player move. Advancing to the same destination in two calls processes the same due timestamps in the same order under the same inputs; only the intermediate overlay refresh differs. Moving a gait update into the draw loop would invalidate that argument. [Scheduler](src/simulation/Maze.cpp#L82) · [Partitioned replay tests](tests/stalker_tests.cpp)
 
 <details>
 <summary>Functions in this section · behavior and design notes</summary>
 
 | Function | What it does | Why it exists |
 |---|---|---|
-| [`Maze::next_monster_state_change`](src/mazerunnerV5.4.4.cpp#L1516) | Find the next scent, search or interceptor deadline. | State expiry must take effect even between two movement deadlines. |
-| [`Maze::expire_monster_states`](src/mazerunnerV5.4.4.cpp#L1528) | Expire roles, change an abandoned hunt into a search, and credit an in-sector tip inspection only when the local search expires. | An unsuccessful local sweep can teach the pack only what the searcher checked. |
-| [`Maze::sees_player`](src/mazerunnerV5.4.4.cpp#L1589) | Select the profile range for the monster’s current visual state and test a clear corridor. | Initial notice and an established charge have distinct legal distance windows. |
-| [`Maze::line_of_sight`](src/mazerunnerV5.4.4.cpp#L1592) | Check axial alignment, the caller’s minimum and profile maximum distance, and intervening walls. | An intervening wall must break even perfect axial alignment. |
-| [`Maze::advance_to`](src/mazerunnerV5.4.4.cpp#L1609) | Advance the discrete-event simulation. Monster moves and state expiries are scheduled only after the player’s first input. | Frame size should never reorder simulation events or collision outcomes. |
-| [`Maze::update_monsters`](src/mazerunnerV5.4.4.cpp#L1641) | Move due monsters with a short reservation list, apply High corridor sightings and interceptor hold expiry, and track patrol coverage. | Monsters sharing a deadline need fair ordering and consistent occupancy. |
-| [`Maze::set_auto_solve`](src/mazerunnerV5.4.4.cpp#L1731) | Toggle automatic assistance, reset its tactical memory, and update the overlay while preserving the existing map and actor positions. | Changing control mode releases conflicting movement timers. |
-| [`Maze::move_player`](src/mazerunnerV5.4.4.cpp#L1748) | Manual movement wrapper. Both manual and automatic displacements eventually use commit_player_move. | Manual and automatic steps must use the same movement and collision rules. |
-| [`Maze::begin_held_move`](src/mazerunnerV5.4.4.cpp#L1757) | Start held movement with a direction supplied by the graphical input layer. | A held key should give an immediate first step and deterministic repeats. |
-| [`Maze::cancel_held_move`](src/mazerunnerV5.4.4.cpp#L1766) | Set the next repeat to the inactive sentinel without advancing time. | Focus loss, pause and release must stop future synthetic steps. |
-| [`Maze::check_outcome`](src/mazerunnerV5.4.4.cpp#L1769) | Resolve outcomes with capture precedence, then cancel all pending scent and search deadlines. | Capture and escape need one precedence rule in every input mode. |
-| [`Maze::remember`](src/mazerunnerV5.4.4.cpp#L1791) | Append an action cell to a bounded history deque. Shared by player history and monster recent-cell memory. | Behavioral memory stays bounded during long runs. |
-| [`Maze::start_timer`](src/mazerunnerV5.4.4.cpp#L1796) | Start the clock once and release frozen monsters, preserving their spawn staggering. | The first action releases actors together while preserving their spawn staggering. |
-| [`Maze::update_elapsed`](src/mazerunnerV5.4.4.cpp#L1814) | Elapsed gameplay time is now minus timer_start when active. Pre-movement patrol time is therefore excluded. | The displayed result needs the last elapsed game time even after play freezes. |
-| [`Maze::visit_heat`](src/mazerunnerV5.4.4.cpp#L1818) | Return a linearly time-decayed revisit penalty without mutating stored memory. | Lingering briefly should count differently from repeatedly circling a route. |
-| [`Maze::commit_player_move`](src/mazerunnerV5.4.4.cpp#L1825) | Common transaction for one cardinal move or wait: validate, update clocks/memory, publish movement information, and resolve capture/escape. | Only a successful displacement can publish movement evidence. |
+| [`Maze::next_monster_state_change`](src/ai/MonsterState.cpp#L8) | Find the next scent, search or interceptor deadline. | State expiry must take effect even between two movement deadlines. |
+| [`Maze::expire_monster_states`](src/ai/MonsterState.cpp#L20) | Expire roles, change an abandoned hunt into a search, and credit an in-sector tip inspection only when the local search expires. | An unsuccessful local sweep can teach the pack only what the searcher checked. |
+| [`Perception::sees_player`](src/ai/Perception.cpp#L6) | Select the profile range for the monster’s current visual state and test a clear corridor. | Initial notice and an established charge have distinct legal distance windows. |
+| [`Perception::line_of_sight`](src/ai/Perception.cpp#L10) | Check axial alignment, the caller’s minimum and profile maximum distance, and intervening walls. | An intervening wall must break even perfect axial alignment. |
+| [`Maze::advance_to`](src/simulation/Maze.cpp#L82) | Advance the discrete-event simulation. Monster moves and state expiries are scheduled only after the player’s first input. | Frame size should never reorder simulation events or collision outcomes. |
+| [`Maze::update_monsters`](src/ai/MonsterTurns.cpp#L9) | Move due monsters with a short reservation list, apply High corridor sightings and interceptor hold expiry, and track patrol coverage. | Monsters sharing a deadline need fair ordering and consistent occupancy. |
+| [`Maze::set_auto_solve`](src/simulation/PlayerController.cpp#L5) | Toggle automatic assistance, reset its tactical memory, and update the overlay while preserving the existing map and actor positions. | Changing control mode releases conflicting movement timers. |
+| [`Maze::move_player`](src/simulation/PlayerController.cpp#L22) | Manual movement wrapper. Both manual and automatic displacements eventually use commit_player_move. | Manual and automatic steps must use the same movement and collision rules. |
+| [`Maze::begin_held_move`](src/simulation/PlayerController.cpp#L31) | Start held movement with a direction supplied by the graphical input layer. | A held key should give an immediate first step and deterministic repeats. |
+| [`Maze::cancel_held_move`](src/simulation/PlayerController.cpp#L40) | Set the next repeat to the inactive sentinel without advancing time. | Focus loss, pause and release must stop future synthetic steps. |
+| [`Maze::check_outcome`](src/simulation/Maze.cpp#L113) | Resolve outcomes with capture precedence, then cancel all pending scent and search deadlines. | Capture and escape need one precedence rule in every input mode. |
+| [`Maze::remember`](src/simulation/PlayerController.cpp#L43) | Append an action cell to a bounded history deque. Shared by player history and monster recent-cell memory. | Behavioral memory stays bounded during long runs. |
+| [`Maze::start_timer`](src/simulation/PlayerController.cpp#L49) | Start the clock once and release frozen monsters, preserving their spawn staggering. | The first action releases actors together while preserving their spawn staggering. |
+| [`Maze::update_elapsed`](src/simulation/PlayerController.cpp#L68) | Elapsed gameplay time is now minus timer_start when active. Pre-movement patrol time is therefore excluded. | The displayed result needs the last elapsed game time even after play freezes. |
+| [`visit_heat`](src/solver/RoutePlanner.cpp#L6) | Return a linearly time-decayed revisit penalty without mutating stored memory. | Lingering briefly should count differently from repeatedly circling a route. |
+| [`Maze::commit_player_move`](src/simulation/PlayerController.cpp#L72) | Common transaction for one cardinal move or wait: validate, update clocks/memory, publish movement information, and resolve capture/escape. | Only a successful displacement can publish movement evidence. |
 
 </details>
 
@@ -202,19 +227,19 @@ A forecast starts with copies of all monsters and advances their due clocks and 
 
 | Function | What it does | Why it exists |
 |---|---|---|
-| [`Maze::target_claimed`](src/mazerunnerV5.4.4.cpp#L1858) | Determine whether another monster of the same behavior state has already selected a candidate waypoint. | Nearby hunters should spread their plans over different plausible cells. |
-| [`Maze::move_period`](src/mazerunnerV5.4.4.cpp#L1865) | Scale the base hunt interval to 130% for patrol, 115% for search or 85% during a visual charge. | Different gaits make patrol, sweep and pursuit distinguishable in motion. |
-| [`Maze::sight_check`](src/mazerunnerV5.4.4.cpp#L1877) | Sample corridor sight at a due monster action. Return no contact, a notice pause or a charge. | A visual chase requires an observable beat before it can accelerate. |
-| [`Maze::inspect_cell`](src/mazerunnerV5.4.4.cpp#L1889) | Refresh the bounded inspection history and remember a lead’s dead-end tip check in its unresolved local clue. | The lead can credit a local trail only after visiting or seeing an in-sector tip. |
-| [`Maze::recently_inspected`](src/mazerunnerV5.4.4.cpp#L1900) | A cell is discounted until its observation ages past the inspection-memory window. | Recent inspections prevent the searcher repeatedly checking the same alcove. |
-| [`Maze::scan_junction`](src/mazerunnerV5.4.4.cpp#L1908) | Choose an eligible arm by clue gradient, straight reach and the learned alcove bonus. Record the glance and pause for one gait period. | Remembering looks separately from confirmed inspections gives the marker direction without granting extra vision. |
-| [`Maze::sweep_target`](src/mazerunnerV5.4.4.cpp#L1954) | Start a sweep from the stored sector and its genuine observation time. | Directing the lead through unexplored branches creates a methodical local search. |
-| [`Maze::choose_target`](src/mazerunnerV5.4.4.cpp#L2000) | Prioritize firsthand sight, retreat, a Cutter assignment, a learned return, a local sweep, heading interception or ordinary patrol as appropriate. | Each sensory state and pack job needs an appropriate destination. |
-| [`Maze::is_reserved`](src/mazerunnerV5.4.4.cpp#L2082) | Membership test for the short reservation list. | Two monsters cannot claim the same place in a simultaneous movement batch. |
-| [`Maze::choose_monster_step`](src/mazerunnerV5.4.4.cpp#L2088) | Consume or repair a withdrawal path. Otherwise descend the target field with batch reservations and bounded backtracking. | Ordered retreat enforces outward progress even when an ordinary shortest path would turn back toward the clue. |
-| [`Maze::forecast_monsters`](src/mazerunnerV5.4.4.cpp#L2135) | Advance copied agents, including their individual withdrawal paths, using hypothetical occupancy and batch reservations. | A solver query must preserve live route vectors, learned evidence, scan counts and movement decisions. |
-| [`Maze::earliest_arrival`](src/mazerunnerV5.4.4.cpp#L2189) | Combine the next-move delay with remaining edges at the fastest possible gait for the difficulty. | A player planning a retreat needs a bound even if a hunter accelerates next beat. |
-| [`Maze::evaluate_action`](src/mazerunnerV5.4.4.cpp#L2198) | Evaluate one time-indexed player action under forecast occupancy and conservative/soft uncertainty rules. | A route into a branch needs enough time to leave before the mouth is sealed. |
+| [`MonsterAI::target_claimed`](src/ai/MonsterAI.cpp#L30) | Determine whether another monster of the same behavior state has already selected a candidate waypoint. | Nearby hunters should spread their plans over different plausible cells. |
+| [`move_period`](src/ai/Perception.cpp#L36) | Scale the base hunt interval to 130% for patrol, 115% for search or 85% during a visual charge. | Different gaits make patrol, sweep and pursuit distinguishable in motion. |
+| [`Perception::sight_check`](src/ai/Perception.cpp#L23) | Sample corridor sight at a due monster action. Return no contact, a notice pause or a charge. | A visual chase requires an observable beat before it can accelerate. |
+| [`Maze::inspect_cell`](src/ai/Inspection.cpp#L13) | Refresh the bounded inspection history and remember a lead’s dead-end tip check in its unresolved local clue. | The lead can credit a local trail only after visiting or seeing an in-sector tip. |
+| [`recently_inspected`](src/ai/Perception.cpp#L42) | A cell is discounted until its observation ages past the inspection-memory window. | Recent inspections prevent the searcher repeatedly checking the same alcove. |
+| [`Maze::scan_junction`](src/ai/Inspection.cpp#L26) | Choose an eligible arm by clue gradient, straight reach and the learned alcove bonus. Record the glance and pause for one gait period. | Remembering looks separately from confirmed inspections gives the marker direction without granting extra vision. |
+| [`MonsterAI::sweep_target`](src/ai/MonsterAI.cpp#L37) | Start a sweep from the stored sector and its genuine observation time. | Directing the lead through unexplored branches creates a methodical local search. |
+| [`MonsterAI::choose_target`](src/ai/MonsterAI.cpp#L83) | Prioritize firsthand sight, retreat, a Cutter assignment, a learned return, a local sweep, heading interception or ordinary patrol as appropriate. | Each sensory state and pack job needs an appropriate destination. |
+| [`MonsterMovement::is_reserved`](src/ai/MonsterMovement.cpp#L55) | Membership test for the short reservation list. | Two monsters cannot claim the same place in a simultaneous movement batch. |
+| [`MonsterMovement::choose_monster_step`](src/ai/MonsterMovement.cpp#L61) | Consume or repair a withdrawal path. Otherwise descend the target field with batch reservations and bounded backtracking. | Ordered retreat enforces outward progress even when an ordinary shortest path would turn back toward the clue. |
+| [`Maze::forecast_monsters`](src/solver/ThreatForecast.cpp#L10) | Advance copied agents, including their individual withdrawal paths, using hypothetical occupancy and batch reservations. | A solver query must preserve live route vectors, learned evidence, scan counts and movement decisions. |
+| [`earliest_arrival`](src/solver/RoutePlanner.cpp#L12) | Combine the next-move delay with remaining edges at the fastest possible gait for the difficulty. | A player planning a retreat needs a bound even if a hunter accelerates next beat. |
+| [`RoutePlanner::evaluate_action`](src/solver/RoutePlanner.cpp#L20) | Evaluate one time-indexed player action under forecast occupancy and conservative/soft uncertainty rules. | A route into a branch needs enough time to leave before the mouth is sealed. |
 
 </details>
 
@@ -229,18 +254,18 @@ Repeated stalls trigger bounded detour search. The score combines clearance, vis
 
 | Function | What it does | Why it exists |
 |---|---|---|
-| [`Maze::route_guidance`](src/mazerunnerV5.4.4.cpp#L2232) | Weighted exit guidance: near or parked monsters are walls, distant moving ones add a soft detour cost (Dial’s algorithm). | A clear detour can beat the terrain-shortest path through a distant occupied cell. |
-| [`Maze::terrain_exit_step`](src/mazerunnerV5.4.4.cpp#L2282) | Select a shortest-path successor using the cached terrain field. | An empty maze only needs the shortest-path gradient. |
-| [`Maze::recovery_distance_field`](src/mazerunnerV5.4.4.cpp#L2290) | Compute an independent occupancy-aware BFS toward a recovery waypoint. This avoids redirecting the visual exit overlay toward a temporary detour. | A committed side route needs guidance toward its own temporary goal. |
-| [`Maze::finish_recovery`](src/mazerunnerV5.4.4.cpp#L2305) | Retire a committed detour and remember its neighborhood so the next attempt avoids oscillating between the same choices. | Completion or cancellation must release the old commitment and its cached route. |
-| [`Maze::begin_recovery`](src/mazerunnerV5.4.4.cpp#L2319) | Choose a detour waypoint within 4,096 expansions and depth 32. Recent detours raise boldness, which weights exit progress more. | A blocked player needs a physical alternative after bounded waiting. |
-| [`Maze::update_recovery`](src/mazerunnerV5.4.4.cpp#L2376) | Maintain an existing recovery commitment, reacting to progress, changed enemy occupancy, arrival, cutoff, or timeout. | Repeated failure and renewed progress both need to alter a detour’s lifetime. |
-| [`Maze::recovery_step`](src/mazerunnerV5.4.4.cpp#L2403) | Select a safe adjacent step that makes progress toward the committed recovery goal, even when that step moves away from the maze exit. | A chosen detour still has to respect the current threats on the next step. |
-| [`Maze::beam_plan`](src/mazerunnerV5.4.4.cpp#L2419) | Time-expanded beam search to the forecast’s horizon with a conservative or relaxed first-step policy. | Bounded time-expanded planning keeps interactive replanning affordable. |
-| [`Maze::choose_horizon`](src/mazerunnerV5.4.4.cpp#L2484) | Use 18 actions of lookahead while the nearest threat is 10–36 steps away, otherwise 12. | More lookahead is worth its cost when threats are approaching. |
-| [`Maze::refresh_solution_overlay`](src/mazerunnerV5.4.4.cpp#L2495) | Trace weighted successors to the exit or follow terrain when blocked. Mark occupied routes amber. | The overlay starts at the current player and reaches the exit as plans change. |
-| [`Maze::plan_auto_route`](src/mazerunnerV5.4.4.cpp#L2531) | Choose between terrain guidance, a bounded wait, a committed detour, time-expanded planning and an emergency action. | A single decision point keeps waiting, emergency moves and normal routing compatible. |
-| [`Maze::auto_step`](src/mazerunnerV5.4.4.cpp#L2627) | Execute one tactical action and let the common movement transaction update state, scent, outcomes, and the complete overlay. | The next action must go through the same publication and outcome logic as manual play. |
+| [`Maze::route_guidance`](src/solver/RouteGuidance.cpp#L9) | Build one byte of entry cost per cell on a cache miss. A reverse Dial sweep treats zero as blocked and charges 1 or 25 for an open cell. | A clear detour can beat the terrain-shortest path through a distant occupied cell. |
+| [`Maze::terrain_exit_step`](src/solver/RouteGuidance.cpp#L61) | Select a shortest-path successor using the cached terrain field. | An empty maze only needs the shortest-path gradient. |
+| [`Maze::recovery_distance_field`](src/solver/Recovery.cpp#L8) | Compute an independent occupancy-aware BFS toward a recovery waypoint. This avoids redirecting the visual exit overlay toward a temporary detour. | A committed side route needs guidance toward its own temporary goal. |
+| [`Maze::finish_recovery`](src/solver/Recovery.cpp#L23) | Retire a committed detour and remember its neighborhood so the next attempt avoids oscillating between the same choices. | Completion or cancellation must release the old commitment and its cached route. |
+| [`Maze::begin_recovery`](src/solver/Recovery.cpp#L37) | Choose a detour waypoint within 4,096 expansions and depth 32. Recent detours raise boldness, which weights exit progress more. | A blocked player needs a physical alternative after bounded waiting. |
+| [`Maze::update_recovery`](src/solver/Recovery.cpp#L94) | Maintain an existing recovery commitment, reacting to progress, changed enemy occupancy, arrival, cutoff, or timeout. | Repeated failure and renewed progress both need to alter a detour’s lifetime. |
+| [`Maze::recovery_step`](src/solver/Recovery.cpp#L121) | Select a safe adjacent step that makes progress toward the committed recovery goal, even when that step moves away from the maze exit. | A chosen detour still has to respect the current threats on the next step. |
+| [`RoutePlanner::beam_plan`](src/solver/RoutePlanner.cpp#L47) | Time-expanded beam search to the forecast’s horizon with a conservative or relaxed first-step policy. | Bounded time-expanded planning keeps interactive replanning affordable. |
+| [`Maze::choose_horizon`](src/solver/RouteGuidance.cpp#L69) | Use 18 actions of lookahead while the nearest threat is 10–36 steps away, otherwise 12. | More lookahead is worth its cost when threats are approaching. |
+| [`Maze::refresh_solution_overlay`](src/solver/AutoSolver.cpp#L9) | Trace weighted successors to the exit or follow terrain when blocked. Mark occupied routes amber. | The overlay starts at the current player and reaches the exit as plans change. |
+| [`Maze::plan_auto_route`](src/solver/AutoSolver.cpp#L45) | Choose between terrain guidance, a bounded wait, a committed detour, time-expanded planning and an emergency action. | A single decision point keeps waiting, emergency moves and normal routing compatible. |
+| [`Maze::auto_step`](src/solver/AutoSolver.cpp#L141) | Execute one tactical action and let the common movement transaction update state, scent, outcomes, and the complete overlay. | The next action must go through the same publication and outcome logic as manual play. |
 
 </details>
 
@@ -255,9 +280,9 @@ For a reproducibility check, hold the build, standard-library implementation, se
 
 | Function | What it does | Why it exists |
 |---|---|---|
-| [`outcome_name`](src/mazerunnerV5.4.4.cpp#L2643) | Map the outcome enum to consistent labels shared by HUD-adjacent diagnostics and simulation output. | Logs and calibration scripts require stable terminal outcome names. |
-| [`parse_number`](src/mazerunnerV5.4.4.cpp#L2652) | Parse a whole nonnegative decimal argument with a caller-selected maximum, reporting overflow as a readable range error. | External numeric arguments need range and syntax checks. |
-| [`run_simulation`](src/mazerunnerV5.4.4.cpp#L2664) | Headless CLI entry point using exactly the same Maze implementation. No OpenGL context or desktop is needed. | Automated tests can run the complete simulation with a specified seed and cutoff. |
+| [`outcome_name`](src/core/Difficulty.cpp#L32) | Map the outcome enum to consistent labels shared by HUD-adjacent diagnostics and simulation output. | Logs and calibration scripts require stable terminal outcome names. |
+| [`parse_number`](src/cli/Simulation.cpp#L8) | Parse a whole nonnegative decimal argument with a caller-selected maximum, reporting overflow as a readable range error. | External numeric arguments need range and syntax checks. |
+| [`run_simulation`](src/cli/Simulation.cpp#L20) | Headless CLI entry point using exactly the same Maze implementation. No OpenGL context or desktop is needed. | Automated tests can run the complete simulation with a specified seed and cutoff. |
 
 </details>
 
@@ -272,19 +297,19 @@ The sprite array stores string views of static literals. Their storage lasts for
 
 | Function | What it does | Why it exists |
 |---|---|---|
-| [`monster_appearance`](src/mazerunnerV5.4.4.cpp#L2881) | Resolve an integer spawn ID to an immutable appearance record. | Different silhouettes remain stable across a monster’s sensory state changes. |
-| [`valid_sprite`](src/mazerunnerV5.4.4.cpp#L2886) | Compile-time-capable validation of one sprite's dimensions and palette membership. | Malformed sprite rows or palette symbols would produce missing or misaligned pixels. |
-| [`valid_monster_sprites`](src/mazerunnerV5.4.4.cpp#L2896) | Validate the entire monster registry, including entries added in future revisions. | Every supported spawn index needs a valid drawing. |
-| [`shade`](src/mazerunnerV5.4.4.cpp#L2905) | Scale RGB vertex brightness for a wall face. | Face brightness conveys wall depth under a fixed camera. |
-| [`append_quad`](src/mazerunnerV5.4.4.cpp#L2908) | Accept four quad corners and a constant color, appending to a caller-owned vertex batch. | The shared triangle representation allows a small number of draw calls. |
-| [`append_floor_rect`](src/mazerunnerV5.4.4.cpp#L2913) | Start a horizontal rectangle helper using opposite x/y corners. | Floor-level overlays need the same world coordinates as the maze. |
-| [`build_wall_mesh`](src/mazerunnerV5.4.4.cpp#L2921) | Build the static wall mesh, first counting exposed faces so the vertex reservation matches the mesh exactly. | Immutable wall geometry can be uploaded once for the lifetime of a map. |
-| [`sprite_color`](src/mazerunnerV5.4.4.cpp#L2965) | Map an embedded pixel symbol to a color. Eyes are red while hunting and orange while searching. | Semantic palette entries let eye color communicate sensory state. |
-| [`append_sprite`](src/mazerunnerV5.4.4.cpp#L2990) | Emit an actor or exit as colored pixel quads in one grid cell, with optional searching-eye coloring. | Embedded pixel art can render in the 3D scene with no texture asset dependency. |
-| [`append_actor_ring`](src/mazerunnerV5.4.4.cpp#L3008) | Create a ground marker around the knight so its position remains recognizable when the sprite becomes small. | A ground ring helps locate a small or hovering actor on the grid. |
-| [`scene_projection`](src/mazerunnerV5.4.4.cpp#L3022) | Calculate a column-major 4×4 orthographic projection with fixed tilt, aspect preservation, and optional player-following zoom. | Viewport fit must stay stable across aspect ratios and zoom levels. |
-| [`hue_color`](src/mazerunnerV5.4.4.cpp#L3042) | Convert a hue parameter into full-saturation, full-value RGB for the route highlight. | A hue gradient shows forward progress along a clear route. |
-| [`append_route`](src/mazerunnerV5.4.4.cpp#L3053) | Render the already-computed complete player-to-exit overlay. This function performs no path search. | Distinct clear and occupied-route colors communicate the overlay’s current cost. |
+| [`monster_appearance`](src/graphics/Sprites.hpp#L173) | Resolve an integer spawn ID to an immutable appearance record. | Different silhouettes remain stable across a monster’s sensory state changes. |
+| [`valid_sprite`](src/graphics/Sprites.hpp#L178) | Compile-time-capable validation of one sprite's dimensions and palette membership. | Malformed sprite rows or palette symbols would produce missing or misaligned pixels. |
+| [`valid_monster_sprites`](src/graphics/Sprites.hpp#L188) | Validate the entire monster registry, including entries added in future revisions. | Every supported spawn index needs a valid drawing. |
+| [`shade`](src/graphics/Geometry.cpp#L8) | Scale RGB vertex brightness for a wall face. | Face brightness conveys wall depth under a fixed camera. |
+| [`append_quad`](src/graphics/Geometry.cpp#L11) | Accept four quad corners and a constant color, appending to a caller-owned vertex batch. | The shared triangle representation allows a small number of draw calls. |
+| [`append_floor_rect`](src/graphics/Geometry.cpp#L16) | Start a horizontal rectangle helper using opposite x/y corners. | Floor-level overlays need the same world coordinates as the maze. |
+| [`build_wall_mesh`](src/graphics/Geometry.cpp#L24) | Build the static wall mesh, first counting exposed faces so the vertex reservation matches the mesh exactly. | Immutable wall geometry can be uploaded once for the lifetime of a map. |
+| [`sprite_color`](src/graphics/Geometry.cpp#L68) | Map an embedded pixel symbol to a color. Eyes are red while hunting and orange while searching. | Semantic palette entries let eye color communicate sensory state. |
+| [`append_sprite`](src/graphics/Geometry.cpp#L93) | Emit an actor or exit as colored pixel quads in one grid cell, with optional searching-eye coloring. | Embedded pixel art can render in the 3D scene with no texture asset dependency. |
+| [`append_actor_ring`](src/graphics/Geometry.cpp#L111) | Create a ground marker around the knight so its position remains recognizable when the sprite becomes small. | A ground ring helps locate a small or hovering actor on the grid. |
+| [`scene_projection`](src/graphics/Geometry.cpp#L125) | Calculate a column-major 4×4 orthographic projection with fixed tilt, aspect preservation, and optional player-following zoom. | Viewport fit must stay stable across aspect ratios and zoom levels. |
+| [`hue_color`](src/graphics/Geometry.cpp#L145) | Convert a hue parameter into full-saturation, full-value RGB for the route highlight. | A hue gradient shows forward progress along a clear route. |
+| [`append_route`](src/graphics/Geometry.cpp#L156) | Render the already-computed complete player-to-exit overlay. This function performs no path search. | Distinct clear and occupied-route colors communicate the overlay’s current cost. |
 
 </details>
 
@@ -299,25 +324,25 @@ The edit fields keep strings while a user types. An empty string can be a valid 
 
 | Function | What it does | Why it exists |
 |---|---|---|
-| [`UiRect::contains`](src/mazerunnerV5.4.4.cpp#L3080) | Use half-open bounds: left/top edges are included, right/bottom excluded. Adjacent buttons therefore do not both claim a shared boundary. | Buttons and hit testing should agree at rectangle boundaries. |
-| [`UiTransform::UiTransform`](src/mazerunnerV5.4.4.cpp#L3086) | Construct the transform from framebuffer width and height, not GLFW window-coordinate dimensions. | Logical UI positions should survive resizing and letterboxing. |
-| [`UiTransform::pointer`](src/mazerunnerV5.4.4.cpp#L3091) | Convert a GLFW cursor position to UI coordinates, taking both window size and framebuffer size to account for high-DPI displays. | A pointer in window coordinates must hit its visible framebuffer control. |
-| [`SetupForm::number`](src/mazerunnerV5.4.4.cpp#L3101) | Parse a bounded decimal field into an output integer, reporting validity without throwing. | Editable setup values require strict numeric input. |
-| [`SetupForm::values`](src/mazerunnerV5.4.4.cpp#L3109) | Validate the three setup fields and obtain normalized integer game settings. | Starting a game must use the exact normalized values shown by validation. |
-| [`SetupForm::error`](src/mazerunnerV5.4.4.cpp#L3114) | Return the most relevant validation message for the current edit state. | Players need a specific reason when the Start action is unavailable. |
-| [`UiState::is_field`](src/mazerunnerV5.4.4.cpp#L3131) | Identify the three numeric fields, used consistently by typing, selection, and keyboard handling. | Typing and navigation keys should affect only a focused editable control. |
-| [`UiState::field`](src/mazerunnerV5.4.4.cpp#L3133) | Return a mutable reference to the string associated with a numeric control. | Both typing and stepping must modify the selected setup value. |
-| [`UiState::show`](src/mazerunnerV5.4.4.cpp#L3139) | Transition to a new screen while resetting transient pointer/focus state. | Screen changes must release stale focus, presses, and hover state. |
-| [`UiState::widgets`](src/mazerunnerV5.4.4.cpp#L3145) | Construct the current screen's widget list from live UI and optional maze state. The same list governs drawing and interaction. | Keyboard and pointer navigation should operate on the same widget definitions. |
-| [`UiState::select`](src/mazerunnerV5.4.4.cpp#L3185) | Move keyboard focus and arm whole-field replacement for the next digit typed. | A focused control must match the next keyboard action. |
-| [`UiState::tab`](src/mazerunnerV5.4.4.cpp#L3187) | Advance or reverse keyboard focus through enabled widgets only. | Keyboard-only players can traverse the interactive controls. |
-| [`UiState::digit`](src/mazerunnerV5.4.4.cpp#L3196) | Handle one text-input codepoint for numeric editing. | Digit input needs consistent replacement or append behavior in numeric fields. |
-| [`UiState::erase`](src/mazerunnerV5.4.4.cpp#L3204) | Implement Backspace or whole-field deletion without leaving the setup model. | Correction of numeric input should respect field selection. |
-| [`UiState::step`](src/mazerunnerV5.4.4.cpp#L3211) | Adjust a numeric field using its +/- button or Up/Down while editing. | Numeric adjustments must stay within the game’s supported bounds. |
-| [`UiState::request_start`](src/mazerunnerV5.4.4.cpp#L3220) | Validate a request to generate a game before entering Loading. | The UI must validate input before launching asynchronous generation. |
-| [`UiState::activate`](src/mazerunnerV5.4.4.cpp#L3227) | Dispatch one enabled visible control, optionally operating on the current maze. | All input devices should trigger identical underlying actions. |
-| [`UiState::hit`](src/mazerunnerV5.4.4.cpp#L3257) | Find the control under a logical UI point. | Overlapping or disabled widgets require a single hit-resolution rule. |
-| [`UiState::pointer_button`](src/mazerunnerV5.4.4.cpp#L3262) | Track a press/release pair for one logical pointer location. | Dragging off a control should cancel an unintended activation. |
+| [`UiRect::contains`](src/ui/UiState.hpp#L23) | Use half-open bounds: left/top edges are included, right/bottom excluded. Adjacent buttons therefore do not both claim a shared boundary. | Buttons and hit testing should agree at rectangle boundaries. |
+| [`UiTransform::UiTransform`](src/ui/UiState.hpp#L29) | Construct the transform from framebuffer width and height, not GLFW window-coordinate dimensions. | Logical UI positions should survive resizing and letterboxing. |
+| [`UiTransform::pointer`](src/ui/UiState.hpp#L34) | Convert a GLFW cursor position to UI coordinates, taking both window size and framebuffer size to account for high-DPI displays. | A pointer in window coordinates must hit its visible framebuffer control. |
+| [`SetupForm::number`](src/ui/UiState.hpp#L44) | Parse a bounded decimal field into an output integer, reporting validity without throwing. | Editable setup values require strict numeric input. |
+| [`SetupForm::values`](src/ui/UiState.hpp#L52) | Validate the three setup fields and obtain normalized integer game settings. | Starting a game must use the exact normalized values shown by validation. |
+| [`SetupForm::error`](src/ui/UiState.hpp#L57) | Return the most relevant validation message for the current edit state. | Players need a specific reason when the Start action is unavailable. |
+| [`UiState::is_field`](src/ui/UiState.cpp#L9) | Identify the three numeric fields, used consistently by typing, selection, and keyboard handling. | Typing and navigation keys should affect only a focused editable control. |
+| [`UiState::field`](src/ui/UiState.cpp#L12) | Return a mutable reference to the string associated with a numeric control. | Both typing and stepping must modify the selected setup value. |
+| [`UiState::show`](src/ui/UiState.cpp#L19) | Transition to a new screen while resetting transient pointer/focus state. | Screen changes must release stale focus, presses, and hover state. |
+| [`UiState::widgets`](src/ui/UiState.cpp#L26) | Construct the current screen's widget list from live UI and optional maze state. The same list governs drawing and interaction. | Keyboard and pointer navigation should operate on the same widget definitions. |
+| [`UiState::select`](src/ui/UiState.cpp#L67) | Move keyboard focus and arm whole-field replacement for the next digit typed. | A focused control must match the next keyboard action. |
+| [`UiState::tab`](src/ui/UiState.cpp#L70) | Advance or reverse keyboard focus through enabled widgets only. | Keyboard-only players can traverse the interactive controls. |
+| [`UiState::digit`](src/ui/UiState.cpp#L80) | Handle one text-input codepoint for numeric editing. | Digit input needs consistent replacement or append behavior in numeric fields. |
+| [`UiState::erase`](src/ui/UiState.cpp#L89) | Implement Backspace or whole-field deletion without leaving the setup model. | Correction of numeric input should respect field selection. |
+| [`UiState::step`](src/ui/UiState.cpp#L97) | Adjust a numeric field using its +/- button or Up/Down while editing. | Numeric adjustments must stay within the game’s supported bounds. |
+| [`UiState::request_start`](src/ui/UiState.cpp#L107) | Validate a request to generate a game before entering Loading. | The UI must validate input before launching asynchronous generation. |
+| [`UiState::activate`](src/ui/UiState.cpp#L115) | Dispatch one enabled visible control, optionally operating on the current maze. | All input devices should trigger identical underlying actions. |
+| [`UiState::hit`](src/ui/UiState.cpp#L146) | Find the control under a logical UI point. | Overlapping or disabled widgets require a single hit-resolution rule. |
+| [`UiState::pointer_button`](src/ui/UiState.cpp#L152) | Track a press/release pair for one logical pointer location. | Dragging off a control should cancel an unintended activation. |
 
 </details>
 
@@ -332,34 +357,34 @@ The UI renders filled bitmap glyph cells as geometry. For an A, the first mask i
 
 | Function | What it does | Why it exists |
 |---|---|---|
-| [`ui_glyph`](src/mazerunnerV5.4.4.cpp#L3270) | Resolve a character to seven five-bit font rows. This embedded bitmap font needs no font files or text library. | An embedded font makes labels portable and preserves lowercase release suffixes. |
-| [`compile_shader`](src/mazerunnerV5.4.4.cpp#L3303) | Compile one GLSL shader stage in the current OpenGL context and return its owned object handle. | Compiler diagnostics locate real shader failures on the user’s graphics driver. |
-| [`create_shader_program`](src/mazerunnerV5.4.4.cpp#L3317) | Create the shared position/color shader program used by the world and UI renderers. | One linked shader interface supports world and menu geometry. |
-| [`GLSL vertex::main`](src/mazerunnerV5.4.4.cpp#L3325) | Transform each position to homogeneous clip space and forward its color. There are no normals, UVs, skeletal transforms, or lighting calculations. | The camera transformation must apply equally to walls, sprites and route pixels. |
-| [`GLSL fragment::main`](src/mazerunnerV5.4.4.cpp#L3332) | Write opaque RGB with alpha one. Pixel-art holes are omitted geometry rather than sampled alpha. | Opaque pixels give the palette stable colors across the supported renderers. |
-| [`Renderer::release`](src/mazerunnerV5.4.4.cpp#L3371) | Centralize cleanup for normal destruction and partially completed construction. | Construction failures and normal shutdown both need to release owned GPU objects. |
-| [`Renderer::Renderer`](src/mazerunnerV5.4.4.cpp#L3380) | Construct the world renderer from immutable maze terrain while an OpenGL context is current. | Static terrain and dynamic actors have different upload lifetimes. |
-| [`Renderer::Renderer`](src/mazerunnerV5.4.4.cpp#L3402) | Delete the copy constructor to prevent two Renderers from owning and deleting the same GL handles. | Copying a renderer would duplicate ownership of the same OpenGL handles. |
-| [`Renderer::operator=`](src/mazerunnerV5.4.4.cpp#L3404) | Delete copy assignment for the same exclusive-ownership reason. | Assignment would let two owners delete identical graphics objects. |
-| [`Renderer::~Renderer`](src/mazerunnerV5.4.4.cpp#L3406) | Release GL objects in the destructor. The application must destroy the renderer before destroying the context. | The graphics context must still be current while freeing its resources. |
-| [`Renderer::change_zoom`](src/mazerunnerV5.4.4.cpp#L3409) | Apply a scroll/key zoom request without changing any Maze field or simulation clock. | Zoom is a presentation choice independent of simulated movement and time. |
-| [`Renderer::reset_view`](src/mazerunnerV5.4.4.cpp#L3413) | Reset the visual camera to a full-maze fit. | A player can restore the whole-maze view after zooming in. |
-| [`Renderer::zoom_factor`](src/mazerunnerV5.4.4.cpp#L3415) | Expose the current zoom as a const accessor for verification and diagnostics. | Tests can confirm zoom limits without inspecting private GPU state. |
-| [`Renderer::draw`](src/mazerunnerV5.4.4.cpp#L3419) | Render the world into a caller-selected vertical viewport within the current framebuffer. | World drawing combines cached terrain with movement, clue cues and route changes. |
-| [`UiRenderer::rect`](src/mazerunnerV5.4.4.cpp#L3484) | Convert a logical UI rectangle into a flat colored quad at z = 0, appending to the overlay batch. | A small set of primitive geometry supports every menu and HUD panel. |
-| [`UiRenderer::border`](src/mazerunnerV5.4.4.cpp#L3486) | Draw an outline from four filled rectangles, with configurable thickness defaulting to two logical pixels. | Edges distinguish focused or selected controls against their background. |
-| [`UiRenderer::text`](src/mazerunnerV5.4.4.cpp#L3491) | Render a string as enlarged 5×7 bitmap glyphs at a requested logical pixel size. | Bitmap text shares the UI batch and needs no host font installation. |
-| [`UiRenderer::centered`](src/mazerunnerV5.4.4.cpp#L3500) | Center one line of bitmap text within a rectangle. | Constant glyph metrics keep button and panel labels aligned. |
-| [`UiRenderer::icon`](src/mazerunnerV5.4.4.cpp#L3505) | Draw one embedded sprite in flat UI coordinates. No world tilt or camera transform is used for this illustration. | The menu preview should match the appearance assigned in play. |
-| [`UiRenderer::widget`](src/mazerunnerV5.4.4.cpp#L3510) | Render a widget from the same model used by focus and pointer interaction. | One widget model keeps visual state consistent with interaction state. |
-| [`UiRenderer::setup`](src/mazerunnerV5.4.4.cpp#L3530) | Draw setup labels, form guidance, the live settings summary, and decorative player/monster art. | Players can inspect difficulty, dimensions and count before generating a maze. |
-| [`UiRenderer::hud`](src/mazerunnerV5.4.4.cpp#L3565) | Draw status and help panels: a start prompt before the first input, then time, steps, and hunting/searching counts. | Players can read active pressure and direct the game while watching the maze. |
-| [`UiRenderer::release`](src/mazerunnerV5.4.4.cpp#L3585) | Release UI GPU resources during normal destruction or initialization failure. | The menu batch must be freed on error as well as normal shutdown. |
-| [`UiRenderer::UiRenderer`](src/mazerunnerV5.4.4.cpp#L3593) | Construct the UI renderer with a current GL context, before any game maze is required. | A reusable UI batch avoids rebuilding GPU objects on every screen. |
-| [`UiRenderer::UiRenderer`](src/mazerunnerV5.4.4.cpp#L3604) | Disable copying so UI GPU handles have one owner. | Copy construction would alias the overlay’s program, vertex array and buffer. |
-| [`UiRenderer::operator=`](src/mazerunnerV5.4.4.cpp#L3605) | Disable copy assignment for the same reason. | Copy assignment would violate the overlay’s exclusive ownership. |
-| [`UiRenderer::~UiRenderer`](src/mazerunnerV5.4.4.cpp#L3607) | Delete UI resources while the context is still alive. | Menu graphics resources must be released before destroying the window. |
-| [`UiRenderer::draw`](src/mazerunnerV5.4.4.cpp#L3609) | Draw either a full menu screen or an overlay above a supplied maze frame. | Only the active screen should contribute UI geometry for a frame. |
+| [`ui_glyph`](src/ui/Font.cpp#L4) | Resolve a character to seven five-bit font rows. This embedded bitmap font needs no font files or text library. | An embedded font makes labels portable and preserves lowercase release suffixes. |
+| [`compile_shader`](src/graphics/Shaders.cpp#L7) | Compile one GLSL shader stage in the current OpenGL context and return its owned object handle. | Compiler diagnostics locate real shader failures on the user’s graphics driver. |
+| [`create_shader_program`](src/graphics/Shaders.cpp#L21) | Create the shared position/color shader program used by the world and UI renderers. | One linked shader interface supports world and menu geometry. |
+| [`GLSL vertex::main`](src/graphics/Shaders.cpp#L29) | Transform each position to homogeneous clip space and forward its color. There are no normals, UVs, skeletal transforms, or lighting calculations. | The camera transformation must apply equally to walls, sprites and route pixels. |
+| [`GLSL fragment::main`](src/graphics/Shaders.cpp#L36) | Write opaque RGB with alpha one. Pixel-art holes are omitted geometry rather than sampled alpha. | Opaque pixels give the palette stable colors across the supported renderers. |
+| [`Renderer::release`](src/graphics/Renderer.cpp#L10) | Centralize cleanup for normal destruction and partially completed construction. | Construction failures and normal shutdown both need to release owned GPU objects. |
+| [`Renderer::Renderer`](src/graphics/Renderer.cpp#L18) | Construct the world renderer from immutable maze terrain while an OpenGL context is current. | Static terrain and dynamic actors have different upload lifetimes. |
+| [`Renderer::Renderer`](src/graphics/Renderer.hpp#L26) | Delete the copy constructor to prevent two Renderers from owning and deleting the same GL handles. | Copying a renderer would duplicate ownership of the same OpenGL handles. |
+| [`Renderer::operator=`](src/graphics/Renderer.hpp#L28) | Delete copy assignment for the same exclusive-ownership reason. | Assignment would let two owners delete identical graphics objects. |
+| [`Renderer::~Renderer`](src/graphics/Renderer.cpp#L41) | Release GL objects in the destructor. The application must destroy the renderer before destroying the context. | The graphics context must still be current while freeing its resources. |
+| [`Renderer::change_zoom`](src/graphics/Renderer.cpp#L44) | Apply a scroll/key zoom request without changing any Maze field or simulation clock. | Zoom is a presentation choice independent of simulated movement and time. |
+| [`Renderer::reset_view`](src/graphics/Renderer.cpp#L49) | Reset the visual camera to a full-maze fit. | A player can restore the whole-maze view after zooming in. |
+| [`Renderer::zoom_factor`](src/graphics/Renderer.cpp#L52) | Expose the current zoom as a const accessor for verification and diagnostics. | Tests can confirm zoom limits without inspecting private GPU state. |
+| [`Renderer::draw`](src/graphics/Renderer.cpp#L56) | Render the world into a caller-selected vertical viewport within the current framebuffer. | World drawing combines cached terrain with movement, clue cues and route changes. |
+| [`UiRenderer::rect`](src/ui/UiRenderer.cpp#L14) | Convert a logical UI rectangle into a flat colored quad at z = 0, appending to the overlay batch. | A small set of primitive geometry supports every menu and HUD panel. |
+| [`UiRenderer::border`](src/ui/UiRenderer.cpp#L17) | Draw an outline from four filled rectangles, with configurable thickness defaulting to two logical pixels. | Edges distinguish focused or selected controls against their background. |
+| [`UiRenderer::text`](src/ui/UiRenderer.cpp#L23) | Render a string as enlarged 5×7 bitmap glyphs at a requested logical pixel size. | Bitmap text shares the UI batch and needs no host font installation. |
+| [`UiRenderer::centered`](src/ui/UiRenderer.cpp#L33) | Center one line of bitmap text within a rectangle. | Constant glyph metrics keep button and panel labels aligned. |
+| [`UiRenderer::icon`](src/ui/UiRenderer.cpp#L39) | Draw one embedded sprite in flat UI coordinates. No world tilt or camera transform is used for this illustration. | The menu preview should match the appearance assigned in play. |
+| [`UiRenderer::widget`](src/ui/UiRenderer.cpp#L45) | Render a widget from the same model used by focus and pointer interaction. | One widget model keeps visual state consistent with interaction state. |
+| [`UiRenderer::setup`](src/ui/UiRenderer.cpp#L66) | Draw setup labels, form guidance, the live settings summary, and decorative player/monster art. | Players can inspect difficulty, dimensions and count before generating a maze. |
+| [`UiRenderer::hud`](src/ui/UiRenderer.cpp#L102) | Draw status and help panels: a start prompt before the first input, then time, steps, and hunting/searching counts. | Players can read active pressure and direct the game while watching the maze. |
+| [`UiRenderer::release`](src/ui/UiRenderer.cpp#L123) | Release UI GPU resources during normal destruction or initialization failure. | The menu batch must be freed on error as well as normal shutdown. |
+| [`UiRenderer::UiRenderer`](src/ui/UiRenderer.cpp#L131) | Construct the UI renderer with a current GL context, before any game maze is required. | A reusable UI batch avoids rebuilding GPU objects on every screen. |
+| [`UiRenderer::UiRenderer`](src/ui/UiRenderer.hpp#L26) | Disable copying so UI GPU handles have one owner. | Copy construction would alias the overlay’s program, vertex array and buffer. |
+| [`UiRenderer::operator=`](src/ui/UiRenderer.hpp#L27) | Disable copy assignment for the same reason. | Copy assignment would violate the overlay’s exclusive ownership. |
+| [`UiRenderer::~UiRenderer`](src/ui/UiRenderer.cpp#L144) | Delete UI resources while the context is still alive. | Menu graphics resources must be released before destroying the window. |
+| [`UiRenderer::draw`](src/ui/UiRenderer.cpp#L147) | Draw either a full menu screen or an overlay above a supplied maze frame. | Only the active screen should contribute UI geometry for a frame. |
 
 </details>
 
@@ -374,22 +399,22 @@ Pause, focus loss and replay are transitions with temporal consequences. Resetti
 
 | Function | What it does | Why it exists |
 |---|---|---|
-| [`GameApplication::release_hold`](src/mazerunnerV5.4.4.cpp#L3665) | Forget the physical key and disarm the simulation repeat. | Input from a previous screen must not continue moving the player. |
-| [`GameApplication::press_move`](src/mazerunnerV5.4.4.cpp#L3670) | Submit a first move to the maze and retain the physical key while its timed repeats are armed. | A physical key and its held-repeat direction need a common lifetime. |
-| [`GameApplication::GameApplication`](src/mazerunnerV5.4.4.cpp#L3675) | Construct the application from startup options, before a maze has been generated. | A fixed seed supports repeatable play while the setup remains editable. |
-| [`GameApplication::discard_game`](src/mazerunnerV5.4.4.cpp#L3680) | Destroy world graphics before the Maze, reset reporting, and cancel any held movement key. | Re-entering setup must release the old renderer before its scene. |
-| [`GameApplication::begin_generation`](src/mazerunnerV5.4.4.cpp#L3682) | Start background generation from a validated snapshot of the form. | Large maze generation can run while the UI continues drawing a loading screen. |
-| [`GameApplication::finish_generation`](src/mazerunnerV5.4.4.cpp#L3697) | Poll and install a completed Maze on the thread with the current GL context. | Completed results and worker exceptions must reach the main thread safely. |
-| [`GameApplication::tick`](src/mazerunnerV5.4.4.cpp#L3711) | Advance the full nonnegative elapsed interval while Playing. The maze chronologically dispatches due manual repeats. | Only active play should advance the simulation clock. |
-| [`GameApplication::draw`](src/mazerunnerV5.4.4.cpp#L3721) | Draw the world in the central reserved area and then draw the full-frame UI above it. | The game world and controls need distinct viewport regions. |
-| [`ui_cursor`](src/mazerunnerV5.4.4.cpp#L3733) | Convert the live GLFW cursor into the logical coordinate system used by widget rectangles. | High-DPI displays require conversion between window and framebuffer coordinates. |
-| [`key_callback`](src/mazerunnerV5.4.4.cpp#L3740) | Dispatch key events: Esc pauses, resumes, or leaves a field but never quits. Movement keys start a hold. Releases stop it. | Each key needs one interpretation in setup, active play, pause, or results. |
-| [`character_callback`](src/mazerunnerV5.4.4.cpp#L3785) | Receive GLFW text codepoints separately from physical-key events, enabling consistent numeric typing. | Text entry must use translated digit characters independently of key positions. |
-| [`mouse_callback`](src/mazerunnerV5.4.4.cpp#L3790) | Translate GLFW mouse button actions into UI press/release behavior. | Mouse clicks need the same activation behavior as keyboard commands. |
-| [`scroll_callback`](src/mazerunnerV5.4.4.cpp#L3797) | Handle mouse-wheel input as a visual zoom operation. | Scroll-wheel zoom must apply to the active world view. |
-| [`focus_callback`](src/mazerunnerV5.4.4.cpp#L3803) | Pause on focus loss and cancel any held movement key. | Losing focus must prevent involuntary movement in the background. |
-| [`initialize_glew`](src/mazerunnerV5.4.4.cpp#L3812) | Initialize GLEW after making an OpenGL context current, then verify the capabilities this renderer actually requires. | The renderer needs confirmed driver capabilities before creating resources. |
-| [`run_graphical`](src/mazerunnerV5.4.4.cpp#L3831) | Open the native window with the shared title and run the loop, sleeping to a frame deadline while playing. | Window, context, workers and GPU owners must shut down in a safe order. |
-| [`main`](src/mazerunnerV5.4.4.cpp#L3888) | Program entry point for both graphical and headless executables. | Both desktop users and automation need one versioned executable entry point. |
+| [`GameApplication::release_hold`](src/app/GameApplication.cpp#L8) | Forget the physical key and disarm the simulation repeat. | Input from a previous screen must not continue moving the player. |
+| [`GameApplication::press_move`](src/app/GameApplication.cpp#L14) | Submit a first move to the maze and retain the physical key while its timed repeats are armed. | A physical key and its held-repeat direction need a common lifetime. |
+| [`GameApplication::GameApplication`](src/app/GameApplication.cpp#L19) | Construct the application from startup options, before a maze has been generated. | A fixed seed supports repeatable play while the setup remains editable. |
+| [`GameApplication::discard_game`](src/app/GameApplication.cpp#L25) | Destroy world graphics before the Maze, reset reporting, and cancel any held movement key. | Re-entering setup must release the old renderer before its scene. |
+| [`GameApplication::begin_generation`](src/app/GameApplication.cpp#L28) | Start background generation from a validated snapshot of the form. | Large maze generation can run while the UI continues drawing a loading screen. |
+| [`GameApplication::finish_generation`](src/app/GameApplication.cpp#L44) | Poll and install a completed Maze on the thread with the current GL context. | Completed results and worker exceptions must reach the main thread safely. |
+| [`GameApplication::tick`](src/app/GameApplication.cpp#L59) | Advance the full nonnegative elapsed interval while Playing. The maze chronologically dispatches due manual repeats. | Only active play should advance the simulation clock. |
+| [`GameApplication::draw`](src/app/GameApplication.cpp#L70) | Draw the world in the central reserved area and then draw the full-frame UI above it. | The game world and controls need distinct viewport regions. |
+| [`ui_cursor`](src/app/InputHandler.cpp#L7) | Convert the live GLFW cursor into the logical coordinate system used by widget rectangles. | High-DPI displays require conversion between window and framebuffer coordinates. |
+| [`key_callback`](src/app/InputHandler.cpp#L14) | Dispatch key events: Esc pauses, resumes, or leaves a field but never quits. Movement keys start a hold. Releases stop it. | Each key needs one interpretation in setup, active play, pause, or results. |
+| [`character_callback`](src/app/InputHandler.cpp#L59) | Receive GLFW text codepoints separately from physical-key events, enabling consistent numeric typing. | Text entry must use translated digit characters independently of key positions. |
+| [`mouse_callback`](src/app/InputHandler.cpp#L64) | Translate GLFW mouse button actions into UI press/release behavior. | Mouse clicks need the same activation behavior as keyboard commands. |
+| [`scroll_callback`](src/app/InputHandler.cpp#L71) | Handle mouse-wheel input as a visual zoom operation. | Scroll-wheel zoom must apply to the active world view. |
+| [`focus_callback`](src/app/InputHandler.cpp#L77) | Pause on focus loss and cancel any held movement key. | Losing focus must prevent involuntary movement in the background. |
+| [`initialize_glew`](src/app/Desktop.cpp#L11) | Initialize GLEW after making an OpenGL context current, then verify the capabilities this renderer actually requires. | The renderer needs confirmed driver capabilities before creating resources. |
+| [`run_graphical`](src/app/Desktop.cpp#L30) | Open the native window with the shared title and run the loop, sleeping to a frame deadline while playing. | Window, context, workers and GPU owners must shut down in a safe order. |
+| [`main`](src/main.cpp#L12) | Program entry point for both graphical and headless executables. | Both desktop users and automation need one versioned executable entry point. |
 
 </details>

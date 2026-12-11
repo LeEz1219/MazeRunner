@@ -1,23 +1,24 @@
-# MazeRunner V5.4.4 — compile, test, and reproduce
+# MazeRunner V5.4.5 — compile, test, and reproduce
 
-This guide builds the V5.4.4 stalker AI release on Ubuntu Linux, Apple Silicon macOS or Windows CMD. Use the package root for commands that start with `src/` or `scripts/`. [Production source](src/mazerunnerV5.4.4.cpp) · [AI design](02-AI-Design-Deepdive.md) · [Graphics and Figma](03-Graphics-Design.md)
+This guide builds the V5.4.5 modular C++17 release on Ubuntu Linux, Apple Silicon macOS or Windows CMD. Use the package root for commands that start with `src/` or `scripts/`. [Production source](src/) · [AI design](02-AI-Design-Deepdive.md) · [Graphics and Figma](03-Graphics-Design.md)
 
 The [Ubuntu build and CTest record](artifacts/results/cmake/validation.json) covers the desktop and headless targets. The [Linux validation record](artifacts/results/validation-summary.json) covers gameplay, sanitizers, EGL rendering and input callbacks. Native macOS and Windows builds require verification on their respective platforms.
 
 ## 1. Package contents and starting directory
 
-Extract the developer ZIP and enter `MazeRunner-V5.4.4`, or enter `MazeRunner` in a repository checkout. This is the **package root**. It contains the four numbered guides alongside `CMakeLists.txt`, `src`, `tests`, `scripts` and `artifacts`.
+Extract the developer ZIP and enter `MazeRunner-V5.4.5`, or enter `MazeRunner` in a repository checkout. This is the **package root**. It contains the four numbered guides alongside `CMakeLists.txt`, `src`, `tests`, `scripts` and `artifacts`.
 
 | Path | Purpose |
 |---|---|
-| [01-SourceCode-Deepdive-and- Explanation.md](01-SourceCode-Deepdive-and-%20Explanation.md) | Intermediate/graduate C++ guide to ownership, scheduling, invariants and all 194 named functions and entry points |
+| [01-SourceCode-Deepdive-and- Explanation.md](01-SourceCode-Deepdive-and-%20Explanation.md) | Intermediate/graduate C++ guide to ownership, scheduling, invariants and all 198 indexed functions and special members |
 | [02-AI-Design-Deepdive.md](02-AI-Design-Deepdive.md) | Monster senses, pack learning, Director pacing, solver forecasts, graph proofs, runtime and measured balance |
 | [03-Graphics-Design.md](03-Graphics-Design.md) | Procedural walls, sprites, projection, UI, bitmap type and a Figma-to-C++ asset handoff |
-| [src/mazerunnerV5.4.4.cpp](src/mazerunnerV5.4.4.cpp) | Production source, including embedded sprites/font |
+| [src/](src/) | Shared simulation, command line, UI model, rendering and desktop integration |
 | [CMakeLists.txt](CMakeLists.txt) | C++17 graphical/headless targets; portable and EGL CTest registration |
-| `tests/*_tests.cpp` | Portable gameplay, director, profiles, V5.4.2 compatibility, V5.4.4 behavior, renderer and application checks |
+| [tests/](tests/) | Independent regression sources, paired replay probe, rendering and application checks |
 | `tests/support/` | Narrow test-only GL/GLFW declarations/adapters |
 | [scripts/run_validation.py](scripts/run_validation.py) | Linux build/test runner and screenshot conversion |
+| [scripts/compare_replays.py](scripts/compare_replays.py) | Match deterministic fingerprints against the frozen baseline |
 | [scripts/run_cmake_validation.py](scripts/run_cmake_validation.py) | Real CMake configure/build/CTest run with recorded logs |
 | [scripts/run_calibration.py](scripts/run_calibration.py) | Square calibration, presets, default setup, and fresh square and rectangular holdouts, with one row per game |
 | [scripts/package_devkit.py](scripts/package_devkit.py) | Verify and package a deterministic ZIP from the release manifest |
@@ -30,11 +31,7 @@ Extract the developer ZIP and enter `MazeRunner-V5.4.4`, or enter `MazeRunner` i
 
 Compiled executables, temporary PPM images, dependency packages, and private authoring files are deliberately absent from the repository. Reproduction creates its own `build/` directory and can regenerate PPM/PNG captures. There are no external art or font files to download for the game: artwork and glyphs are embedded in the source. GLFW/GLEW and the platform's OpenGL implementation remain external runtime dependencies for the graphical binary.
 
-The source is **211,413 bytes**, **3,929 physical lines**, with SHA-256:
-
-```text
-f41253d019d30d3080187b7ae6cf06829a9ffa48b4d082a3889a49b475d06a0d
-```
+The release contains **34 C++ implementation files and 23 headers** in `src/`. The manifest identifies this entire tree with SHA-256. The verifier hashes each relative POSIX path in sorted order, a zero byte, then the raw 32-byte digest of that file. The [checksum ledger](SHA256SUMS) also lists each file separately.
 
 If your editor adds a byte-order mark or converts LF newlines to CRLF, the checksum changes even when C++ behavior does not. Keep the packaged source unchanged when reproducing the recorded artifact identity. A terminal's width or soft wrapping does not change physical source line numbers.
 
@@ -47,7 +44,7 @@ If your editor adds a byte-order mark or converts LF newlines to CRLF, the check
 | Portable gameplay/UI-state tests | Same C++17 toolchain; included test sources | No |
 | Included offscreen render/application harness | Linux, EGL surfaceless Mesa support, desktop GL libraries | Offscreen only |
 
-The headless flag removes graphics-dependent code; it does not replace the AI with a simplified implementation. The graphical game starts in the in-game setup screen, so a player need not answer terminal prompts. Starting from a terminal is still useful because state logs remain enabled by default.
+The headless target links the same simulation as the desktop and omits the presentation libraries. The graphical game starts in the in-game setup screen, so a player need not answer terminal prompts. Starting from a terminal is still useful because state logs remain enabled by default.
 
 Add `-DNDEBUG` to release builds, as the commands below do. Without it, the game also hashes the terrain on every `advance_to` call (once per frame) to catch edits made without `rebuild_graph()`. That debug guard is cheap on small maps but measurable on 501×501.
 
@@ -55,7 +52,7 @@ Add `-DNDEBUG` to release builds, as the commands below do. Without it, the game
 
 The repository includes [CMakeLists.txt](CMakeLists.txt). Use **CMake 3.20 or newer** and a C++17 compiler. CMake generates the build system, `cmake --build` compiles its targets, and CTest runs the registered checks. These commands are an alternative to the direct compiler instructions below, not an additional required compilation pass.
 
-The supplied configuration builds `mazerunner` (graphical game), `maze-headless` (simulator), and `maze-regressions` (the portable gameplay/UI suite). On Linux, when `libEGL` and `libGL` are found, it also builds `maze-render-tests` and `maze-app-tests`, the real-OpenGL offscreen suites. Executables go under the selected build directory's `bin/`. The graphical executable is named `mazerunnerV5.4.4` (from the full release label), with `.exe` appended on Windows. The other executable names match their target names. CMake keeps the numeric project version at 5.4.3 and appends the lowercase suffix in `MAZERUNNER_RELEASE`. This full label supplies `MAZERUNNER_VERSION` in the game, window title, logs and CLI help. The Windows game deliberately retains its console so state logs remain visible.
+The supplied configuration builds `mazerunner` (graphical game), `maze-headless` (simulator), and `maze-regressions` (the portable gameplay/UI suite). On Linux, when `libEGL` and `libGL` are found, it also builds `maze-render-tests` and `maze-app-tests`, the real-OpenGL offscreen suites. Executables go under the selected build directory's `bin/`. The graphical executable is named `mazerunnerV5.4.5` (from the full release label), with `.exe` appended on Windows. The other executable names match their target names. CMake uses project version 5.4.5 for `MAZERUNNER_RELEASE`. This label supplies `MAZERUNNER_VERSION` in the game, window title, logs and CLI help. The Windows game deliberately retains its console so state logs remain visible.
 
 ### Ubuntu: configure, build, test, run
 
@@ -68,7 +65,7 @@ cmake --version
 cmake -S . -B build/cmake -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build/cmake --parallel
 ctest --test-dir build/cmake --output-on-failure
-./build/cmake/bin/mazerunnerV5.4.4 --seed 42
+./build/cmake/bin/mazerunnerV5.4.5 --seed 42
 ```
 
 If CMake is older than 3.20, update it before configuring. The supplied file locates OpenGL and GLEW through imported targets. It first looks for GLFW's CMake package; if that is unavailable, it tries `pkg-config` metadata for GLFW 3.3 or later. Failure to find development dependencies is a configuration error, not a reason to use the test-only GL headers for the desktop build.
@@ -82,7 +79,7 @@ brew install cmake ninja glfw glew pkgconf
 cmake -S . -B build/cmake -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_PREFIX_PATH="$(brew --prefix)"
 cmake --build build/cmake --parallel
 ctest --test-dir build/cmake --output-on-failure
-./build/cmake/bin/mazerunnerV5.4.4 --seed 42
+./build/cmake/bin/mazerunnerV5.4.5 --seed 42
 ```
 
 The prefix helps CMake locate the native Homebrew dependencies, and `arm64` avoids silently producing an Intel build. `OpenGL::GL` supplies the platform-specific framework linkage; do not add Linux's `-lGL` manually. This still produces a command-line executable using installed libraries, not a bundled or signed `.app`.
@@ -99,12 +96,12 @@ cd /d "%USERPROFILE%\Downloads\MazeRunner"
 cmake -S . -B build/cmake -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=C:/msys64/ucrt64/bin/g++.exe -DCMAKE_PREFIX_PATH=C:/msys64/ucrt64
 cmake --build build/cmake --parallel
 ctest --test-dir build/cmake --output-on-failure
-build\cmake\bin\mazerunnerV5.4.4.exe --seed 42
+build\cmake\bin\mazerunnerV5.4.5.exe --seed 42
 ```
 
 These are CMD commands, including the explicit Bash invocation for package management. Selecting `Ninja` and the UCRT64 compiler avoids accidentally combining Visual Studio/MSVC with MinGW libraries. Keep the UCRT64 `bin` directory on PATH while running so the matching GLFW, GLEW, and GCC runtime DLLs can be found. CMake does not automatically copy those DLLs into the output directory; the existing Windows DLL instructions still apply.
 
-### Options, standalone source, and test scope
+### Options and test scope
 
 | CMake cache option | Default | Effect |
 |---|---|---|
@@ -113,7 +110,6 @@ These are CMD commands, including the explicit Bash invocation for package manag
 | `BUILD_TESTING` | `ON` | Register the portable regression suite, CLI help, and nine preset/profile smoke cases when their targets/sources are present |
 | `MAZERUNNER_EGL_TESTS` | `ON` | On Linux, also build and register the real-OpenGL render and application suites when `libEGL`/`libGL` are found; skipped with a status message otherwise |
 | `MAZERUNNER_WARNINGS_AS_ERRORS` | `OFF` | Add `/WX` or `-Werror` for stricter compiler checking |
-| `MAZERUNNER_SOURCE` | Detected file | Use `src/mazerunnerV<version>.cpp` from the project version, otherwise the same filename beside `CMakeLists.txt`; an explicit FILEPATH override is supported |
 | `CMAKE_BUILD_TYPE` | `Release` for single-configuration generators | Choose optimization/debug settings; it does not change game difficulty |
 
 For a dependency-free headless build on Linux or macOS with Ninja installed:
@@ -134,13 +130,11 @@ ctest --test-dir build/headless --output-on-failure
 build\headless\bin\maze-headless.exe --simulate 33 33 5 42 60000 --difficulty medium --quiet
 ```
 
-On Linux with EGL available, the repository registers **13 CTest tests**: one portable regression entry point, the `render-egl` and `app-egl` real-OpenGL suites, one CLI help check, and nine size/difficulty smoke cases. Without EGL (macOS, Windows, or Linux without the libraries) it registers 11. The EGL suites write their screenshots under the build directory, not into `artifacts/`. The separate Python validation runner still provides repeated smoke comparisons and sanitizers, which CTest does not run. To build only the desktop game, configure with `-DMAZERUNNER_BUILD_HEADLESS=OFF -DBUILD_TESTING=OFF` and retain graphics enabled.
+A default Linux build with EGL registers **21 CTest cases**. Nine independent portable suites run the same regression executable with different selectors. The other cases cover CLI help, nine seed-42 preset combinations, and two offscreen GL suites. Without EGL, 19 cases remain. To build only the simulator, disable graphics and testing or explicitly select `--target maze-headless`.
 
-If you download only the `.cpp` and `CMakeLists.txt`, place them in the same folder. Missing regression sources are reported and skipped; the game/headless targets can still build. In the full repository, portable tests directly include `src/mazerunnerV5.4.4.cpp`. Selecting a different `MAZERUNNER_SOURCE` therefore requires `-DBUILD_TESTING=OFF`; this prevents a misleading result where the tests exercise another source file. No source file is downloaded automatically.
+Use a complete checkout or extracted kit. The old `MAZERUNNER_SOURCE` single-file override was retired with the versioned source filename. Use a fresh build directory when migrating. The stable filenames remain the same on subsequent version bumps.
 
-A cache pointing at the earlier version’s now-missing bundled source migrates to v5.4.4. An explicit, existing custom source remains selectable. Use a fresh build directory when changing compiler, CPU architecture, or generator. A stale CMake cache can retain the previous toolchain/dependency paths. CMake's multi-configuration generators also accept `cmake --build build/cmake --config Release` and `ctest --test-dir build/cmake -C Release --output-on-failure`; the supported command recipes above use single-configuration Ninja. The file contains MSVC warning handling, but no native MSVC build was executed or established by this package.
-
-Ubuntu CI invokes `python3 scripts/run_cmake_validation.py --generator Ninja --jobs 2`. [Hosted run](https://github.com/LeEz1219/MazeRunner/actions/runs/44822469091) · [CMake results](artifacts/results/cmake/validation.json)
+Ubuntu CI invokes `python3 scripts/run_cmake_validation.py --generator Ninja --jobs 2`. [Hosted validation](https://github.com/LeEz1219/MazeRunner/actions/workflows/validate.yml) · [CMake results](artifacts/results/cmake/validation.json)
 
 ## 3. Ubuntu Linux: direct compiler build
 
@@ -174,15 +168,15 @@ cd "$HOME/Downloads/MazeRunner"
 mkdir -p build
 g++ --version
 pkg-config --modversion glfw3 glew
-sha256sum src/mazerunnerV5.4.4.cpp
+sha256sum --check SHA256SUMS
 ```
 
-Compare the hash with the value above. `pkg-config` should print versions for both libraries. If it cannot find `glfw3` or `glew`, resolve that installation issue before compiling.
+Check that each listed file passes. `pkg-config` should print versions for both libraries. If it cannot find `glfw3` or `glew`, resolve that installation issue before compiling.
 
 ### Step 3 — compile the desktop game
 
 ```bash
-g++ src/mazerunnerV5.4.4.cpp -o build/mazerunnerV5.4.4 -std=c++17 -O2 -DNDEBUG -Wall -Wextra -Wpedantic $(pkg-config --cflags glfw3 glew) $(pkg-config --libs glfw3 glew) -lGL -pthread
+g++ -Isrc src/main.cpp src/core/*.cpp src/maze/*.cpp src/simulation/*.cpp src/ai/*.cpp src/solver/*.cpp src/cli/*.cpp src/ui/*.cpp src/graphics/*.cpp src/app/*.cpp -o build/mazerunnerV5.4.5 -std=c++17 -O2 -DNDEBUG -Wall -Wextra -Wpedantic $(pkg-config --cflags glfw3 glew) $(pkg-config --libs glfw3 glew) -lGL -pthread
 ```
 
 The shell expands the two `pkg-config` expressions into this installation's include/link flags. Source/object inputs precede libraries so the linker can resolve references correctly. `-pthread` supports the asynchronous generation worker, the frame limiter, and the standard threading runtime. `-O2 -DNDEBUG` is a release-style configuration; it is not a difficulty setting. No `-march=native` is used, avoiding an unnecessary CPU-specific instruction requirement.
@@ -190,7 +184,7 @@ The shell expands the two `pkg-config` expressions into this installation's incl
 If package metadata is unavailable but the normal Ubuntu development packages are installed, the equivalent explicit-library command is:
 
 ```bash
-g++ src/mazerunnerV5.4.4.cpp -o build/mazerunnerV5.4.4 -std=c++17 -O2 -DNDEBUG -Wall -Wextra -Wpedantic -lglfw -lGLEW -lGL -pthread
+g++ -Isrc src/main.cpp src/core/*.cpp src/maze/*.cpp src/simulation/*.cpp src/ai/*.cpp src/solver/*.cpp src/cli/*.cpp src/ui/*.cpp src/graphics/*.cpp src/app/*.cpp -o build/mazerunnerV5.4.5 -std=c++17 -O2 -DNDEBUG -Wall -Wextra -Wpedantic -lglfw -lGLEW -lGL -pthread
 ```
 
 Use either command, not both as successive mandatory steps. Successful compilation normally returns to the prompt without output. The result is a Linux executable, not a Windows `.exe` or macOS application.
@@ -198,25 +192,25 @@ Use either command, not both as successive mandatory steps. Successful compilati
 ### Step 4 — launch and inspect
 
 ```bash
-./build/mazerunnerV5.4.4
+./build/mazerunnerV5.4.5
 ```
 
 Select difficulty, a preset or custom dimensions, and monster count. Start opens a loading screen, then the maze. Monsters stay still until your first move or until you press G; the HUD says "MOVE OR PRESS G TO START" until then. Hold a movement key to keep walking. Esc pauses and resumes but never quits; use Q or the QUIT button. For a repeatable initial maze and fixed-seed replays:
 
 ```bash
-./build/mazerunnerV5.4.4 --seed 42 --difficulty medium
+./build/mazerunnerV5.4.5 --seed 42 --difficulty medium
 ```
 
 `42` is simply an example seed, not a special balance parameter or a required value. The difficulty option preselects the card; the user can still change it in setup. To preserve detailed diagnostics while playing:
 
 ```bash
-./build/mazerunnerV5.4.4 --seed 42 --verbose 2>&1 | tee desktop-session.log
+./build/mazerunnerV5.4.5 --seed 42 --verbose 2>&1 | tee desktop-session.log
 ```
 
 `--quiet` suppresses normal state logs, while `--verbose` adds individual monster-step reports. Omit `--quiet` if you want to inspect pursuit and player state. To inspect shared-library resolution:
 
 ```bash
-ldd build/mazerunnerV5.4.4
+ldd build/mazerunnerV5.4.5
 ```
 
 Investigate any `not found` entry before debugging gameplay. Launching over SSH without a usable display is different from building successfully; use headless mode for simulation-only work in that environment.
@@ -271,14 +265,14 @@ Follow Homebrew's printed shell-profile instructions if you want its tools avail
 ```bash
 cd "$HOME/Downloads/MazeRunner"
 mkdir -p build
-shasum -a 256 src/mazerunnerV5.4.4.cpp
-clang++ src/mazerunnerV5.4.4.cpp -o build/mazerunnerV5.4.4 -std=c++17 -O2 -DNDEBUG -arch arm64 -Wall -Wextra -Wpedantic $(pkg-config --cflags glfw3 glew) $(pkg-config --libs glfw3 glew) -framework OpenGL -pthread
+shasum -a 256 --check SHA256SUMS
+clang++ -Isrc src/main.cpp src/core/*.cpp src/maze/*.cpp src/simulation/*.cpp src/ai/*.cpp src/solver/*.cpp src/cli/*.cpp src/ui/*.cpp src/graphics/*.cpp src/app/*.cpp -o build/mazerunnerV5.4.5 -std=c++17 -O2 -DNDEBUG -arch arm64 -Wall -Wextra -Wpedantic $(pkg-config --cflags glfw3 glew) $(pkg-config --libs glfw3 glew) -framework OpenGL -pthread
 ```
 
 The OpenGL framework is the macOS counterpart of Linux's `-lGL`. The package metadata provides the library search paths and GLFW/GLEW linkage. If you need an explicit-path fallback for a standard Homebrew installation, use:
 
 ```bash
-clang++ src/mazerunnerV5.4.4.cpp -o build/mazerunnerV5.4.4 -std=c++17 -O2 -DNDEBUG -arch arm64 -I"$(brew --prefix)/include" -L"$(brew --prefix)/lib" -lglfw -lGLEW -framework Cocoa -framework OpenGL -framework IOKit -framework QuartzCore -pthread
+clang++ -Isrc src/main.cpp src/core/*.cpp src/maze/*.cpp src/simulation/*.cpp src/ai/*.cpp src/solver/*.cpp src/cli/*.cpp src/ui/*.cpp src/graphics/*.cpp src/app/*.cpp -o build/mazerunnerV5.4.5 -std=c++17 -O2 -DNDEBUG -arch arm64 -I"$(brew --prefix)/include" -L"$(brew --prefix)/lib" -lglfw -lGLEW -framework Cocoa -framework OpenGL -framework IOKit -framework QuartzCore -pthread
 ```
 
 This is an alternative to the metadata command. It is not necessary to edit system include paths or copy headers into the project.
@@ -286,9 +280,9 @@ This is an alternative to the metadata command. It is not necessary to edit syst
 ### Step 4 — verify and run
 
 ```bash
-file build/mazerunnerV5.4.4
-otool -L build/mazerunnerV5.4.4
-./build/mazerunnerV5.4.4 --seed 42 --difficulty medium
+file build/mazerunnerV5.4.5
+otool -L build/mazerunnerV5.4.5
+./build/mazerunnerV5.4.5 --seed 42 --difficulty medium
 ```
 
 `file` should identify an arm64 Mach-O executable. `otool -L` shows the dynamic libraries/frameworks it expects. Run the manual checklist later in this document, including Retina pointer alignment and focus-loss pause. The game uses Control+A for numeric-field replacement; Command+A is not mapped by this source. Clicking a field already prepares it for replacement on the next digit.
@@ -326,10 +320,10 @@ where g++
 g++ --version
 cd /d "%USERPROFILE%\Downloads\MazeRunner"
 if not exist build mkdir build
-certutil -hashfile src\mazerunnerV5.4.4.cpp SHA256
+python scripts\verify_package.py
 ```
 
-The first `where g++` result should be `C:\msys64\ucrt64\bin\g++.exe`. The PATH change applies to the current CMD session; repeat it when opening a new one. `cd /d` changes drive as well as directory. Compare the source hash against the package value.
+The first `where g++` result should be `C:\msys64\ucrt64\bin\g++.exe`. The PATH change applies to the current CMD session; repeat it when opening a new one. `cd /d` changes drive as well as directory.
 
 Confirm that the installed headers/import libraries exist:
 
@@ -342,30 +336,31 @@ dir C:\msys64\ucrt64\lib\libglew32.dll.a
 
 ### Step 3 — compile the graphical `.exe`
 
-Paste this as one CMD command:
+Create a compiler response file from the production sources. In a CMD batch file double the percent signs in the loop variables. At an interactive CMD prompt use the commands as written.
 
 ```bat
-g++ "src\mazerunnerV5.4.4.cpp" -o "build\mazerunnerV5.4.4.exe" -std=c++17 -O2 -DNDEBUG -Wall -Wextra -Wpedantic -DNOMINMAX -DGLFW_DLL -I"C:\msys64\ucrt64\include" "C:\msys64\ucrt64\lib\libglfw3.dll.a" "C:\msys64\ucrt64\lib\libglew32.dll.a" -lopengl32 -pthread
+(for /r src %F in (*.cpp) do @echo "%F") > build\desktop.rsp
+g++ -Isrc @build\desktop.rsp -o "build\mazerunnerV5.4.5.exe" -std=c++17 -O2 -DNDEBUG -Wall -Wextra -Wpedantic -DNOMINMAX -DGLFW_DLL -I"C:\msys64\ucrt64\include" "C:\msys64\ucrt64\lib\libglfw3.dll.a" "C:\msys64\ucrt64\lib\libglew32.dll.a" -lopengl32 -pthread
 ```
 
 The explicit `.dll.a` files are import libraries for the DLL versions; they avoid ambiguity with similarly named static archives. `GLFW_DLL` declares GLFW's DLL linkage. Do not add `GLEW_STATIC` to this DLL build. `NOMINMAX` prevents Windows header macros from colliding with C++ `std::min`/`std::max`. `opengl32` supplies the system GL linkage, while GLEW loads the additional context functions used by the game.
 
 Do not add `-mwindows` to this primary command: retaining a console preserves the terminal logs used to inspect the player, monsters, and director. If distributing a later GUI-only build, provide another explicit logging destination before hiding that console.
 
-CMD does not understand Bash's `$(pkg-config ...)`, `export`, or backslash line continuation. That is why this Windows command uses explicit paths and one line. A CMD multiline command would use `^`, but no continuation character is needed here.
+The response file lists every desktop implementation once. Recreate it after adding, moving or removing source files.
 
 ### Step 4 — run with the correct DLL search path
 
 From the same CMD session:
 
 ```bat
-build\mazerunnerV5.4.4.exe --seed 42 --difficulty medium
+build\mazerunnerV5.4.5.exe --seed 42 --difficulty medium
 ```
 
 The PATH set above makes `glfw3.dll`, `glew32.dll`, and the compiler runtime DLLs available. For a diagnostic log file:
 
 ```bat
-build\mazerunnerV5.4.4.exe --seed 42 --verbose > desktop-session.log 2>&1
+build\mazerunnerV5.4.5.exe --seed 42 --verbose > desktop-session.log 2>&1
 ```
 
 This redirects output to the file, so it will not also scroll in the CMD window. Inspect it afterward with `type desktop-session.log` or a text editor.
@@ -383,7 +378,7 @@ copy "C:\msys64\ucrt64\bin\libwinpthread-1.dll" "build\"
 Use the installed toolchain to inspect imports:
 
 ```bat
-objdump -p build\mazerunnerV5.4.4.exe | findstr /C:"DLL Name"
+objdump -p build\mazerunnerV5.4.5.exe | findstr /C:"DLL Name"
 objdump -p C:\msys64\ucrt64\bin\glfw3.dll | findstr /C:"DLL Name"
 objdump -p C:\msys64\ucrt64\bin\glew32.dll | findstr /C:"DLL Name"
 ```
@@ -392,28 +387,29 @@ Inspect any additional non-system DLLs transitively as needed. Windows system DL
 
 ## 6. Build and use headless simulation
 
-A headless executable runs the same maze, monster, director, and auto-player logic without a window. It needs no GLFW/GLEW headers or graphics linkage because `MAZERUNNER_HEADLESS` removes those sections. Use it for reproducible experiments, automated tests, or machines without a display. `--simulate` enables auto-solving at time zero, which also releases the monsters, so play starts immediately.
+A headless executable runs the same maze, monster, director, and auto-player logic without a window. It needs no GLFW/GLEW headers or graphics linkage because the command links only the CLI and simulation and defines `MAZERUNNER_HEADLESS` for dispatch. Use it for reproducible experiments, automated tests, or machines without a display. `--simulate` enables auto-solving at time zero, which also releases the monsters, so play starts immediately.
 
 ### Ubuntu/Linux
 
 From the package root after creating `build`:
 
 ```bash
-g++ src/mazerunnerV5.4.4.cpp -o build/maze-headless -std=c++17 -O2 -DNDEBUG -Wall -Wextra -Wpedantic -DMAZERUNNER_HEADLESS -pthread
+g++ -Isrc src/main.cpp src/core/*.cpp src/maze/*.cpp src/simulation/*.cpp src/ai/*.cpp src/solver/*.cpp src/cli/*.cpp -o build/maze-headless -std=c++17 -O2 -DNDEBUG -Wall -Wextra -Wpedantic -DMAZERUNNER_HEADLESS -pthread
 ./build/maze-headless --simulate 33 33 5 42 60000 --difficulty medium --quiet
 ```
 
 ### Apple Silicon macOS
 
 ```bash
-clang++ src/mazerunnerV5.4.4.cpp -o build/maze-headless -std=c++17 -O2 -DNDEBUG -arch arm64 -Wall -Wextra -Wpedantic -DMAZERUNNER_HEADLESS -pthread
+clang++ -Isrc src/main.cpp src/core/*.cpp src/maze/*.cpp src/simulation/*.cpp src/ai/*.cpp src/solver/*.cpp src/cli/*.cpp -o build/maze-headless -std=c++17 -O2 -DNDEBUG -arch arm64 -Wall -Wextra -Wpedantic -DMAZERUNNER_HEADLESS -pthread
 ./build/maze-headless --simulate 33 33 5 42 60000 --difficulty medium --quiet
 ```
 
 ### Windows CMD, with the UCRT64 PATH already selected
 
 ```bat
-g++ src\mazerunnerV5.4.4.cpp -o build\maze-headless.exe -std=c++17 -O2 -DNDEBUG -Wall -Wextra -Wpedantic -DMAZERUNNER_HEADLESS -pthread
+(echo src/main.cpp& for %D in (core maze simulation ai solver cli) do @for %F in (src\%D\*.cpp) do @echo "%F") > build\headless.rsp
+g++ -Isrc @build\headless.rsp -o build\maze-headless.exe -std=c++17 -O2 -DNDEBUG -Wall -Wextra -Wpedantic -DMAZERUNNER_HEADLESS -pthread
 build\maze-headless.exe --simulate 33 33 5 42 60000 --difficulty medium --quiet
 ```
 
@@ -495,7 +491,7 @@ The graphics harness requests a real offscreen desktop-OpenGL core context via M
 | Stage | Coverage and output |
 |---|---|
 | Headless compilation/help | C++17, `-O2`, `-Wall -Wextra -Wpedantic -Werror -pthread`; real CLI help |
-| Full portable regressions | `ui_tests.cpp` includes the previous suites and the stalker fixtures, earlier director, weighted-overlay and hearing regressions, and release-label glyph coverage |
+| Full portable regressions | Nine separately selectable suites, including sector privacy and frame partition checks |
 | Director traces | First report on 63×63 and a complete Medium relief/recovery cycle on the default rectangle |
 | Sanitized regressions | Same suite with `-O1 -g -fsanitize=address,undefined` |
 | Preset/profile smoke matrix | Sizes 33/63/101 × Low/Medium/High; ten monsters, seed 42, 1,000 ms; each case run twice |
@@ -521,57 +517,61 @@ The sanitizer run sets `ASAN_OPTIONS=detect_leaks=0` and `UBSAN_OPTIONS=halt_on_
 | [app_tests.cpp](tests/app_tests.cpp) | Injected production callbacks, async loading, pauses, Esc never quitting, hold-to-move timing and release, replay seeding, real-GL UI/world composition, error recovery |
 | [egl_test_context.h](tests/egl_test_context.h) | Offscreen application-test context creation and destruction |
 
-Tests include the production `.cpp` with macros that remove its normal `main` or selected window-startup sections. Compile the specified test entry point **alone**; do not also append the production `.cpp` to that test compile command, or duplicate definitions will result. Helper test files are included transitively and are not all standalone executables.
+The regression runner links individual test translation units. Shared fixtures are declared in [Tests.hpp](tests/Tests.hpp). Run all suites with `build/regressions` or pass one name such as `radio`, `director`, `visual` or `stalker`. Desktop startup and the production entry point are separate compilation units so tests need no source inclusion macros.
+
+### Reproduce the cross-version comparison
+
+From a full Git checkout on Linux with Python 3.9+ and GCC, run the following. The command pins the reference commit and checks its SHA-256 before compiling.
+
+```bash
+python3 scripts/compare_replays.py --jobs 5 --output artifacts/results/replay-comparison.json
+```
+
+For a ZIP or shallow checkout supply `--reference path/to/mazerunnerV5.4.4.cpp` from [the reference revision](https://github.com/LeEz1219/MazeRunner/blob/913fce2024cc9df77da5c0508649aa8a723d3cbf/src/mazerunnerV5.4.4.cpp). Use `--seeds 2` for a quick local experiment and omit `--output` to keep release evidence intact. The full comparison uses seeds 1–100 for every size (33, 63, 101), difficulty and monster count (0, 1, 5, 10), up to 60 simulated seconds. Twelve extra cases exercise 5×5, 21×31, even 32×62 inputs and 501×501 on each difficulty. The maximum-size cases run for five seconds.
+
+The [probe](tests/replay_probe.cpp) records initial terrain and spawns, samples state every 40 simulated ms and hashes the full verbose event stream. Each case compares outcome, elapsed game time, successful moves, actor intentions and timing, overlays, Director pressure and learning, plus event fingerprints. The script exits nonzero on any mismatch and includes up to ten examples. These are sampled observations and hashes, not a proof over every possible input. The same compiler and standard library must build both sides. Timings include process startup and tracing, and concurrent durations overlap. Use them to flag possible regressions for investigation.
 
 ### Reproduce a withdrawal and a junction scan
 
 Use the default five-monster Medium setup with seed 8 and press G. At 12.400 simulated seconds the HUD reads `BACKSTAGE M57 | RADIO 2 | 21X25`. The retreating actor has taken its first step. Backstage ends at 13.600 s. For a complete replay ending in escape use seed 26 below.
 
-For an isolated check, `test_suspicion_scan` in the portable suite arranges a lead at a known junction, verifies one pause, then advances one monster period and checks a physical step. `test_scan_marker` in the EGL suite compares the left and right diamond on a rendered monster and checks its disappearance at expiry. Run `ctest --test-dir build/cmake -R '^(gameplay-and-ui|render-egl)$' --output-on-failure` on an EGL-enabled build. [Portable fixtures](tests/stalker_tests.cpp) · [Rendering fixture](tests/render_tests.cpp)
+For an isolated check, `test_suspicion_scan` in the portable suite arranges a lead at a known junction, verifies one pause, then advances one monster period and checks a physical step. `test_scan_marker` in the EGL suite compares the left and right diamond on a rendered monster and checks its disappearance at expiry. Run `ctest --test-dir build/cmake -R '^(regression-stalker|render-egl)$' --output-on-failure` on an EGL-enabled build. [Portable fixtures](tests/stalker_tests.cpp) · [Rendering fixture](tests/render_tests.cpp)
 
 ## 8. Manual portable tests on macOS and Windows
 
 These commands compile the same core suite without the Linux-specific EGL harness. They are provided for local execution; there are no bundled macOS/Windows result logs claiming they passed.
 
-### macOS, from the package root
+### macOS with Apple Silicon
 
 ```bash
-mkdir -p build
-clang++ tests/ui_tests.cpp -o build/regressions -std=c++17 -O2 -arch arm64 -Wall -Wextra -Wpedantic -pthread
-./build/regressions
+cmake -S . -B build/portable -DCMAKE_OSX_ARCHITECTURES=arm64 -DMAZERUNNER_BUILD_GRAPHICS=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build/portable --parallel
+ctest --test-dir build/portable --output-on-failure
 ```
 
-If supported by the installed Apple toolchain, a separate sanitizer run is:
+For a sanitizer run configure a separate Debug directory with `-DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"`, build and repeat CTest.
 
-```bash
-clang++ tests/ui_tests.cpp -o build/regressions-asan -std=c++17 -O1 -g -arch arm64 -fsanitize=address,undefined -pthread
-ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 ./build/regressions-asan
-```
-
-Record the compiler version and command output with the result. This tests the headless simulation/UI model and geometry helpers, not a Cocoa window or Retina rendering. Perform the native desktop checklist as well.
-
-### Windows CMD, after selecting UCRT64 PATH
+### Windows CMD with the UCRT64 tools selected
 
 ```bat
-if not exist build mkdir build
-g++ tests\ui_tests.cpp -o build\regressions.exe -std=c++17 -O2 -Wall -Wextra -Wpedantic -pthread
-build\regressions.exe
+cmake -S . -B build/portable -G Ninja -DCMAKE_CXX_COMPILER=C:/msys64/ucrt64/bin/g++.exe -DMAZERUNNER_BUILD_GRAPHICS=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build/portable --parallel
+ctest --test-dir build/portable --output-on-failure
 ```
 
-Use the same compiler-runtime DLL search path as for the game. The Linux sanitizer and EGL instructions are not presented as supported native Windows steps. A Windows debugging/sanitizer setup requires validation of that specific toolchain's support.
-
-## 9. Recorded V5.4.4 results
+## 9. Recorded V5.4.5 results
 
 | Evidence | Recorded result |
 |---|---|
 | [Direct runner](artifacts/results/validation-summary.json) | All 32 recorded commands passed, including two director scenarios. Logs contain exact arguments, return codes and timings. |
-| [Portable regressions](artifacts/results/gameplay-and-ui.log) | Gameplay, settings, director, route, graphics geometry and UI passed. Counts printed by nested suites include earlier assertions. Stalker fixtures check actual duties, memory, physical movement, sensor privacy and replay timing. |
+| [Portable regressions](artifacts/results/gameplay-and-ui.log) | All nine suites passed. Counts are per suite. |
 | [ASan/UBSan](artifacts/results/sanitizers.log) | Same portable suite passed with address and undefined-behavior instrumentation. Leak detection was disabled. |
 | [Application](artifacts/results/app.log) | Real GL drawing, injected GLFW events, stale key cancellation, time partitioning, async generation and error recovery passed. “Injected generation failure” is the intentional recovery fixture. |
 | [Rendering](artifacts/results/render.log) | OpenGL 4.5 core, Mesa llvmpipe. Real shader compilation, geometry, depth, aspect ratio, all ten appearances, zoom and maximum-size mesh passed. |
-| [Ubuntu CTest](artifacts/results/cmake/validation.json) | Release graphical and headless builds, 13/13 tests. The build and CTest logs accompany the record. |
+| [Ubuntu CTest](artifacts/results/cmake/validation.json) | Graphical and headless Release builds with warnings as errors. See the linked run for exact counts. |
 | [Seed-by-seed games](artifacts/results/calibration-runs.csv) | 4,740 rows with map, seed, profile, result, simulated time and move count. |
-| [Documentation coverage](artifacts/results/documentation-coverage.json) | All 194 named functions and entry points linked to their definitions with purpose and rationale. |
+| [Paired replays](artifacts/results/replay-comparison.json) | 3,612 identical pairs, 7,224 executions on the same toolchain. |
+| [Documentation coverage](artifacts/results/documentation-coverage.json) | All 198 indexed functions and special members linked to their definitions with purpose and rationale. |
 
 ### Reproduce the two director examples
 
@@ -651,7 +651,7 @@ For the HUD fixture, launch with `--seed 8`, keep the default Medium setup, pres
 
 Pixel-identical output can vary across GL drivers and rasterization environments. The tests check geometry, invariants, visibility, and color ranges rather than claiming universal screenshot hashes across platforms. The package hashes identify the supplied PNG bytes only.
 
-![V5.4.4 result from a real zero-monster escape](artifacts/screenshots/result.png)
+![V5.4.5 result from a real zero-monster escape](artifacts/screenshots/result.png)
 ### Rebuild the release ZIP
 
 Start from a pristine checkout or extracted release if you want the published bytes. The archive script verifies the manifest first, sorts its entries, fixes ZIP timestamps and uses standard-library DEFLATE. Reproducing the exact compressed bytes also requires compatible zlib output. After a deliberate change or evidence rerun, audit the new tree before packaging. New runtime measurements have their own hashes. The audit reports unlisted local files and excludes them from the kit. To change which files ship, edit [scripts/devkit-files.txt](scripts/devkit-files.txt) before running the audit.
@@ -661,12 +661,12 @@ python3 scripts/verify_package.py
 python3 scripts/package_devkit.py
 ```
 
-The archive is written to `dist/MazeRunner-V5.4.4-Documentation-and-Validation.zip`. Its top-level folder is `MazeRunner-V5.4.4/`. Verification works from a fresh extraction with Python 3.9 or newer, without Git, network access or compiled binaries. Compare the archive digest printed by the packager against the distributor's published SHA-256.
+The archive is written to `dist/MazeRunner-V5.4.5-Documentation-and-Validation.zip`. Its top-level folder is `MazeRunner-V5.4.5/`. Verification works from a fresh extraction with Python 3.9 or newer, without Git, network access or compiled binaries. Compare the archive digest printed by the packager against the distributor's published SHA-256.
 ## 11. Native desktop acceptance checklist
 
 Run this on each actual intended release platform after a successful native graphical build. Record OS/architecture, compiler, GLFW/GLEW versions, graphics device/driver, source hash, and whether you used a fixed seed. These checks complement the automated results; they are not marked completed by the Linux offscreen run.
 
-1. Launch with no arguments. Verify that the window title and setup say V5.4.4, the app opens without terminal prompts, and the initial form is Medium, 31×21, five monsters. Keep the terminal visible and verify normal logs appear when play starts.
+1. Launch with no arguments. Verify that the window title and setup say V5.4.5, the app opens without terminal prompts, and the initial form is Medium, 31×21, five monsters. Keep the terminal visible and verify normal logs appear when play starts.
 2. Select each preset and confirm Small 33×33, Standard 63×63, Large 101×101. Confirm only the matching size button is selected. Edit one dimension to a different valid odd value and confirm the preset highlight clears appropriately.
 3. Type `20` into a dimension, move focus, and start; verify normalization to `21`. Try empty fields, width `999`, and count `11`; verify a visible error and disabled Start. Confirm zero and ten monsters are accepted.
 4. Use mouse, Tab, Shift+Tab, Enter, and numeric editing. Press inside a button and release outside it; confirm it does not activate. Verify the click target remains aligned after resizing and on a high-DPI display. Press Esc while editing a field: focus should move to Start and the game must not quit. Press Esc again on setup: nothing should happen.
@@ -705,7 +705,7 @@ Run this on each actual intended release platform after a successful native grap
 
 ## 13. Official dependency references
 
-The source-specific commands above were constructed for this `.cpp`. External dependency facts were checked against these primary sources on **2026-11-17**. Package versions change; record the versions you actually install instead of assuming the version available today is the one used in the bundled Linux test run.
+The source-specific commands above were constructed for the modular source tree. External dependency facts were checked against these primary sources on **2026-11-17**. Package versions change; record the versions you actually install instead of assuming the version available today is the one used in the bundled Linux test run.
 
 | Reference | What it supports |
 |---|---|

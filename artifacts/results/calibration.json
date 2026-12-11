@@ -1,10 +1,10 @@
 {
-  "recorded_utc": "2026-11-20T21:23:54.976899+00:00",
-  "source": "src/mazerunnerV5.4.4.cpp",
-  "source_sha256": "f41253d019d30d3080187b7ae6cf06829a9ffa48b4d082a3889a49b475d06a0d",
+  "recorded_utc": "2026-12-11T21:35:11.795248+00:00",
+  "source": "src/",
+  "source_sha256": "519d1da6656a33d85588a91da5819c3e0f5abf9ca214ee7fecb84b3d52fbbfd2",
   "total_games": 4740,
   "raw_file": "calibration-runs.csv",
-  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "platform": "Linux x86_64",
   "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
   "targets": {
     "low": 0.92,
@@ -37,7 +37,7 @@
       "games": 800
     }
   },
-  "wall_seconds": 34.4,
+  "wall_seconds": 54.8,
   "results": [
     {
       "cohort": "calibration",

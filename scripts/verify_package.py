@@ -4,7 +4,7 @@ from pathlib import Path
 from urllib.parse import unquote
 import hashlib, json, re, struct, sys
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_RELEASE = '5.4.4'
+EXPECTED_RELEASE = '5.4.5'
 DOCUMENTS = ['01-SourceCode-Deepdive-and- Explanation.md', '02-AI-Design-Deepdive.md', '03-Graphics-Design.md', '04-Build-Test-and-Reproduce.md']
 
 def require(condition, message):
@@ -21,12 +21,23 @@ def release_paths():
         require(path.resolve() == path, 'Release paths must not be symlinks: ' + name)
     return sorted(names)
 
+def source_digest():
+    """Hash a sorted list of names and content hashes, including all production headers."""
+    digest = hashlib.sha256()
+    for path in sorted((ROOT / 'src').rglob('*')):
+        if path.suffix in ('.hpp', '.cpp'):
+            digest.update(path.relative_to(ROOT).as_posix().encode() + b'\0')
+            digest.update(hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
+
+
 def source_functions(source):
-    """Index named file and class functions in this single translation unit, including GLSL."""
+    """Index named file and class functions in a header or implementation file, including GLSL."""
     tokens = r'//[^\n]*|/\*.*?\*/|R"(?P<delim>\w*)\(.*?\)(?P=delim)"|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\''
     masked = re.sub(tokens, lambda m: re.sub(r'[^\n]', ' ', m.group()), source, flags=re.S)
     entries, scopes, depth = [], [], 0
-    for number, line in enumerate(masked.splitlines(), 1):
+    lines = masked.splitlines()
+    for number, line in enumerate(lines, 1):
         code = line.strip()
         if not code or code.startswith('#'):
             continue
@@ -36,9 +47,14 @@ def source_functions(source):
                 scopes.append(owner[1])
             elif '(' in code:
                 prefix = code.split('(', 1)[0].strip()
-                name = re.search(r'(operator[!=]+|~?\w+)$', prefix)
+                name = re.search(r'((?:\w+::)*(?:operator[!=]+|~?\w+))$', prefix)
+                # A declaration may wrap onto a second line. Stop at its first
+                # body or semicolon. Include explicitly deleted handle operations.
+                terminator = re.search(r'[;{]', '\n'.join(lines[number-1:number+8]))
+                if not terminator or (terminator[0] == ';' and '=delete' not in code.replace(' ', '')):
+                    continue
                 if (name and not any(c in prefix[:name.start()] for c in '=;{}') and
-                    (name.start() > 0 or (scopes and name[0].lstrip('~') == scopes[-1])) and
+                    (name.start() > 0 or '::' in name[0] or (scopes and name[0].lstrip('~') == scopes[-1])) and
                     not prefix.startswith((':', 'return '))):
                     entries.append((number, '::'.join([*scopes, name[0]])))
         depth += line.count('{') - line.count('}')
@@ -59,6 +75,21 @@ def function_coverage(source, guide, source_path):
     return dict(defined_functions=len(expected), documented_functions=len(documented),
                 missing=[name for line, name in expected if (line, name) not in documented],
                 exact_match=bool(expected) and documented == expected)
+
+def production_coverage(guide):
+    """The guide is ordered by topic. Every definition needs one exact cross-reference."""
+    definitions = []
+    for file in sorted((ROOT / 'src').rglob('*')):
+        if file.suffix in ('.cpp', '.hpp'):
+            for line, name in source_functions(file.read_text(encoding='utf-8')):
+                definitions.append((file.relative_to(ROOT).as_posix(), line, name))
+    rows = re.findall(r'^\| \[`([^`]+)`\]\((src/[^#]+)#L(\d+)\) \| ([^|\n]+) \| ([^|\n]+) \|$', guide, re.M)
+    links = [(file, int(line), name) for name, file, line, purpose, rationale in rows
+             if purpose.strip() and rationale.strip()]
+    return dict(defined_functions=len(definitions), documented_functions=len(links),
+                missing=sorted(set(definitions) - set(links)), obsolete=sorted(set(links) - set(definitions)),
+                exact_match=bool(definitions) and sorted(links) == sorted(definitions))
+
 
 def main():
     manifest=json.loads((ROOT/'manifest.json').read_text(encoding='utf-8'))
@@ -86,12 +117,12 @@ def main():
     expected['manifest.json'] = hashlib.sha256((ROOT/'manifest.json').read_bytes()).hexdigest()
     require(ledger == expected, 'Checksum ledger and manifest do not cover the same payload')
     require(sorted(name for name in approved if '/' not in name and name.endswith('.md'))==DOCUMENTS,'Expected exactly the four documented Markdown files')
-    source_path=f'src/mazerunnerV{EXPECTED_RELEASE}.cpp'
-    require(manifest['source']['path']==source_path,'Manifest names an unexpected source file')
-    source=(ROOT/source_path).read_bytes()
-    require(hashlib.sha256(source).hexdigest()==manifest['source']['sha256'],f'Production source differs from the V{EXPECTED_RELEASE} manifest')
-    guide=(ROOT/DOCUMENTS[0]).read_text(encoding='utf-8')
-    coverage = function_coverage(source.decode('utf-8'), guide, source_path)
+    require(manifest['source']['path'] == 'src/', 'Manifest must identify the modular source tree')
+    require(source_digest() == manifest['source']['sha256'], 'Source tree hash differs from the manifest')
+    require(all(p.relative_to(ROOT).as_posix() in approved for p in (ROOT / 'src').rglob('*')
+                if p.suffix in ('.hpp', '.cpp')), 'Unlisted production module')
+    guide = (ROOT / DOCUMENTS[0]).read_text(encoding='utf-8')
+    coverage = production_coverage(guide)
     require(coverage['exact_match'], 'Function guide definitions, source links or rationales differ from production')
     for document in [*DOCUMENTS, '.github/README.md']:
         data=(ROOT/document).read_text(encoding='utf-8')
@@ -105,7 +136,7 @@ def main():
             resolved=(ROOT/document).parent.joinpath(path).resolve() if path else ROOT/document
             require(resolved.is_relative_to(ROOT),'Local link escapes the package: '+target)
             require(resolved.exists(),f'Broken local link in {document}: {target}')
-            if resolved.suffix == '.cpp' and anchor.startswith('L'):
+            if resolved.suffix in ('.cpp', '.hpp') and anchor.startswith('L'):
                 require(re.fullmatch(r'L[1-9]\d*',anchor) and int(anchor[1:]) <= len(resolved.read_text(encoding='utf-8').splitlines()),
                         'Invalid source line: '+target)
     pngs=[ROOT/name for name in approved if Path(name).parent.as_posix()=='artifacts/screenshots' and name.endswith('.png')]
