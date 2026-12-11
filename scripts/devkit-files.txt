@@ -72,6 +72,8 @@ artifacts/screenshots/showcase.png
 artifacts/screenshots/wide.png
 artifacts/screenshots/zoom.png
 design/MazeRunner-v5.4.4-Figma-starter.zip
+design/MazeRunner-v5.4.5-Figma-starter.zip
+design/goblin-states.png
 scripts/audit_documentation.py
 scripts/build_direct.py
 scripts/compare_replays.py
