@@ -103,6 +103,13 @@ def main():
     checks['cmake_built_release_target'] = (
         'maze-headless' in binaries and
         (cmake_summary.get('graphical_target') is False or f'mazerunnerV{RELEASE}' in binaries))
+    required = {'cli-help'} | {'regression-' + name for name in
+                ('feedback', 'director', 'difficulty', 'visual', 'v542', 'v543a', 'stalker', 'ui', 'radio')}
+    required.update(f'smoke-{size}-{level}' for size in (33, 63, 101) for level in ('low', 'medium', 'high'))
+    if 'maze-render-tests' in binaries or 'maze-app-tests' in binaries:
+        required.update(('render-egl', 'app-egl'))
+    passed = {case['name'] for case in cmake_summary.get('tests', []) if case['result'] == 'Passed'}
+    checks['cmake_registered_suites_passed'] = (required <= passed and cmake_summary.get('tests_failed') == 0)
     checks['raw_calibration_matches_all_groups_and_seeds'] = calibration_matches()
     checks['director_evidence'] = (
         'Remote receivers: 5 | Using local evidence: 0 | Lead investigators: 1' in (RESULTS / 'director-radio.log').read_text()

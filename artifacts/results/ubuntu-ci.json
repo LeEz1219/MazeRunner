@@ -1,1 +1,20 @@
-{"status":"pending"}
+{
+  "workflow": "Ubuntu CMake validation",
+  "run_id": 48881613359,
+  "job_id": 150324377098,
+  "tested_commit": "2fc3a9add32a2bdd0aa2fa2cdb0216b9b6763abb",
+  "run_url": "https://github.com/LeEz1219/MazeRunner/actions/runs/48881613359",
+  "conclusion": "success",
+  "cmake_step_conclusion": "success",
+  "runner": "ubuntu-24.04",
+  "artifact_name": "ubuntu-cmake-validation",
+  "artifact_id": 16572252185,
+  "artifact_zip_sha256": "83f5dbccb04c2ce71a44e23237cc14024ee20cab277531bde2003876c5fdc279",
+  "files": [
+    "build.log",
+    "cmake-version.log",
+    "configure.log",
+    "ctest.log",
+    "validation.json"
+  ]
+}

@@ -23,8 +23,8 @@
     "sanitizer_leak_detection": false,
     "preset_smoke_configurations": 9,
     "smoke_invocations": 18,
-    "cmake_configure_build_ctest": "pending",
-    "ctest_tests": null,
+    "cmake_configure_build_ctest": "passed",
+    "ctest_tests": 21,
     "calibration_benchmark_performed": true,
     "calibration_pooled_escape_rates": {
       "low": 0.935,
@@ -54,7 +54,7 @@
     ],
     "full_package_ctest_cases": 21,
     "ctest_cases_without_egl": 19,
-    "configuration_executed": false,
+    "configuration_executed": true,
     "validation_record": "artifacts/results/cmake/validation.json"
   },
   "files": [
@@ -65,8 +65,8 @@
     },
     {
       "path": ".github/README.md",
-      "bytes": 6990,
-      "sha256": "8f019137d75964cfc296bf3cbd612e93156f777a61c8f3848d31ca3f08fb2925"
+      "bytes": 6994,
+      "sha256": "d7b95cfc6712ab3984cb261cb9cd4eeca596176c24e183abd2ca94e444a77dc2"
     },
     {
       "path": ".github/workflows/validate.yml",
@@ -95,8 +95,8 @@
     },
     {
       "path": "04-Build-Test-and-Reproduce.md",
-      "bytes": 60483,
-      "sha256": "3d0c90a6697753994d882cf240a3d1942fe8d6fd73ba1014eb398d09f8b7e2de"
+      "bytes": 62039,
+      "sha256": "e61e8c17f5a039867000fe973e8387de1df8fe4e6f43bf5ac2ea7329ccef1ac2"
     },
     {
       "path": "CMakeLists.txt",
@@ -145,28 +145,28 @@
     },
     {
       "path": "artifacts/results/cmake/build.log",
-      "bytes": 28,
-      "sha256": "d201360518cdfd9aa9873067a345a2b339211f528d3c8b7bc9b2717daa626027"
+      "bytes": 5098,
+      "sha256": "914f3c2fe19597aa8c018637423152ca6464ccb621d96637a274de9ab84285b1"
     },
     {
       "path": "artifacts/results/cmake/cmake-version.log",
-      "bytes": 28,
-      "sha256": "d201360518cdfd9aa9873067a345a2b339211f528d3c8b7bc9b2717daa626027"
+      "bytes": 91,
+      "sha256": "f6e81c2559f3ce00c5fdad01d7b226c301f5d6b07ee04f65db6dbfdc1cc5970b"
     },
     {
       "path": "artifacts/results/cmake/configure.log",
-      "bytes": 28,
-      "sha256": "d201360518cdfd9aa9873067a345a2b339211f528d3c8b7bc9b2717daa626027"
+      "bytes": 601,
+      "sha256": "bfb36d7a40641d21a651fa188749eba70955cb227d0f1bc788b2bfc5bbff822c"
     },
     {
       "path": "artifacts/results/cmake/ctest.log",
-      "bytes": 28,
-      "sha256": "d201360518cdfd9aa9873067a345a2b339211f528d3c8b7bc9b2717daa626027"
+      "bytes": 2356,
+      "sha256": "bac9a4d58c83c86883410eb77482278680e4e7a520a7e16939ff153c9c7a4c18"
     },
     {
       "path": "artifacts/results/cmake/validation.json",
-      "bytes": 108,
-      "sha256": "4bd4420ae0def2508117d0712791edee203735abf84993d652921846903c47e7"
+      "bytes": 3315,
+      "sha256": "ad74f44d0ccef11446de84b977ec305bfd8775d015872a13a4287f32a2be0bcc"
     },
     {
       "path": "artifacts/results/compiler.log",
@@ -185,8 +185,8 @@
     },
     {
       "path": "artifacts/results/documentation-audit.json",
-      "bytes": 1504,
-      "sha256": "6911cb9400e1a2cdb9a13e2faff7ca9753296d6ae851ecb1b881d3aa4587ee74"
+      "bytes": 1546,
+      "sha256": "a2f6cac0f86fe2ce3b332d2557376d34ad4ecbd296b90d2226fc539f33d80fd8"
     },
     {
       "path": "artifacts/results/documentation-coverage.json",
@@ -325,8 +325,8 @@
     },
     {
       "path": "artifacts/results/ubuntu-ci.json",
-      "bytes": 21,
-      "sha256": "e83c12db5ee3c62282c295c521fa51a10e6cfff8e247c64f09838dbc134bd385"
+      "bytes": 620,
+      "sha256": "dfa8014bcb8e7b3fa362296356122f8789250eb68269c3591d3367168b5f6628"
     },
     {
       "path": "artifacts/results/validation-summary.json",
@@ -430,8 +430,8 @@
     },
     {
       "path": "scripts/audit_documentation.py",
-      "bytes": 10452,
-      "sha256": "74d0bc9d62ef3596e80f814ec3522e3ce16148f99d9479d67fddf48af1889f31"
+      "bytes": 11070,
+      "sha256": "5c803560230cc4bf9484667364bd77d9a923edacbb55e4d8019296939f2c528b"
     },
     {
       "path": "scripts/build_direct.py",

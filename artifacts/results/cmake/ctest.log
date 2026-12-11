@@ -1,1 +1,48 @@
-Awaiting Ubuntu validation.
+Internal ctest changing into directory: ./build/cmake-validation
+Test project ./build/cmake-validation
+      Start  1: regression-feedback
+ 1/21 Test  #1: regression-feedback ..............   Passed    0.35 sec
+      Start  2: regression-director
+ 2/21 Test  #2: regression-director ..............   Passed    0.25 sec
+      Start  3: regression-difficulty
+ 3/21 Test  #3: regression-difficulty ............   Passed    0.55 sec
+      Start  4: regression-visual
+ 4/21 Test  #4: regression-visual ................   Passed    0.08 sec
+      Start  5: regression-v542
+ 5/21 Test  #5: regression-v542 ..................   Passed    0.10 sec
+      Start  6: regression-v543a
+ 6/21 Test  #6: regression-v543a .................   Passed    0.25 sec
+      Start  7: regression-stalker
+ 7/21 Test  #7: regression-stalker ...............   Passed    0.09 sec
+      Start  8: regression-ui
+ 8/21 Test  #8: regression-ui ....................   Passed    0.00 sec
+      Start  9: regression-radio
+ 9/21 Test  #9: regression-radio .................   Passed    0.00 sec
+      Start 10: render-egl
+10/21 Test #10: render-egl .......................   Passed    7.92 sec
+      Start 11: app-egl
+11/21 Test #11: app-egl ..........................   Passed    0.09 sec
+      Start 12: cli-help
+12/21 Test #12: cli-help .........................   Passed    0.00 sec
+      Start 13: smoke-33-low
+13/21 Test #13: smoke-33-low .....................   Passed    0.00 sec
+      Start 14: smoke-33-medium
+14/21 Test #14: smoke-33-medium ..................   Passed    0.00 sec
+      Start 15: smoke-33-high
+15/21 Test #15: smoke-33-high ....................   Passed    0.00 sec
+      Start 16: smoke-63-low
+16/21 Test #16: smoke-63-low .....................   Passed    0.00 sec
+      Start 17: smoke-63-medium
+17/21 Test #17: smoke-63-medium ..................   Passed    0.00 sec
+      Start 18: smoke-63-high
+18/21 Test #18: smoke-63-high ....................   Passed    0.00 sec
+      Start 19: smoke-101-low
+19/21 Test #19: smoke-101-low ....................   Passed    0.01 sec
+      Start 20: smoke-101-medium
+20/21 Test #20: smoke-101-medium .................   Passed    0.01 sec
+      Start 21: smoke-101-high
+21/21 Test #21: smoke-101-high ...................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 21
+
+Total Test time (real) =   9.75 sec

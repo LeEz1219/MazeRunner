@@ -17,6 +17,7 @@ Extract the developer ZIP and enter `MazeRunner-V5.4.5`, or enter `MazeRunner` i
 | [CMakeLists.txt](CMakeLists.txt) | C++17 graphical/headless targets; portable and EGL CTest registration |
 | [tests/](tests/) | Independent regression sources, paired replay probe, rendering and application checks |
 | `tests/support/` | Narrow test-only GL/GLFW declarations/adapters |
+| [scripts/build_direct.py](scripts/build_direct.py) | Compile each module and link a selected Linux validation target independently of CMake |
 | [scripts/run_validation.py](scripts/run_validation.py) | Linux build/test runner and screenshot conversion |
 | [scripts/compare_replays.py](scripts/compare_replays.py) | Match deterministic fingerprints against the frozen baseline |
 | [scripts/run_cmake_validation.py](scripts/run_cmake_validation.py) | Real CMake configure/build/CTest run with recorded logs |
@@ -134,7 +135,7 @@ A default Linux build with EGL registers **21 CTest cases**. Nine independent po
 
 Use a complete checkout or extracted kit. The old `MAZERUNNER_SOURCE` single-file override was retired with the versioned source filename. Use a fresh build directory when migrating. The stable filenames remain the same on subsequent version bumps.
 
-Ubuntu CI invokes `python3 scripts/run_cmake_validation.py --generator Ninja --jobs 2`. [Hosted validation](https://github.com/LeEz1219/MazeRunner/actions/workflows/validate.yml) · [CMake results](artifacts/results/cmake/validation.json)
+Ubuntu CI invokes `python3 scripts/run_cmake_validation.py --generator Ninja --jobs 2`. [Hosted validation](https://github.com/LeEz1219/MazeRunner/actions/runs/48881613359) · [CMake results](artifacts/results/cmake/validation.json)
 
 ## 3. Ubuntu Linux: direct compiler build
 
@@ -336,10 +337,10 @@ dir C:\msys64\ucrt64\lib\libglew32.dll.a
 
 ### Step 3 — compile the graphical `.exe`
 
-Create a compiler response file from the production sources. In a CMD batch file double the percent signs in the loop variables. At an interactive CMD prompt use the commands as written.
+Create a compiler response file from the production sources. The response file uses forward slashes so GCC reads each path literally. In a CMD batch file double the percent signs in the loop variables. At an interactive CMD prompt use the commands as written.
 
 ```bat
-(for /r src %F in (*.cpp) do @echo "%F") > build\desktop.rsp
+(echo src/main.cpp& for %D in (core maze simulation ai solver cli ui graphics app) do @for %F in (src\%D\*.cpp) do @echo src/%D/%~nxF) > build\desktop.rsp
 g++ -Isrc @build\desktop.rsp -o "build\mazerunnerV5.4.5.exe" -std=c++17 -O2 -DNDEBUG -Wall -Wextra -Wpedantic -DNOMINMAX -DGLFW_DLL -I"C:\msys64\ucrt64\include" "C:\msys64\ucrt64\lib\libglfw3.dll.a" "C:\msys64\ucrt64\lib\libglew32.dll.a" -lopengl32 -pthread
 ```
 
@@ -408,7 +409,7 @@ clang++ -Isrc src/main.cpp src/core/*.cpp src/maze/*.cpp src/simulation/*.cpp sr
 ### Windows CMD, with the UCRT64 PATH already selected
 
 ```bat
-(echo src/main.cpp& for %D in (core maze simulation ai solver cli) do @for %F in (src\%D\*.cpp) do @echo "%F") > build\headless.rsp
+(echo src/main.cpp& for %D in (core maze simulation ai solver cli) do @for %F in (src\%D\*.cpp) do @echo src/%D/%~nxF) > build\headless.rsp
 g++ -Isrc @build\headless.rsp -o build\maze-headless.exe -std=c++17 -O2 -DNDEBUG -Wall -Wextra -Wpedantic -DMAZERUNNER_HEADLESS -pthread
 build\maze-headless.exe --simulate 33 33 5 42 60000 --difficulty medium --quiet
 ```
@@ -495,7 +496,7 @@ The graphics harness requests a real offscreen desktop-OpenGL core context via M
 | Director traces | First report on 63×63 and a complete Medium relief/recovery cycle on the default rectangle |
 | Sanitized regressions | Same suite with `-O1 -g -fsanitize=address,undefined` |
 | Preset/profile smoke matrix | Sizes 33/63/101 × Low/Medium/High; ten monsters, seed 42, 1,000 ms; each case run twice |
-| Graphical syntax | Full source syntax using declaration-only test headers; no native GLFW/GLEW link claim |
+| Graphical syntax | Desktop entry, callbacks and GL renderer syntax using declaration-only test headers; no native GLFW/GLEW link claim |
 | Real-GL renderer | Shader compile/link, wall/actor visibility and palette, aspect, zoom, minimized targets, all ten variants, 501×501 mesh, screenshots |
 | Application integration | Production `GameApplication`/callbacks with injected window data and real GL; loading, settings transfer, focus/pause, replay, results, failures, cleanup |
 
@@ -505,6 +506,7 @@ The sanitizer run sets `ASAN_OPTIONS=detect_leaks=0` and `UBSAN_OPTIONS=halt_on_
 
 | Test file | What to inspect or extend |
 |---|---|
+| [regressions.cpp](tests/regressions.cpp) | Select a single suite or run all nine. Check approximate radio sectors up to 501×501. |
 | [feedback_tests.cpp](tests/feedback_tests.cpp) | Start grace, hearing range, roam/hunt/search transitions, approximate hints, waits and invalid movement, full overlays, route diversity (with an independent A* oracle), core regressions, terminal logs |
 | [director_tests.cpp](tests/director_tests.cpp) | Bounded waits, committed retreats, alternate-branch backtracking, hint privacy/expansion, relief recovery, no relief for an idle player, event partitioning |
 | [difficulty_tests.cpp](tests/difficulty_tests.cpp) | Parsing/profile values, frozen-until-start monsters, exact movement/scent/report timings, all director profiles, exhaustive small-graph diversity checks, per-profile invariants |
@@ -564,11 +566,11 @@ ctest --test-dir build/portable --output-on-failure
 | Evidence | Recorded result |
 |---|---|
 | [Direct runner](artifacts/results/validation-summary.json) | All 32 recorded commands passed, including two director scenarios. Logs contain exact arguments, return codes and timings. |
-| [Portable regressions](artifacts/results/gameplay-and-ui.log) | All nine suites passed. Counts are per suite. |
+| [Portable regressions](artifacts/results/gameplay-and-ui.log) | All nine suites passed with 5,991,628 assertions. Counts are per suite. |
 | [ASan/UBSan](artifacts/results/sanitizers.log) | Same portable suite passed with address and undefined-behavior instrumentation. Leak detection was disabled. |
 | [Application](artifacts/results/app.log) | Real GL drawing, injected GLFW events, stale key cancellation, time partitioning, async generation and error recovery passed. “Injected generation failure” is the intentional recovery fixture. |
 | [Rendering](artifacts/results/render.log) | OpenGL 4.5 core, Mesa llvmpipe. Real shader compilation, geometry, depth, aspect ratio, all ten appearances, zoom and maximum-size mesh passed. |
-| [Ubuntu CTest](artifacts/results/cmake/validation.json) | Graphical and headless Release builds with warnings as errors. See the linked run for exact counts. |
+| [Ubuntu CTest](artifacts/results/cmake/validation.json) | Graphical and headless Release builds with warnings as errors. All 21 cases passed on Ubuntu 24.04. [Run and artifact identifiers](artifacts/results/ubuntu-ci.json) |
 | [Seed-by-seed games](artifacts/results/calibration-runs.csv) | 4,740 rows with map, seed, profile, result, simulated time and move count. |
 | [Paired replays](artifacts/results/replay-comparison.json) | 3,612 identical pairs, 7,224 executions on the same toolchain. |
 | [Documentation coverage](artifacts/results/documentation-coverage.json) | All 198 indexed functions and special members linked to their definitions with purpose and rationale. |
@@ -652,6 +654,21 @@ For the HUD fixture, launch with `--seed 8`, keep the default Medium setup, pres
 Pixel-identical output can vary across GL drivers and rasterization environments. The tests check geometry, invariants, visibility, and color ranges rather than claiming universal screenshot hashes across platforms. The package hashes identify the supplied PNG bytes only.
 
 ![V5.4.5 result from a real zero-monster escape](artifacts/screenshots/result.png)
+### Refresh evidence after a source change
+
+For a behavior-preserving change, refresh the source guide and register new files in CMake and the [kit file list](scripts/devkit-files.txt). Run these checks from a complete Linux checkout with the desktop build dependencies. The audit checks the current source digest against direct validation, replay and calibration records. It also checks the registered CTest suites and rejects mismatches against the pinned v5.4.4 reference.
+
+```bash
+python3 scripts/run_validation.py --all
+python3 scripts/run_cmake_validation.py --generator Ninja --jobs 2
+python3 scripts/run_calibration.py
+python3 scripts/compare_replays.py --jobs 5 --output artifacts/results/replay-comparison.json
+python3 scripts/audit_documentation.py
+python3 tests/test_release_tools.py
+```
+
+Future intentional behavior changes need their own reviewed comparison criteria. Keep the historical reference and its checksums available so developers can inspect the first divergence.
+
 ### Rebuild the release ZIP
 
 Start from a pristine checkout or extracted release if you want the published bytes. The archive script verifies the manifest first, sorts its entries, fixes ZIP timestamps and uses standard-library DEFLATE. Reproducing the exact compressed bytes also requires compatible zlib output. After a deliberate change or evidence rerun, audit the new tree before packaging. New runtime measurements have their own hashes. The audit reports unlisted local files and excludes them from the kit. To change which files ship, edit [scripts/devkit-files.txt](scripts/devkit-files.txt) before running the audit.

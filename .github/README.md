@@ -64,8 +64,8 @@ Here `42` is the random seed, which makes the run reproducible with the same bui
 | [02-AI-Design-Deepdive.md](../02-AI-Design-Deepdive.md) | Monster senses, pack learning, Director pacing, solver forecasts, graph proofs, runtime and measured balance |
 | [03-Graphics-Design.md](../03-Graphics-Design.md) | Procedural walls, sprites, projection, UI, bitmap type and a Figma-to-C++ asset handoff |
 | [04-Build-Test-and-Reproduce.md](../04-Build-Test-and-Reproduce.md) | Platform-specific compilation, testing, screenshot reproduction and release verification |
-| [tests/](../tests/) | Gameplay, director, difficulty, V5.4.2 compatibility and V5.4.5 stalker behavior, UI, rendering, and application tests |
-| [scripts/](../scripts/) | Validation, CMake, and calibration runners; documentation audit; package integrity verifier |
+| [tests/](../tests/) | Gameplay, radio privacy, cross-version replays, UI, rendering and application tests |
+| [scripts/](../scripts/) | Direct builds, CMake, calibration, paired replays, documentation and package verification |
 | [artifacts/results/](../artifacts/results/) | Recorded commands, environment, test logs, CMake record, and calibration results |
 | [artifacts/screenshots/](../artifacts/screenshots/) | Eighteen PNG captures |
 | [manifest.json](../manifest.json), [SHA256SUMS](../SHA256SUMS) | Package metadata and payload checksums |
@@ -88,6 +88,6 @@ This command regenerates files under `artifacts/`, so use a separate working cop
 
 ## Recorded validation
 
-The Linux validation covers the headless CLI, deterministic gameplay and UI regressions, ASan/UBSan and offscreen OpenGL. Ubuntu CI builds both the desktop and headless targets. [Ubuntu CMake run](https://github.com/LeEz1219/MazeRunner/actions/workflows/validate.yml) · [Direct validation](../artifacts/results/validation-summary.json)
+The Linux validation covers the headless CLI, deterministic gameplay and UI regressions, ASan/UBSan and offscreen OpenGL. Ubuntu built both the desktop and headless targets with warnings as errors. All 21 CTest cases passed. [Ubuntu CMake run](https://github.com/LeEz1219/MazeRunner/actions/runs/48881613359) · [Direct validation](../artifacts/results/validation-summary.json)
 
 Across 2,400 five-monster calibration games, escape counts were Low 748/800 (93.50%), Medium 532/800 (66.50%), High 262/800 (32.75%). The 4,740-game dataset also includes the ten-monster presets, rectangular setup default and independent holdout seeds. [All outcomes](../artifacts/results/calibration-runs.csv) · [Cohort results](../artifacts/results/calibration.json)
