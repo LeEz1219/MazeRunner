@@ -1,0 +1,26 @@
+{
+  "baseline": "913fce2024cc9df77da5c0508649aa8a723d3cbf",
+  "baseline_sha256": "f41253d019d30d3080187b7ae6cf06829a9ffa48b4d082a3889a49b475d06a0d",
+  "source_sha256": "519d1da6656a33d85588a91da5819c3e0f5abf9ca214ee7fecb84b3d52fbbfd2",
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "seeds_per_cell": 100,
+  "cases": 3612,
+  "fields": [
+    "outcome",
+    "elapsed_ms",
+    "auto_steps",
+    "terrain",
+    "actors",
+    "decisions",
+    "director",
+    "verbose_log"
+  ],
+  "trace_sha256": "76b25cedd760af36db7726012017b9fbc506b233510f88b25827f3da16592be6",
+  "mismatches": 0,
+  "examples": [],
+  "jobs": 5,
+  "cumulative_seconds": {
+    "reference": 244.81,
+    "candidate": 213.719
+  }
+}

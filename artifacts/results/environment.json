@@ -1,10 +1,10 @@
 {
-  "recorded_utc": "2026-11-20T21:40:55.981941+00:00",
-  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "recorded_utc": "2026-12-11T21:34:22.031239+00:00",
+  "platform": "Linux x86_64",
   "machine": "x86_64",
-  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "python": "3.12.16",
   "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
-  "source_sha256": "f41253d019d30d3080187b7ae6cf06829a9ffa48b4d082a3889a49b475d06a0d",
+  "source_sha256": "519d1da6656a33d85588a91da5819c3e0f5abf9ca214ee7fecb84b3d52fbbfd2",
   "scope": "Linux host execution; no native macOS or Windows execution; desktop GLFW startup not executed",
   "sanitizer_leak_detection": false
 }

@@ -5,13 +5,14 @@ Run after an intended change to the source, guides, tests, or regenerated artifa
 It reads what is on disk; it does not build or run anything. Afterwards,
 scripts/verify_package.py checks the tree against the records written here.
 """
-import csv, datetime, hashlib, json, os, pathlib, re, struct, sys
+import csv, datetime, hashlib, json, os, pathlib, re, sys
 
-from verify_package import DOCUMENTS, function_coverage, release_paths
+from verify_package import DOCUMENTS, EXPECTED_RELEASE, production_coverage, release_paths, source_digest
+from compare_replays import BASE, REFERENCE, FIELDS, cases
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-RELEASE = '5.4.4'
-SOURCE = f'src/mazerunnerV{RELEASE}.cpp'
+RELEASE = EXPECTED_RELEASE
+SOURCE = 'src/'
 RESULTS = ROOT / 'artifacts/results'
 # Files that describe the package rather than belong to it, and generated build output.
 EXCLUDED_DIRS = {'.git', 'build', 'dist'}
@@ -33,7 +34,7 @@ def report_unlisted_files(approved):
 
 def calibration_matches():
     report = json.loads((RESULTS / 'calibration.json').read_text())
-    if report['source_sha256'] != sha256(ROOT / SOURCE):
+    if report['source_sha256'] != source_digest():
         return False
     groups = {}
     with (RESULTS / 'calibration-runs.csv').open(newline='') as records:
@@ -68,11 +69,12 @@ def main():
     files = release_paths()
     report_unlisted_files(set(files))
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
-    source = (ROOT / SOURCE).read_bytes()
+    production = sorted(p for p in (ROOT / SOURCE).rglob('*') if p.suffix in ('.cpp', '.hpp'))
+    source = b''.join(p.read_bytes() for p in production)
     lines = source.decode('utf-8').splitlines()
     guide = (ROOT / DOCUMENTS[0]).read_text(encoding='utf-8')
-    coverage = dict(source=SOURCE, source_sha256=hashlib.sha256(source).hexdigest(), physical_lines=len(lines),
-                    **function_coverage(source.decode('utf-8'), guide, SOURCE))
+    coverage = dict(source=SOURCE, source_sha256=source_digest(), physical_lines=len(lines),
+                    files=len(production), **production_coverage(guide))
     (RESULTS / 'documentation-coverage.json').write_text(json.dumps(coverage, indent=2) + '\n')
 
     checks = {
@@ -81,6 +83,14 @@ def main():
         'eighteen_png_screenshots': sum(pathlib.Path(name).parent.as_posix() == 'artifacts/screenshots' and name.endswith('.png') for name in files) == 18,
         'cmake_file_included': (ROOT / 'CMakeLists.txt').is_file(),
     }
+    env = json.loads((RESULTS / 'environment.json').read_text())
+    checks['validation_source_matches'] = env['source_sha256'] == coverage['source_sha256']
+    replay = json.loads((RESULTS / 'replay-comparison.json').read_text())
+    checks['paired_replays'] = (
+        replay['source_sha256'] == coverage['source_sha256'] and
+        replay['baseline'] == BASE and replay['baseline_sha256'] == REFERENCE and
+        replay['fields'] == FIELDS and replay['seeds_per_cell'] == 100 and
+        replay['cases'] == sum(1 for _ in cases(100)) and replay['mismatches'] == 0)
     validation = json.loads((RESULTS / 'validation-summary.json').read_text())
     cmake_path = RESULTS / 'cmake/validation.json'
     cmake = json.loads(cmake_path.read_text()) if cmake_path.is_file() else {}
@@ -93,6 +103,13 @@ def main():
     checks['cmake_built_release_target'] = (
         'maze-headless' in binaries and
         (cmake_summary.get('graphical_target') is False or f'mazerunnerV{RELEASE}' in binaries))
+    required = {'cli-help'} | {'regression-' + name for name in
+                ('feedback', 'director', 'difficulty', 'visual', 'v542', 'v543a', 'stalker', 'ui', 'radio')}
+    required.update(f'smoke-{size}-{level}' for size in (33, 63, 101) for level in ('low', 'medium', 'high'))
+    if 'maze-render-tests' in binaries or 'maze-app-tests' in binaries:
+        required.update(('render-egl', 'app-egl'))
+    passed = {case['name'] for case in cmake_summary.get('tests', []) if case['result'] == 'Passed'}
+    checks['cmake_registered_suites_passed'] = (required <= passed and cmake_summary.get('tests_failed') == 0)
     checks['raw_calibration_matches_all_groups_and_seeds'] = calibration_matches()
     checks['director_evidence'] = (
         'Remote receivers: 5 | Using local evidence: 0 | Lead investigators: 1' in (RESULTS / 'director-radio.log').read_text()
@@ -111,18 +128,18 @@ def main():
                  visual_review=['setup.png', 'hud.png', 'game.png', 'result.png'],
                  review_notes=['The release HUD fixture uses seed 8 during withdrawal. The result fixture records a zero-monster escape.',
                                'Native GLFW desktop startup and macOS/Windows builds were not executed.',
-                               'Portable/regression assertion counters are cumulative, not independent simulation totals.'])
+                               'Each portable suite reports its own assertion count. Paired replay cases and calibration games are counted separately.'])
     (RESULTS / 'documentation-audit.json').write_text(json.dumps(audit, indent=2) + '\n')
 
-    env = json.loads((RESULTS / 'environment.json').read_text()) if (RESULTS / 'environment.json').is_file() else {}
     render = (RESULTS / 'render.log').read_text().splitlines()[0] if (RESULTS / 'render.log').is_file() else None
     calibration = json.loads((RESULTS / 'calibration.json').read_text()) if (RESULTS / 'calibration.json').is_file() else {}
     manifest = dict(
-        package=f'MazeRunner V{RELEASE} Documentation and Validation', release=RELEASE, previous_release='5.4.3c',
+        package=f'MazeRunner V{RELEASE} Documentation and Validation', release=RELEASE, previous_release='5.4.4',
         prepared_date=now[:10],
         source=dict(path=SOURCE, bytes=len(source), physical_lines=len(lines), sha256=coverage['source_sha256']),
         validation=dict(platform=env.get('platform'), compiler=env.get('compiler'), renderer=render,
                         direct_runner_checks=len(json.loads((RESULTS / 'validation-summary.json').read_text())['checks']),
+                        paired_replays=replay['cases'], replay_mismatches=replay['mismatches'],
                         benchmark_games=calibration['total_games'], native_glfw_startup_executed=False, macos_execution=False, windows_execution=False,
                         sanitizer_leak_detection=env.get('sanitizer_leak_detection'),
                         preset_smoke_configurations=9, smoke_invocations=18,
@@ -133,8 +150,9 @@ def main():
         entry_guide=DOCUMENTS[-1],
         excluded_generated_files=['build/', 'dist/', 'artifacts/screenshots/*.ppm'],
         build_system=dict(file='CMakeLists.txt', minimum_cmake='3.20',
-                          targets=['mazerunner', 'maze-headless', 'maze-regressions', 'maze-render-tests', 'maze-app-tests'],
-                          full_package_ctest_cases=13, ctest_cases_without_egl=11,
+                          targets=['mazerunner_core', 'mazerunner_cli', 'mazerunner_presentation', 'mazerunner_graphics',
+                                   'mazerunner', 'maze-headless', 'maze-regressions', 'maze-render-tests', 'maze-app-tests'],
+                          full_package_ctest_cases=21, ctest_cases_without_egl=19,
                           configuration_executed=cmake.get('cmake_configure_build_ctest_status') == 'passed',
                           validation_record='artifacts/results/cmake/validation.json'),
         files=[dict(path=f, bytes=(ROOT / f).stat().st_size, sha256=sha256(ROOT / f)) for f in files])

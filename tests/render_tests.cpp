@@ -1,6 +1,13 @@
-#define MAZERUNNER_NO_MAIN
-#define MAZERUNNER_RENDER_TEST
-#include "../src/mazerunnerV5.4.4.cpp"
+#include "simulation/Maze.hpp"
+#include "graphics/Renderer.hpp"
+#include "graphics/Shaders.hpp"
+#include "graphics/Sprites.hpp"
+#include "ui/UiRenderer.hpp"
+#include <algorithm>
+#include <sstream>
+#include <cmath>
+#include <iomanip>
+
 #include <fstream>
 extern "C" {
 void* eglGetPlatformDisplay(unsigned,void*,const std::intptr_t*);
@@ -31,22 +38,22 @@ struct Offscreen {
     ~Offscreen(){eglMakeCurrent(display,nullptr,nullptr,nullptr);eglDestroyContext(display,context);eglDestroySurface(display,surface);eglTerminate(display);}
 };
 Maze showcase(){
-    Maze m(13,19,42,nullptr);m.grid[m.entrance]=PATH;m.grid[m.exit_cell]=EXIT;
-    for(int r:{1,5,9,11})for(int c=1;c<=17;++c)m.grid[m.id({r,c})]=PATH;
-    for(int c:{1,5,9,13,17})for(int r=1;r<=11;++r)m.grid[m.id({r,c})]=PATH;
-    for(int c=5;c<=9;++c)m.grid[m.id({3,c})]=PATH;
-    for(int c=9;c<=17;++c)m.grid[m.id({7,c})]=PATH;
-    m.rebuild_graph();m.player=m.id({5,5});
-    for(Point p:std::vector<Point>{{5,9},{5,13},{9,13}}){Monster x;x.id=int(m.monsters.size());x.cell=m.id(p);x.next_move=NEVER;x.state=MonsterState::Hunting;m.monsters.push_back(x);}
+    Maze m(13,19,42,nullptr);m.terrain.grid[m.terrain.entrance]=PATH;m.terrain.grid[m.terrain.exit_cell]=EXIT;
+    for(int r:{1,5,9,11})for(int c=1;c<=17;++c)m.terrain.grid[m.terrain.id({r,c})]=PATH;
+    for(int c:{1,5,9,13,17})for(int r=1;r<=11;++r)m.terrain.grid[m.terrain.id({r,c})]=PATH;
+    for(int c=5;c<=9;++c)m.terrain.grid[m.terrain.id({3,c})]=PATH;
+    for(int c=9;c<=17;++c)m.terrain.grid[m.terrain.id({7,c})]=PATH;
+    m.rebuild_graph();m.player=m.terrain.id({5,5});
+    for(Point p:std::vector<Point>{{5,9},{5,13},{9,13}}){Monster x;x.id=int(m.monsters.size());x.cell=m.terrain.id(p);x.next_move=NEVER;x.state=MonsterState::Hunting;m.monsters.push_back(x);}
     m.set_auto_solve(true);m.now=250;return m;
 }
 Maze monster_gallery(){
-    Maze m(9,15,42,nullptr);m.grid[m.entrance]=PATH;m.grid[m.exit_cell]=EXIT;
-    for(int r:{1,3,5,7})for(int c=1;c<=13;++c)m.grid[m.id({r,c})]=PATH;
-    for(int c:{1,3,5,7,9,11,13})for(int r=1;r<=7;++r)m.grid[m.id({r,c})]=PATH;
-    m.rebuild_graph();m.player=m.id({7,7});
+    Maze m(9,15,42,nullptr);m.terrain.grid[m.terrain.entrance]=PATH;m.terrain.grid[m.terrain.exit_cell]=EXIT;
+    for(int r:{1,3,5,7})for(int c=1;c<=13;++c)m.terrain.grid[m.terrain.id({r,c})]=PATH;
+    for(int c:{1,3,5,7,9,11,13})for(int r=1;r<=7;++r)m.terrain.grid[m.terrain.id({r,c})]=PATH;
+    m.rebuild_graph();m.player=m.terrain.id({7,7});
     for(int i=0;i<MAX_MONSTERS;++i){
-        Monster x;x.id=i;x.cell=m.id({i<5?3:5,3+2*(i%5)});x.next_move=NEVER;
+        Monster x;x.id=i;x.cell=m.terrain.id({i<5?3:5,3+2*(i%5)});x.next_move=NEVER;
         x.state=MonsterState::Hunting;m.monsters.push_back(x);
     }
     m.now=250;return m;

@@ -1,4 +1,6 @@
-#include "difficulty_tests.cpp"
+#include "Tests.hpp"
+#include "graphics/Geometry.hpp"
+#include "graphics/Sprites.hpp"
 
 void test_geometry_and_projection(){
     for(auto dims:std::vector<std::pair<int,int>>{{5,5},{13,19},{21,31},{5,101},{101,5},{125,125}}){
@@ -6,7 +8,7 @@ void test_geometry_and_projection(){
         auto mesh=build_wall_mesh(m);require(!mesh.empty()&&mesh.size()%6==0,"walls consist of quad triangles");
         bool base=false,raised=false;
         for(const auto&v:mesh){
-            require(v.x>=0&&v.x<=m.cols&&v.y>=0&&v.y<=m.rows,"wall stays inside maze bounds");
+            require(v.x>=0&&v.x<=m.terrain.cols&&v.y>=0&&v.y<=m.terrain.rows,"wall stays inside maze bounds");
             require(v.z>=0&&v.z<=WALL_HEIGHT,"wall height is bounded");
             require(v.r==v.g&&v.g==v.b,"walls are neutral gray");base=base||v.z==0;raised=raised||v.z==WALL_HEIGHT;
         }
@@ -21,9 +23,9 @@ void test_geometry_and_projection(){
         }
         std::vector<Vertex> actors;
         std::vector<const PixelSprite*> sprites{&KNIGHT_SPRITE,&EXIT_SPRITE};
-        for(const auto& appearance:MONSTER_APPEARANCES) sprites.push_back(appearance.sprite);
+        for(const auto& appearance:MONSTER_APPEARANCES) sprites.push_back(&appearance.sprite);
         for(const auto*s:sprites){
-            actors.clear();append_sprite(actors,m.point(m.player),*s);
+            actors.clear();append_sprite(actors,m.terrain.point(m.player),*s);
             require(actors.size()>100&&actors.size()<20*20*6,"sprite is detailed and has transparent pixels");
             for(const auto&v:actors)require(std::isfinite(v.x)&&std::isfinite(v.y)&&std::isfinite(v.z),"sprite coordinates finite");
         }
@@ -43,14 +45,14 @@ void test_distinct_monster_silhouettes(){
     for(int id=0;id<MAX_MONSTERS;++id){
         const auto& appearance=monster_appearance(id);
         std::string silhouette;int eyes=0;
-        for(auto row:*appearance.sprite)for(char pixel:row){silhouette+=pixel=='.'?'.':'#';eyes+=pixel=='E';}
+        for(auto row:appearance.sprite)for(char pixel:row){silhouette+=pixel=='.'?'.':'#';eyes+=pixel=='E';}
         require(silhouettes.insert(silhouette).second,"each spawn has a different silhouette, not just a recolor");
         require(names.insert(std::string(appearance.name)).second,"each variant has a unique name");
         require(eyes>0,"all variants retain visible patrol/hunting eyes");
         std::vector<Vertex> normal,mirrored,hunting;
-        append_sprite(normal,{5,5},*appearance.sprite);
-        append_sprite(mirrored,{5,5},*appearance.sprite,true);
-        append_sprite(hunting,{5,5},*appearance.sprite,false,true);
+        append_sprite(normal,{5,5},appearance.sprite);
+        append_sprite(mirrored,{5,5},appearance.sprite,true);
+        append_sprite(hunting,{5,5},appearance.sprite,false,true);
         require(normal.size()==mirrored.size()&&normal.size()==hunting.size(),"facing and hunt state preserve silhouette geometry");
         int changed=0;
         for(std::size_t i=0;i<normal.size();++i)changed+=normal[i].g!=hunting[i].g;
@@ -59,15 +61,12 @@ void test_distinct_monster_silhouettes(){
     for(auto difficulty:{Difficulty::Low,Difficulty::Medium,Difficulty::High}){
         Maze m(21,31,42,nullptr,difficulty);m.generate(MAX_MONSTERS);
         std::set<const PixelSprite*> appearances;
-        for(const auto& monster:m.monsters)appearances.insert(monster_appearance(monster.id).sprite);
+        for(const auto& monster:m.monsters)appearances.insert(&monster_appearance(monster.id).sprite);
         require(m.monsters.size()==MAX_MONSTERS&&appearances.size()==MAX_MONSTERS,"ten-monster games spawn ten different appearances");
     }
 }
 
-int visual_regression_main(){try{
-    require(difficulty_regression_main()==0,"difficulty and AI regression suite");
+void run_visual() {
     test_geometry_and_projection();
     test_distinct_monster_silhouettes();
-    std::cout<<"PASS: visual geometry and camera invariants plus all gameplay/difficulty regressions.\n";
-    return 0;
-}catch(const std::exception&e){std::cerr<<e.what()<<'\n';return 1;}}
+}

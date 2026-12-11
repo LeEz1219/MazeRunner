@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(MazeRunner VERSION 5.4.4 LANGUAGES CXX)
+project(MazeRunner VERSION 5.4.5 LANGUAGES CXX)
 set(MAZERUNNER_RELEASE "${PROJECT_VERSION}")
 
 # Configure out of source: cmake -S . -B build/cmake -DCMAKE_BUILD_TYPE=Release
@@ -14,29 +14,9 @@ if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build configuration" FORCE)
 endif()
 
-# Accept either the extracted documentation bundle or a standalone source/file pair.
-set(_maze_file "mazerunnerV${MAZERUNNER_RELEASE}.cpp")
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/${_maze_file}")
-    set(_maze_default_source "${CMAKE_CURRENT_SOURCE_DIR}/src/${_maze_file}")
-else()
-    set(_maze_default_source "${CMAKE_CURRENT_SOURCE_DIR}/${_maze_file}")
-endif()
-if(DEFINED MAZERUNNER_SOURCE AND NOT EXISTS "${MAZERUNNER_SOURCE}" AND
-   (MAZERUNNER_SOURCE STREQUAL "${CMAKE_CURRENT_SOURCE_DIR}/src/mazerunnerV5.4.3a.cpp" OR
-    MAZERUNNER_SOURCE STREQUAL "${CMAKE_CURRENT_SOURCE_DIR}/mazerunnerV5.4.3a.cpp" OR
-    MAZERUNNER_SOURCE STREQUAL "${CMAKE_CURRENT_SOURCE_DIR}/src/mazerunnerV5.4.3b.cpp" OR
-    MAZERUNNER_SOURCE STREQUAL "${CMAKE_CURRENT_SOURCE_DIR}/mazerunnerV5.4.3b.cpp" OR
-    MAZERUNNER_SOURCE STREQUAL "${CMAKE_CURRENT_SOURCE_DIR}/src/mazerunnerV5.4.3c.cpp" OR
-    MAZERUNNER_SOURCE STREQUAL "${CMAKE_CURRENT_SOURCE_DIR}/mazerunnerV5.4.3c.cpp"))
-    unset(MAZERUNNER_SOURCE CACHE)
-endif()
-set(MAZERUNNER_SOURCE "${_maze_default_source}" CACHE FILEPATH "MazeRunner V${MAZERUNNER_RELEASE} source file")
-if(NOT EXISTS "${MAZERUNNER_SOURCE}")
-    message(FATAL_ERROR "Source not found: ${MAZERUNNER_SOURCE}. Place ${_maze_file} beside CMakeLists.txt or under src/, or set MAZERUNNER_SOURCE.")
-endif()
-
 # Keep output paths identical for Makefiles, Ninja, and multi-configuration IDEs.
 function(maze_configure_target target output_name)
+    target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
     target_compile_features(${target} PRIVATE cxx_std_17)
     target_link_libraries(${target} PRIVATE Threads::Threads)
     # One version string everywhere; the source falls back to the same default.
@@ -65,6 +45,51 @@ function(maze_configure_target target output_name)
         endif()
     endif()
 endfunction()
+
+# Compile gameplay once, without any GLFW, GLEW, or presentation flags.
+add_library(mazerunner_core STATIC
+    src/core/Difficulty.cpp
+    src/maze/MazeGenerator.cpp
+    src/maze/MazeGraph.cpp
+    src/simulation/Diagnostics.cpp
+    src/simulation/Maze.cpp
+    src/simulation/PlayerController.cpp
+    src/ai/DirectorRadio.cpp
+    src/ai/EncounterPacing.cpp
+    src/ai/Inspection.cpp
+    src/ai/Interception.cpp
+    src/ai/MonsterAI.cpp
+    src/ai/MonsterMovement.cpp
+    src/ai/MonsterState.cpp
+    src/ai/MonsterTurns.cpp
+    src/ai/PackCoordinator.cpp
+    src/ai/PackLearning.cpp
+    src/ai/Perception.cpp
+    src/ai/RadioPolicy.cpp
+    src/solver/AutoSolver.cpp
+    src/solver/Recovery.cpp
+    src/solver/RouteGuidance.cpp
+    src/solver/RoutePlanner.cpp
+    src/solver/ThreatForecast.cpp)
+maze_configure_target(mazerunner_core mazerunner_core)
+target_include_directories(mazerunner_core INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_compile_features(mazerunner_core INTERFACE cxx_std_17)
+
+add_library(mazerunner_cli STATIC src/cli/Simulation.cpp)
+maze_configure_target(mazerunner_cli mazerunner_cli)
+target_link_libraries(mazerunner_cli PUBLIC mazerunner_core)
+
+if(MAZERUNNER_BUILD_GRAPHICS OR BUILD_TESTING)
+    add_library(mazerunner_presentation STATIC
+        src/graphics/Geometry.cpp src/ui/UiState.cpp src/ui/Font.cpp)
+    maze_configure_target(mazerunner_presentation mazerunner_presentation)
+    target_link_libraries(mazerunner_presentation PUBLIC mazerunner_core)
+endif()
+
+# The EGL test harness has a different GL ABI from GLEW. Compile these same
+# sources with the appropriate headers for each backend.
+set(_maze_render src/graphics/Renderer.cpp src/graphics/Shaders.cpp src/ui/UiRenderer.cpp)
+set(_maze_app src/app/GameApplication.cpp src/app/InputHandler.cpp)
 
 if(MAZERUNNER_BUILD_GRAPHICS)
     find_package(OpenGL REQUIRED)
@@ -98,10 +123,14 @@ if(MAZERUNNER_BUILD_GRAPHICS)
         message(FATAL_ERROR "GLEW was found but did not provide a supported imported target.")
     endif()
 
-    # Intentionally retain the console on Windows so player/monster logs remain visible.
-    add_executable(mazerunner "${MAZERUNNER_SOURCE}")
+    add_library(mazerunner_graphics STATIC ${_maze_render})
+    maze_configure_target(mazerunner_graphics mazerunner_graphics)
+    target_link_libraries(mazerunner_graphics PUBLIC mazerunner_presentation ${_maze_glew} OpenGL::GL)
+
+    # Retain the Windows console so player and monster logs remain visible.
+    add_executable(mazerunner src/main.cpp src/app/Desktop.cpp ${_maze_app})
     maze_configure_target(mazerunner "mazerunnerV${MAZERUNNER_RELEASE}")
-    target_link_libraries(mazerunner PRIVATE ${_maze_glfw} ${_maze_glew} OpenGL::GL)
+    target_link_libraries(mazerunner PRIVATE mazerunner_cli mazerunner_graphics ${_maze_glfw})
     get_target_property(_maze_glfw_type ${_maze_glfw} TYPE)
     if(WIN32 AND _maze_glfw_type STREQUAL "SHARED_LIBRARY")
         target_compile_definitions(mazerunner PRIVATE GLFW_DLL)
@@ -109,52 +138,48 @@ if(MAZERUNNER_BUILD_GRAPHICS)
 endif()
 
 if(MAZERUNNER_BUILD_HEADLESS)
-    add_executable(maze-headless "${MAZERUNNER_SOURCE}")
+    add_executable(maze-headless src/main.cpp)
+    target_link_libraries(maze-headless PRIVATE mazerunner_cli)
     maze_configure_target(maze-headless "maze-headless")
     target_compile_definitions(maze-headless PRIVATE MAZERUNNER_HEADLESS)
 endif()
 
 if(BUILD_TESTING)
-    # This entry point includes the production source and the other portable suites.
-    # Do not add MAZERUNNER_SOURCE as a second translation unit here.
-    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/ui_tests.cpp")
-        get_filename_component(_maze_selected_source "${MAZERUNNER_SOURCE}" REALPATH)
-        get_filename_component(_maze_test_source "${CMAKE_CURRENT_SOURCE_DIR}/src/${_maze_file}" REALPATH)
-        if(NOT _maze_selected_source STREQUAL _maze_test_source)
-            message(FATAL_ERROR "Bundled tests include src/${_maze_file}. Use that source or set BUILD_TESTING=OFF when selecting a different MAZERUNNER_SOURCE.")
-        endif()
-        add_executable(maze-regressions tests/ui_tests.cpp)
-        maze_configure_target(maze-regressions "maze-regressions")
-        add_test(NAME gameplay-and-ui COMMAND maze-regressions)
-        set_tests_properties(gameplay-and-ui PROPERTIES TIMEOUT 300)
+    add_executable(maze-regressions
+        tests/regressions.cpp tests/feedback_tests.cpp tests/director_tests.cpp
+        tests/difficulty_tests.cpp tests/visual_tests.cpp tests/v542_tests.cpp
+        tests/v543a_tests.cpp tests/stalker_tests.cpp tests/ui_tests.cpp)
+    maze_configure_target(maze-regressions maze-regressions)
+    target_link_libraries(maze-regressions PRIVATE mazerunner_cli mazerunner_presentation)
+    foreach(suite IN ITEMS feedback director difficulty visual v542 v543a stalker ui radio)
+        add_test(NAME regression-${suite} COMMAND maze-regressions ${suite})
+        set_tests_properties(regression-${suite} PROPERTIES TIMEOUT 300)
+    endforeach()
 
-        # Real-OpenGL suites: offscreen EGL (Mesa surfaceless) with injected GLFW
-        # callbacks. They need libEGL/libGL but no GLFW, GLEW, or display server.
-        if(MAZERUNNER_EGL_TESTS AND UNIX AND NOT APPLE)
-            find_library(MAZERUNNER_EGL_LIBRARY NAMES EGL libEGL.so.1)
-            find_library(MAZERUNNER_GL_LIBRARY NAMES GL libGL.so.1)
-            if(MAZERUNNER_EGL_LIBRARY AND MAZERUNNER_GL_LIBRARY)
-                file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/artifacts/screenshots")
-                foreach(_suite IN ITEMS render app)
-                    if(_suite STREQUAL "render")
-                        set(_stubs "${CMAKE_CURRENT_SOURCE_DIR}/tests/support/egl")
-                    else()
-                        set(_stubs "${CMAKE_CURRENT_SOURCE_DIR}/tests/support/app")
-                    endif()
-                    add_executable(maze-${_suite}-tests tests/${_suite}_tests.cpp)
-                    maze_configure_target(maze-${_suite}-tests "maze-${_suite}-tests")
-                    target_include_directories(maze-${_suite}-tests PRIVATE "${_stubs}")
-                    target_link_libraries(maze-${_suite}-tests PRIVATE "${MAZERUNNER_EGL_LIBRARY}" "${MAZERUNNER_GL_LIBRARY}")
-                    add_test(NAME ${_suite}-egl COMMAND maze-${_suite}-tests)
-                    set_tests_properties(${_suite}-egl PROPERTIES TIMEOUT 600
-                        WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
-                endforeach()
-            else()
-                message(STATUS "EGL/GL libraries not found; skipping real-OpenGL app/render tests.")
-            endif()
+    if(MAZERUNNER_EGL_TESTS AND UNIX AND NOT APPLE)
+        find_library(MAZERUNNER_EGL_LIBRARY NAMES EGL libEGL.so.1)
+        find_library(MAZERUNNER_GL_LIBRARY NAMES GL libGL.so.1)
+        if(MAZERUNNER_EGL_LIBRARY AND MAZERUNNER_GL_LIBRARY)
+            file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/artifacts/screenshots")
+            foreach(suite IN ITEMS render app)
+                set(target maze-${suite}-tests)
+                add_executable(${target} tests/${suite}_tests.cpp ${_maze_render})
+                maze_configure_target(${target} ${target})
+                if(suite STREQUAL "app")
+                    target_sources(${target} PRIVATE ${_maze_app})
+                    target_include_directories(${target} PRIVATE tests/support/app)
+                else()
+                    target_include_directories(${target} PRIVATE tests/support/egl)
+                endif()
+                target_link_libraries(${target} PRIVATE mazerunner_presentation
+                                      "${MAZERUNNER_EGL_LIBRARY}" "${MAZERUNNER_GL_LIBRARY}")
+                add_test(NAME ${suite}-egl COMMAND ${target})
+                set_tests_properties(${suite}-egl PROPERTIES TIMEOUT 600
+                                     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
+            endforeach()
+        else()
+            message(STATUS "EGL/GL libraries missing, skipping offscreen tests.")
         endif()
-    else()
-        message(STATUS "Portable test sources are absent; building the standalone game/simulator only.")
     endif()
 
     if(TARGET maze-headless)

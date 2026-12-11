@@ -26,6 +26,15 @@ class ReleaseToolsTests(unittest.TestCase):
         for broken in ('', row.replace('L1', 'L2'), row.replace('Both builds share a CLI.', ' '), row+'\n'+row):
             self.assertFalse(function_coverage(source, broken, 'game.cpp')['exact_match'])
 
+    def test_modular_guide_matches_source_locations(self):
+        from scripts.verify_package import DOCUMENTS, production_coverage
+        guide = (ROOT / DOCUMENTS[0]).read_text(encoding='utf-8')
+        row = next(line for line in guide.splitlines() if line.startswith('| [`') and '](src/' in line)
+        self.assertTrue(production_coverage(guide)['exact_match'])
+        for broken in (guide.replace(row, ''), guide + '\n' + row,
+                       guide.replace(row, row.replace('](src/', '](src/moved/'))):
+            self.assertFalse(production_coverage(broken)['exact_match'])
+
     def test_local_files_stay_out_of_the_kit(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

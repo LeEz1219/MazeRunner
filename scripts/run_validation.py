@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Rebuild and test the V5.4.4 source; run from any working directory."""
+"""Rebuild and test the V5.4.5 source; run from any working directory."""
 import argparse, datetime, hashlib, json, os, pathlib, platform, re, subprocess, sys, time
+
+from verify_package import source_digest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
@@ -55,19 +57,21 @@ def ppm_to_png(path):
     output=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,2,0,0,0))+chunk(b'IDAT',zlib.compress(scan,9))+chunk(b'IEND',b'')
     path.with_suffix('.png').write_bytes(output)
 
-source='src/mazerunnerV5.4.4.cpp'
-flags=['-std=c++17','-Wall','-Wextra','-Wpedantic','-Werror','-pthread']
+def build_target(target):
+    return ['python3', 'scripts/build_direct.py', target, '--compiler', args.compiler]
+
+
 status=0
 try:
     compiler=run('compiler',[args.compiler,'--version'])
     (results/'environment.json').write_text(json.dumps(dict(
         recorded_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        platform=platform.platform(),machine=platform.machine(),python=sys.version,
-        compiler=compiler.splitlines()[0],source_sha256=hashlib.sha256(pathlib.Path(source).read_bytes()).hexdigest(),
+        platform=platform.system() + ' ' + platform.machine(),machine=platform.machine(),python=platform.python_version(),
+        compiler=compiler.splitlines()[0],source_sha256=source_digest(),
         scope='Linux host execution; no native macOS or Windows execution; desktop GLFW startup not executed',
         sanitizer_leak_detection=False),indent=2)+'\n')
     if args.core or args.all:
-        run('build-headless',[args.compiler,source,*flags,'-O2','-DMAZERUNNER_HEADLESS','-o','build/maze-headless'])
+        run('build-headless', build_target('headless'), timeout=900)
         run('help',['./build/maze-headless','--help'])
         radio = run('director-radio',['./build/maze-headless','--simulate','63','63','5','42','50','--difficulty','medium'])
         if 'Remote receivers: 5 | Using local evidence: 0 | Lead investigators: 1' not in radio:
@@ -79,12 +83,12 @@ try:
                 raise RuntimeError('Missing director transition: '+marker)
         if not re.search(r'withdrawal_steps=[1-9]\d*', relief):
             raise RuntimeError('The investigator must physically leave the encounter')
-        run('build-regressions',[args.compiler,'tests/ui_tests.cpp',*flags,'-O2','-o','build/regressions'])
+        run('build-regressions', build_target('regressions'), timeout=900)
         run('gameplay-and-ui',['./build/regressions'])
         if args.skip_sanitizers:
             records.append(dict(name='sanitizers',status='skipped',reason='--skip-sanitizers requested'))
         else:
-            run('build-sanitizers',[args.compiler,'tests/ui_tests.cpp',*flags,'-O1','-g','-fsanitize=address,undefined','-o','build/regressions-asan'])
+            run('build-sanitizers', build_target('sanitizers'), timeout=900)
             run('sanitizers',['./build/regressions-asan'],extra_env={'ASAN_OPTIONS':'detect_leaks=0','UBSAN_OPTIONS':'halt_on_error=1'})
         smoke=[]
         for size in (33,63,101):
@@ -98,9 +102,9 @@ try:
         (results/'preset-smoke.json').write_text(json.dumps(smoke,indent=2)+'\n')
     if args.graphics or args.all:
         if platform.system()!='Linux': raise RuntimeError('The packaged EGL harness is Linux-specific; use --core and the manual desktop checklist on this OS.')
-        run('graphical-syntax',[args.compiler,source,*flags,'-Itests/support/syntax','-fsyntax-only'])
-        for name,include in [('render','egl'),('app','app')]:
-            run('build-'+name,[args.compiler,'tests/'+name+'_tests.cpp',*flags,'-O2','-Itests/support/'+include,'-l:libEGL.so.1','-l:libGL.so.1','-o','build/'+name+'-tests'])
+        run('graphical-syntax', build_target('syntax'))
+        for name in ('render', 'app'):
+            run('build-'+name, build_target(name), timeout=900)
             run(name,['./build/'+name+'-tests'])
         for path in shots.glob('*.ppm'): ppm_to_png(path)
 except Exception as exc:

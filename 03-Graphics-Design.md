@@ -1,6 +1,8 @@
-# MazeRunner v5.4.4 graphics design
+# MazeRunner v5.4.5 graphics design
 
-Start with the design philosophy and the first Figma task if you are contributing art. For implementation details, use the renderer and integration reference below. Section 8 proposes a workflow for future collaboration with Figma designers. [Production source](src/mazerunnerV5.4.4.cpp) · [Screenshot catalogue](04-Build-Test-and-Reproduce.md)
+Start with the design philosophy and the first Figma task if you are contributing art. For implementation details, use the renderer and integration reference below. Section 8 proposes a workflow for future collaboration with Figma designers. [Production source](src/) · [Screenshot catalogue](04-Build-Test-and-Reproduce.md)
+
+**Where artwork goes in v5.4.5.** The existing Figma starter still matches all twelve drawings. For a first contribution, send one goblin frame with the reference image beside it. The developer can change [the indexed drawing](src/graphics/Sprites.hpp) and [its colours](src/graphics/Geometry.cpp) independently of monster behaviour. Menu positions live in [UiState.cpp](src/ui/UiState.cpp), text and panels in [UiRenderer.cpp](src/ui/UiRenderer.cpp), and letter shapes in [Font.cpp](src/ui/Font.cpp). Section 4 has direct links to each edit point.
 
 ## Original design philosophy
 
@@ -12,7 +14,7 @@ A player looking at a crowded maze needs to answer three questions quickly: Wher
 
 **Give color a consistent job.** The green exit marks the destination. A monster’s gold, orange and red eyes tell the player whether it is roaming, searching or hunting. The small amber diamond beside a searching monster points down the corridor it checked. An amber line across the floor describes risk on the player’s route. In a new drawing, keep those two cues distinguishable by shape and placement. Check the same scene both at fit zoom and close up. [HUD example](artifacts/screenshots/hud.png)
 
-**Let the player trust what they see and click.** The knight’s bob and a creature’s hover give the pieces life while their positions still read as single grid cells. Keep each actor’s footprint and the player marker readable beside walls. Apply the same principle to menus: the visible button should occupy the area that responds to a click, and a keyboard player should be able to see which button has focus. The original guide includes single-file pixel art, texture sheets and 3D characters as different redesign paths. The exercise below uses the art pipeline that ships with v5.4.4.
+**Let the player trust what they see and click.** The knight’s bob and a creature’s hover give the pieces life while their positions still read as single grid cells. Keep each actor’s footprint and the player marker readable beside walls. Apply the same principle to menus: the visible button should occupy the area that responds to a click, and a keyboard player should be able to see which button has focus. The original guide includes single-file pixel art, texture sheets and 3D characters as different redesign paths. The exercise below uses the art pipeline that ships with v5.4.5.
 
 ## First Figma task: redraw one goblin
 
@@ -48,7 +50,7 @@ For grids above 15,000 total cells, the renderer omits small cap bevels while re
 
 ### Pixel actors are billboards, not 3D character models
 
-The knight, exit, and ten monsters are each **20×20** arrays of palette characters embedded in the `.cpp`. Every opaque pixel becomes one quad, or six triangle vertices. Dots emit no geometry. A camera-facing plane keeps the pixel image legible in the tilted world. This construction supports depth occlusion against walls without loading a texture or using alpha blending.
+The knight, exit, and ten monsters are each **20×20** arrays of palette characters embedded in [Sprites.hpp](src/graphics/Sprites.hpp). Every opaque pixel becomes one quad, or six triangle vertices. Dots emit no geometry. A camera-facing plane keeps the pixel image legible in the tilted world. This construction supports depth occlusion against walls without loading a texture or using alpha blending.
 
 One pixel is 0.044 cells wide, giving a sprite a nominal 0.88-cell width. Sprites are horizontally mirrored after left/right movement. The knight has a brief step bob and a blue octagonal ground ring. Wraith, Bat, and Evil eye receive a small sinusoidal hover. **Eye pixels show monster state: gold while roaming, red while hunting, orange while searching.** These animations are visual offsets based on simulation time; they do not interpolate actor collision positions or introduce animated sprite frames.
 
@@ -127,11 +129,11 @@ stateDiagram-v2
 
 Generation runs on a worker that owns its captured configuration and creates only the CPU-side Maze. The loading screen is presented before that work starts. Once the future is ready, the main thread constructs the OpenGL renderer and installs both objects. Every GL object must be created and destroyed while its context remains current. A future designer change that loads GPU assets on the generation worker would violate the present threading model unless a deliberate shared-context strategy were added.
 
-The embedded bitmap font stores seven five-bit rows per glyph. Most labels uppercase their input. The version passes a case-preserving option and supplies lowercase `a`, `b` and `c` glyphs, for historical suffixes. The current version string is `V5.4.4`. An unsupported character renders as a question mark. Advance is six pixels times scale and text positions are manually chosen. Test new labels at narrow and high-DPI sizes and keep them clear of the HUD controls.
+The embedded bitmap font stores seven five-bit rows per glyph. Most labels uppercase their input. The version passes a case-preserving option and supplies lowercase `a`, `b` and `c` glyphs, for historical suffixes. The current version string is `V5.4.5`. An unsupported character renders as a question mark. Advance is six pixels times scale and text positions are manually chosen. Test new labels at narrow and high-DPI sizes and keep them clear of the HUD controls.
 
 ## 3. Technical reference for the full art pipeline
 
-A contributor can replace any shipped sprite or glyph by delivering its indexed grid. Walls and menus are drawn by C++ from numeric specifications. The game opens no artwork directory at startup. Choose the deliverable in this table before drawing so that the artist and integrator agree on what can actually ship in v5.4.4.
+A contributor can replace any shipped sprite or glyph by delivering its indexed grid. Walls and menus are drawn by C++ from numeric specifications. The game opens no artwork directory at startup. Choose the deliverable in this table before drawing so that the artist and integrator agree on what can actually ship in v5.4.5.
 
 | Asset | Full integration materials (developer prepares numeric formats) | Developer integration point |
 |---|---|---|
@@ -225,11 +227,11 @@ Start a 1000×760 logical frame. Reconstruct Setup, Loading, Playing/HUD, Paused
 
 Test the composition in an 800×600 minimum-size frame, a wide frame and a portrait frame. For a framebuffer of size $W,H$, UI scale is $s=\min(W/1000,H/760)$ and the content offset is $((W-1000s)/2,(H-760s)/2)$. Use centered, uniform scale in these preview instances. At 1600×900, $s=900/760$ and the side margins are about 208 pixels each. Include a 2× framebuffer preview of one button with the same logical hit target, plus a zoomed-out HUD over a 101×101 map. A HUD label that passes on a blank canvas may disappear over bright wall tops. [Setup](artifacts/screenshots/setup.png) · [Portrait](artifacts/screenshots/setup-portrait.png) · [High-zoom view](artifacts/screenshots/zoom.png)
 
-For the font, use a frame of five columns by seven rows for each supported glyph. Keep the sixth advance column empty. Deliver rows as seven integers 0–31, top first, with the leftmost pixel as bit 4. For example the current capital A is `[14,17,17,31,17,17,17]`; its crossbar 31 fills all five columns. Include A–Z, digits, the punctuation handled by `ui_glyph`, space, the question-mark fallback and the supported lowercase suffix letters. Supply a proof reading `BACKSTAGE M100`, `V5.4.4` and `21X25`, at actual text scale. A TTF can accompany a concept board, but replacing the runtime font needs these masks or a separate font rasterization feature.
+For the font, use a frame of five columns by seven rows for each supported glyph. Keep the sixth advance column empty. Deliver rows as seven integers 0–31, top first, with the leftmost pixel as bit 4. For example the current capital A is `[14,17,17,31,17,17,17]`; its crossbar 31 fills all five columns. Include A–Z, digits, the punctuation handled by `ui_glyph`, space, the question-mark fallback and the supported lowercase suffix letters. Supply a proof reading `BACKSTAGE M100`, `V5.4.5` and `21X25`, at actual text scale. A TTF can accompany a concept board, but replacing the runtime font needs these masks or a separate font rasterization feature.
 
 Before sign-off, run the build and offscreen render/app suites. Compare the monster roster, zoom, setup-wide, setup-small and HUD captures. Look for a mismatched eye role, trimmed pivot, white seam, invisible scan direction, clipped glyph, or control whose click area disagrees with its visible frame. For a purely visual edit, repeat a fixed headless run and compare its simulation outcome and counters. [Build, reproduction and screenshot catalogue](04-Build-Test-and-Reproduce.md)
 
-## 4. Redesign path A: keep the single-file art pipeline
+## 4. Redesign path A: keep the embedded art pipeline
 
 This is the smallest engineering change for a graphic designer's first pass. Keep all simulation code and the appearance registry order intact. Redraw each sprite on an exact 20×20 canvas using the existing palette, preserving a common foot position and the knight's approximate cell footprint. Replace the twenty corresponding string rows. Each row must contain exactly twenty symbols, and every symbol must be in `valid_sprite`'s whitelist. Compile-time assertions catch malformed dimensions and unknown symbols before the game runs.
 
@@ -241,25 +243,25 @@ For UI rearrangement, change rectangles in `UiState::widgets` and matching descr
 
 | Desired edit | Primary source location | Related constraints |
 |---|---|---|
-| Knight or exit drawing | [Knight sprite](src/mazerunnerV5.4.4.cpp#L2714), [Exit sprite](src/mazerunnerV5.4.4.cpp#L2846) | 20 rows × 20 symbols; shared palette |
-| Ten monster drawings | [Monster sprites](src/mazerunnerV5.4.4.cpp#L2726) onward | Keep registry pointers and stable IDs |
-| Registry names/hover flags | [Appearance registry](src/mazerunnerV5.4.4.cpp#L2865) | Hover is cosmetic; registry size must cover max count |
-| Sprite validation | [Sprite validation](src/mazerunnerV5.4.4.cpp#L2886) | Add new palette symbols here as well as color mapping |
-| Wall style | [Wall mesh](src/mazerunnerV5.4.4.cpp#L2921) | Static upload, exposed faces, large-map policy |
-| Sprite and eye colors | [Palette](src/mazerunnerV5.4.4.cpp#L2965) | Global effect across all art using a symbol |
-| World sprite size/anchor | [Sprite placement](src/mazerunnerV5.4.4.cpp#L2990) | Camera-facing construction and wall occlusion |
-| Camera fit/tilt/zoom | [Projection](src/mazerunnerV5.4.4.cpp#L3022) | Projection and sprite orientation must agree |
-| Route colors/thickness | [Route overlay](src/mazerunnerV5.4.4.cpp#L3053) | Preserve monster-free/amber semantics |
-| Widget rectangles and labels | [Widgets](src/mazerunnerV5.4.4.cpp#L3145) | Shared hit testing and keyboard order |
-| Font shapes | [Bitmap glyphs](src/mazerunnerV5.4.4.cpp#L3270) | Seven rows, five bits; text metrics elsewhere |
-| Menu palette and layout | [UI geometry](src/mazerunnerV5.4.4.cpp#L3484) | Labels, panels, and widgets need coordinated spacing |
-| HUD text and counters | [HUD](src/mazerunnerV5.4.4.cpp#L3565) | Keep start prompt and counters clear of the HUD buttons |
-| Junction scan diamond | [World drawing](src/mazerunnerV5.4.4.cpp#L3419) | Keep its direction legible and let the scan deadline control visibility. |
-| Difficulty balance | [Difficulty profiles](src/mazerunnerV5.4.4.cpp#L131) | Re-run the calibration script after any change |
+| Knight or exit drawing | [Knight sprite](src/graphics/Sprites.hpp#L6), [Exit sprite](src/graphics/Sprites.hpp#L138) | 20 rows × 20 symbols; shared palette |
+| Ten monster drawings | [Monster sprites](src/graphics/Sprites.hpp#L18) onward | Keep registry references and stable IDs |
+| Registry names/hover flags | [Appearance registry](src/graphics/Sprites.hpp#L157) | Hover is cosmetic; registry size must cover max count |
+| Sprite validation | [Sprite validation](src/graphics/Sprites.hpp#L178) | Add new palette symbols here as well as color mapping |
+| Wall style | [Wall mesh](src/graphics/Geometry.cpp#L24) | Static upload, exposed faces, large-map policy |
+| Sprite and eye colors | [Palette](src/graphics/Geometry.cpp#L68) | Global effect across all art using a symbol |
+| World sprite size/anchor | [Sprite placement](src/graphics/Geometry.cpp#L93) | Camera-facing construction and wall occlusion |
+| Camera fit/tilt/zoom | [Projection](src/graphics/Geometry.cpp#L125) | Projection and sprite orientation must agree |
+| Route colors/thickness | [Route overlay](src/graphics/Geometry.cpp#L156) | Preserve monster-free/amber semantics |
+| Widget rectangles and labels | [Widgets](src/ui/UiState.cpp#L26) | Shared hit testing and keyboard order |
+| Font shapes | [Bitmap glyphs](src/ui/Font.cpp#L4) | Seven rows, five bits; text metrics elsewhere |
+| Menu palette and layout | [UI geometry](src/ui/UiRenderer.cpp#L14) | Labels, panels, and widgets need coordinated spacing |
+| HUD text and counters | [HUD](src/ui/UiRenderer.cpp#L102) | Keep start prompt and counters clear of the HUD buttons |
+| Junction scan diamond | [World drawing](src/graphics/Renderer.cpp#L56) | Keep its direction legible and let the scan deadline control visibility. |
+| Difficulty balance | [Difficulty profiles](src/core/Difficulty.hpp#L26) | Re-run the calibration script after any change |
 
 ## 5. Redesign path B: external texture sprites and richer animation
 
-An external sprite sheet would let a designer iterate in an image editor without rewriting C++ strings. This is a **proposed extension**, not a loader already present in V5.4.4. A concrete initial asset contract could preserve 20×20 logical frames, transparent RGBA backgrounds, a documented foot pivot, and named clips for idle, walk, hunting, and searching. A separate manifest would map the ten stable appearance IDs to sheet regions and frame timings. Larger source art is also possible, but the logical world footprint must be chosen explicitly rather than inferred from image dimensions.
+An external sprite sheet would let a designer iterate in an image editor without rewriting C++ strings. This is a **proposed extension**, not a loader already present in V5.4.5. A concrete initial asset contract could preserve 20×20 logical frames, transparent RGBA backgrounds, a documented foot pivot, and named clips for idle, walk, hunting, and searching. A separate manifest would map the ten stable appearance IDs to sheet regions and frame timings. Larger source art is also possible, but the logical world footprint must be chosen explicitly rather than inferred from image dimensions.
 
 Engineering work would include image decoding, texture lifetime ownership, UV coordinates in the vertex format, a texture sampler in the shader, atlas rectangles, and an asset-location policy. Nearest-neighbor sampling would preserve crisp pixel edges. Atlas gutters and careful UV boundaries would avoid neighboring-frame bleed. Transparent texels could be discarded for hard-edged pixel art while retaining depth writes; translucent effects would require an intentional blend/depth-order policy. Color-space handling should be consistent across images and vertex colors rather than relying on incidental driver defaults.
 
@@ -277,7 +279,7 @@ The current portable renderer targets OpenGL 3.3 core and uses GLSL 3.30. Any ne
 
 ## 7. Validation workflow for visual changes
 
-Begin with a reproducible seed and unchanged dimensions, count, difficulty, compiler, and standard library. Compare headless simulation outputs before/after after excluding measured host compute time. An art-only edit should not change the simulation state or consume additional simulation randomness. Run the portable regression suite for sprite validity, geometry/camera invariants, all profiles, pack coordination, clue privacy, learned search choices, the release-label glyphs, and UI state. The EGL suite compares the horizontal positions of the scan diamond for left and right gazes and checks that the pixels disappear at expiry. Then run the real-GL render and injected-application suites on Linux (both run under CTest when EGL is available) and inspect the generated PNGs. A gameplay or balance change should also re-run `scripts/run_calibration.py`.
+Begin with a reproducible seed and unchanged dimensions, count, difficulty, compiler, and standard library. Compare headless simulation outputs before and after edits, excluding measured host compute time. An art-only edit should not change the simulation state or consume additional simulation randomness. Run the portable regression suite for sprite validity, geometry/camera invariants, all profiles, pack coordination, clue privacy, learned search choices, the release-label glyphs, and UI state. The EGL suite compares the horizontal positions of the scan diamond for left and right gazes and checks that the pixels disappear at expiry. Then run the real-GL render and injected-application suites on Linux (both run under CTest when EGL is available) and inspect the generated PNGs. A gameplay or balance change should also re-run `scripts/run_calibration.py`.
 
 Use the gallery to check that all ten appearances are distinct and visible, then inspect a naturally generated crowded map. Review whole-map and zoomed views, amber and cycling routes, player overlap/occlusion, the green exit, the start prompt and hunting/searching counters, invalid setup fields, keyboard focus, pause, and results. Rerun native-window checks on each intended release platform: offscreen rendering cannot establish native DPI behavior, compositor behavior, actual keyboard mappings, or macOS/Windows driver compatibility.
 
@@ -285,18 +287,18 @@ For new assets or shader effects, extend tests around the changed contract rathe
 
 ## 8. Figma collaboration roadmap (proposed)
 
-This section proposes how future art work with Figma designers could be organized. **None of it is implemented in v5.4.4.** It keeps the current contract (20×20 indexed sprites compiled into one source file, with no artwork loaded at runtime) and removes the manual steps that are easiest to get wrong.
+This section proposes how future art work with Figma designers could be organized. **None of it is implemented in v5.4.5.** It keeps the current contract (20×20 indexed sprites compiled from a shared header, with no artwork loaded at runtime) and removes the manual steps that are easiest to get wrong.
 
 ### Where the current handoff loses time
 
-- Sprite rows are converted by the helper in section 3 and pasted by hand into the 3,929-line source.
-- Setup hit rectangles live in [`UiState::widgets`](src/mazerunnerV5.4.4.cpp#L3145), while the matching labels and panels are separate literals in [`UiRenderer::setup`](src/mazerunnerV5.4.4.cpp#L3530). A Figma layout can only be copied into one of them at a time.
-- Palette values exist in three places: [`sprite_color`](src/mazerunnerV5.4.4.cpp#L2965), section 1 of this guide and the Figma colour styles. Nothing detects drift between them.
+- Sprite rows are converted by the helper in section 3 and pasted by hand into [the sprite header](src/graphics/Sprites.hpp).
+- Setup hit rectangles live in [`UiState::widgets`](src/ui/UiState.cpp#L26), while the matching labels and panels are separate literals in [`UiRenderer::setup`](src/ui/UiRenderer.cpp#L66). A Figma layout can only be copied into one of them at a time.
+- Palette values exist in three places: [`sprite_color`](src/graphics/Geometry.cpp#L68), section 1 of this guide and the Figma colour styles. Nothing detects drift between them.
 - The [CI workflow](.github/workflows/validate.yml) uploads only CMake logs and does not run when `design/` changes, so a designer never sees the game's own rendering of their work.
 
 ### 8.1 Keep art sources in the repository and generate the code
 
-Commit each master as `design/sprites/<name>.txt`, using the 20-line indexed format from section 3, together with `design/palette.json`, `design/glyphs.json` and the `stone-style.json` recipe. A `scripts/import_art.py` script, extending the PNG helper in section 3, would rewrite only marked regions of the source, for example between `// BEGIN GENERATED ART: sprites` and `// END GENERATED ART`. The game remains a single translation unit. Run the script with `--check` in CI so that a pull request fails when the source and `design/` disagree.
+Commit each master as `design/sprites/<name>.txt`, using the 20-line indexed format from section 3, together with `design/palette.json`, `design/glyphs.json` and the `stone-style.json` recipe. A `scripts/import_art.py` script, extending the PNG helper in section 3, would rewrite only marked regions of the source, for example between `// BEGIN GENERATED ART: sprites` and `// END GENERATED ART`. Generate the sprite data in `src/graphics/Sprites.hpp` and leave game rules untouched. Run the script with `--check` in CI so that a pull request fails when the source and `design/` disagree.
 
 The importer should check that each master is 20×20, that alpha is 0 or 255, that every pixel is a palette symbol, that the foot line and horizontal centre match the existing masters, that every monster contains `E`, and that each silhouette differs from the others by a minimum number of pixels.
 
@@ -312,7 +314,7 @@ Upload the PNGs written by the EGL render suite (roster, HUD, fit zoom and setup
 
 ### 8.4 Give monster state a cue that does not depend on hue
 
-The roaming, searching and hunting eyes ([`E`](src/mazerunnerV5.4.4.cpp#L2983)) differ only in hue. A simulation of colour-vision deficiency (Machado, Oliveira and Fernandes 2009, full severity), measured as CIEDE2000 colour differences, gives:
+The roaming, searching and hunting eyes ([``](src/graphics/Geometry.cpp#L86)) differ only in hue. A simulation of colour-vision deficiency (Machado, Oliveira and Fernandes 2009, full severity), measured as CIEDE2000 colour differences, gives:
 
 | Eye colours | Normal vision | Deuteranopia | Protanopia | Tritanopia |
 |---|---:|---:|---:|---:|

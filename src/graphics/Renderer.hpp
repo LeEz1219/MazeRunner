@@ -1,0 +1,36 @@
+#pragma once
+
+#include "graphics/Geometry.hpp"
+#include <GL/glew.h>
+
+// Own GPU resources only while their OpenGL context remains current. All camera,
+// facing and animation state belongs to the renderer, independent of Maze.
+class Renderer {
+    GLuint program = 0;
+    GLint projection_location = -1;
+    std::array<GLuint,2> vaos{}, buffers{};
+    GLsizei terrain_vertices = 0;
+    std::vector<Vertex> dynamic_vertices;
+    float zoom = 1.0f;
+    int previous_player = -1;
+    bool player_mirrored = false;
+    Millis player_moved_at = -NEVER;
+    std::vector<int> previous_monsters;
+    std::vector<unsigned char> monster_mirrored;
+
+    void release();
+
+public:
+    explicit Renderer(const Maze& maze);
+    /// GPU object ownership cannot be copied.
+    Renderer(const Renderer&)=delete;
+    /// GPU object ownership cannot be assigned.
+    Renderer& operator=(const Renderer&)=delete;
+    ~Renderer();
+
+    void change_zoom(double wheel_steps);
+    void reset_view();
+    float zoom_factor() const;
+
+    void draw(int width, int height, const Maze& maze, int viewport_y = 0);
+};

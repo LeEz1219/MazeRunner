@@ -1,15 +1,18 @@
 {
-  "recorded_utc": "2026-11-21T20:09:36.063106+00:00",
-  "release": "5.4.4",
+  "recorded_utc": "2026-12-11T21:43:29.724762+00:00",
+  "release": "5.4.5",
   "status": "passed",
   "checks": {
     "source_matches_function_guide": true,
     "exactly_four_markdown_files": true,
     "eighteen_png_screenshots": true,
     "cmake_file_included": true,
+    "validation_source_matches": true,
+    "paired_replays": true,
     "raw_validation_passed": true,
     "cmake_configure_build_ctest_passed": true,
     "cmake_built_release_target": true,
+    "cmake_registered_suites_passed": true,
     "raw_calibration_matches_all_groups_and_seeds": true,
     "director_evidence": true,
     "smoke_matrix_complete": true,
@@ -31,6 +34,6 @@
   "review_notes": [
     "The release HUD fixture uses seed 8 during withdrawal. The result fixture records a zero-monster escape.",
     "Native GLFW desktop startup and macOS/Windows builds were not executed.",
-    "Portable/regression assertion counters are cumulative, not independent simulation totals."
+    "Each portable suite reports its own assertion count. Paired replay cases and calibration games are counted separately."
   ]
 }

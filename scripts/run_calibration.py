@@ -9,6 +9,8 @@ Holdouts start at 1201. Results include one ordered CSV row per simulation.
 """
 import argparse, concurrent.futures, csv, datetime, hashlib, json, math, os, pathlib, platform, re, statistics, subprocess, time
 
+from verify_package import source_digest
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
 p = argparse.ArgumentParser(description=__doc__)
@@ -21,11 +23,10 @@ args = p.parse_args()
 if args.jobs < 1 or args.seeds < 1 or min(args.holdout_seeds, args.preset_seeds) < 0:
     p.error('jobs and seeds must be positive; optional cohort sizes must be nonnegative')
 
-source = 'src/mazerunnerV5.4.4.cpp'
+source = 'src/'
 binary = ROOT / 'build/calibration/maze-headless'
 binary.parent.mkdir(parents=True, exist_ok=True)
-subprocess.run([args.compiler, source, '-std=c++17', '-O2', '-DNDEBUG', '-DMAZERUNNER_HEADLESS', '-pthread',
-                '-o', str(binary)], check=True)
+subprocess.run(['python3', 'scripts/build_direct.py', 'calibration', '--compiler', args.compiler], check=True)
 
 def simulate(job):
     cohort, height, width, monsters, limit, difficulty, seed = job
@@ -85,8 +86,8 @@ for d in ('low', 'medium', 'high'):
     k = sum(r['escaped'] for r in cal); n = sum(r['games'] for r in cal)
     pooled[d] = dict(escape_rate=round(k / n, 4), escape_rate_95ci=wilson(k, n), games=n)
 report = dict(recorded_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
-              source=source, source_sha256=hashlib.sha256((ROOT / source).read_bytes()).hexdigest(),
-              total_games=len(jobs), raw_file=raw_path.name, platform=platform.platform(),
+              source=source, source_sha256=source_digest(),
+              total_games=len(jobs), raw_file=raw_path.name, platform=platform.system() + ' ' + platform.machine(),
               compiler=subprocess.run([args.compiler, '--version'], stdout=subprocess.PIPE, text=True).stdout.splitlines()[0],
               targets={'low': 0.92, 'medium': 0.65, 'high': 0.35}, pooled_calibration=pooled,
               wall_seconds=round(time.monotonic() - started, 1), results=rows)

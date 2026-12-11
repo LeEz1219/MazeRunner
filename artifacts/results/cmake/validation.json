@@ -1,16 +1,48 @@
 {
-  "recorded_utc": "2026-11-20T21:41:58.707783+00:00",
+  "recorded_utc": "2026-12-11T21:42:04.207129+00:00",
   "cmake_configure_build_ctest_status": "passed",
   "scope": "Real CMake configure, Release build with warnings as errors, and CTest run on this Linux host.",
   "summary": {
     "cmake": "cmake version 3.31.6",
     "graphical_target": true,
     "generator": "Ninja",
-    "tests_total": 13,
+    "tests_total": 21,
     "tests_failed": 0,
     "tests": [
       {
-        "name": "gameplay-and-ui",
+        "name": "regression-feedback",
+        "result": "Passed"
+      },
+      {
+        "name": "regression-director",
+        "result": "Passed"
+      },
+      {
+        "name": "regression-difficulty",
+        "result": "Passed"
+      },
+      {
+        "name": "regression-visual",
+        "result": "Passed"
+      },
+      {
+        "name": "regression-v542",
+        "result": "Passed"
+      },
+      {
+        "name": "regression-v543a",
+        "result": "Passed"
+      },
+      {
+        "name": "regression-stalker",
+        "result": "Passed"
+      },
+      {
+        "name": "regression-ui",
+        "result": "Passed"
+      },
+      {
+        "name": "regression-radio",
         "result": "Passed"
       },
       {
@@ -67,7 +99,7 @@
       "maze-headless",
       "maze-regressions",
       "maze-render-tests",
-      "mazerunnerV5.4.4"
+      "mazerunnerV5.4.5"
     ]
   },
   "checks": [
@@ -78,7 +110,7 @@
         "--version"
       ],
       "exit_code": 0,
-      "seconds": 0.034,
+      "seconds": 0.459,
       "status": "passed"
     },
     {
@@ -97,7 +129,7 @@
         "-DMAZERUNNER_BUILD_GRAPHICS=ON"
       ],
       "exit_code": 0,
-      "seconds": 2.193,
+      "seconds": 1.628,
       "status": "passed"
     },
     {
@@ -110,7 +142,7 @@
         "2"
       ],
       "exit_code": 0,
-      "seconds": 28.372,
+      "seconds": 24.403,
       "status": "passed"
     },
     {
@@ -123,7 +155,7 @@
         "--no-tests=error"
       ],
       "exit_code": 0,
-      "seconds": 4.614,
+      "seconds": 10.06,
       "status": "passed"
     }
   ]

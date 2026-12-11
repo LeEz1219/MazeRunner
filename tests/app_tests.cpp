@@ -1,6 +1,9 @@
-#define MAZERUNNER_NO_MAIN
-#define MAZERUNNER_APP_TEST
-#include "../src/mazerunnerV5.4.4.cpp"
+#include "app/GameApplication.hpp"
+#include "app/InputHandler.hpp"
+#include <GLFW/glfw3.h>
+#include <algorithm>
+#include <sstream>
+
 #include "egl_test_context.h"
 #include <thread>
 #include <tuple>
@@ -37,18 +40,18 @@ void test_held_collision_clock() {
         GLFWwindow window;window.app=&app;
         app.maze=std::make_unique<Maze>(31,31,11,nullptr,Difficulty::Medium);
         auto& m=*app.maze;
-        for(int r=1;r<30;++r) for(int c=1;c<30;++c) m.grid[m.id({r,c})]=PATH;
-        m.grid[m.entrance]=PATH;m.grid[m.exit_cell]=EXIT;m.rebuild_graph();m.reset_game();
-        m.player=m.id({1,10});
-        Monster hunter;hunter.cell=m.id({2,11});hunter.next_move=arrival;
+        for(int r=1;r<30;++r) for(int c=1;c<30;++c) m.terrain.grid[m.terrain.id({r,c})]=PATH;
+        m.terrain.grid[m.terrain.entrance]=PATH;m.terrain.grid[m.terrain.exit_cell]=EXIT;m.rebuild_graph();m.reset_game();
+        m.player=m.terrain.id({1,10});
+        Monster hunter;hunter.cell=m.terrain.id({2,11});hunter.next_move=arrival;
         m.monsters={hunter};
         app.renderer=std::make_unique<Renderer>(m);
         app.ui.show(Screen::Playing);
         key(window,GLFW_KEY_D);
         auto& active=m.monsters.front();
-        active.target=m.id({1,11});active.planned_revision=active.hint.revision;active.next_replan=NEVER;
+        active.target=m.terrain.id({1,11});active.planned_revision=active.hint.revision;active.next_replan=NEVER;
         for(Millis delta:frames) app.tick(delta);
-        return std::make_tuple(m.outcome,m.now,m.point(m.player).c,m.manual_steps,active.cell);
+        return std::make_tuple(m.outcome,m.now,m.terrain.point(m.player).c,m.manual_steps,active.cell);
     };
     auto escaped=play(230,{250});
     require(escaped==play(230,{220,30}) && escaped==play(230,{119,100,12,19}),
@@ -76,9 +79,9 @@ int main(){try{
         key(w,GLFW_KEY_ESCAPE);require(!app.ui.quit&&app.ui.screen==Screen::Setup,"Esc on setup never quits");
         key(w,GLFW_KEY_ENTER);require(app.ui.screen==Screen::Loading,"keyboard Start enters loading");
         app.draw(1280,960);app.begin_generation();app.begin_generation();ready(app);
-        require(app.maze->cols==21&&app.maze->rows==33&&app.maze->monsters.size()==5,"form transferred to maze");
+        require(app.maze->terrain.cols==21&&app.maze->terrain.rows==33&&app.maze->monsters.size()==5,"form transferred to maze");
         require(app.maze->difficulty==Difficulty::Low,"selected difficulty reaches simulation");
-        auto first_grid=app.maze->grid;
+        auto first_grid=app.maze->terrain.grid;
         app.tick(100);auto now=app.maze->now;require(now==100,"active play advances");
         click(w,Control::Pause);app.tick(1000);require(app.maze->now==now,"pause freezes simulation");
         auto player=app.maze->player;key(w,GLFW_KEY_D);key(w,GLFW_KEY_G);
@@ -89,7 +92,7 @@ int main(){try{
         click(w,Control::AutoSolve);require(!app.maze->auto_solve,"HUD toggles auto-solve off");
         {   // Hold-to-move on an opened copy of the terrain, with no monsters.
             auto& m=*app.maze;
-            for(int r=1;r<m.rows-1;++r)for(int c=1;c<m.cols-1;++c)m.grid[m.id({r,c})]=PATH;
+            for(int r=1;r<m.terrain.rows-1;++r)for(int c=1;c<m.terrain.cols-1;++c)m.terrain.grid[m.terrain.id({r,c})]=PATH;
             m.rebuild_graph();m.monsters.clear();int start=m.player;
             key(w,GLFW_KEY_D);require(m.player==start+1,"first press moves immediately");
             app.tick(200);require(m.player==start+1,"hold waits for the repeat delay");
@@ -114,7 +117,7 @@ int main(){try{
         key(w,GLFW_KEY_ESCAPE);click(w,Control::Setup);app.discard_game();
         require(!app.maze&&!app.renderer&&app.ui.screen==Screen::Setup,"New Game releases map and returns setup");
         click(w,Control::Start);app.begin_generation();ready(app,false);
-        require(app.ui.screen==Screen::Paused&&app.maze->grid==first_grid,"fixed seed replays and unfocused loading pauses");
+        require(app.ui.screen==Screen::Paused&&app.maze->terrain.grid==first_grid,"fixed seed replays and unfocused loading pauses");
         click(w,Control::Setup);app.discard_game();
         click(w,Control::Count);key(w,GLFW_KEY_A,GLFW_MOD_CONTROL);character_callback(&w,'0');
         click(w,Control::Start);app.begin_generation();ready(app);
