@@ -72,7 +72,7 @@ Here `42` is the random seed, which makes the run reproducible with the same bui
 
 | File or directory | Contents |
 |---|---|
-| [src/](../src/) | 34 C++ implementation files and 23 headers, organized by subsystem |
+| [src/](../src/) | 41 C++ implementation files and 29 headers, organized by subsystem |
 | [CMakeLists.txt](../CMakeLists.txt) | Graphical, headless, portable regression, and EGL render/app test targets |
 | [01-SourceCode-Deepdive-and- Explanation.md](../01-SourceCode-Deepdive-and-%20Explanation.md) | Intermediate/graduate C++ guide to ownership, scheduling, invariants and all 288 indexed functions and special members |
 | [02-AI-Design-Deepdive.md](../02-AI-Design-Deepdive.md) | Monster senses, pack learning, Director pacing, solver forecasts, graph proofs, runtime and measured balance |

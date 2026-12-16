@@ -127,6 +127,10 @@ def main():
     require(all(p.relative_to(ROOT).as_posix() in approved for p in (ROOT / 'src').rglob('*')
                 if p.suffix in ('.hpp', '.cpp')), 'Unlisted production module')
     guide = (ROOT / DOCUMENTS[0]).read_text(encoding='utf-8')
+    inventory = f"{len(list((ROOT / 'src').rglob('*.cpp')))} C++ implementation files and " \
+                f"{len(list((ROOT / 'src').rglob('*.hpp')))} headers"
+    for name in (DOCUMENTS[3], '.github/README.md'):
+        require(inventory in (ROOT / name).read_text(encoding='utf-8'), 'Stale source counts in ' + name)
     coverage = production_coverage(guide)
     require(coverage['exact_match'], 'Function guide definitions, source links or rationales differ from production')
     for document in [*DOCUMENTS, '.github/README.md', 'art/README.md', 'assets/sprites/README.md']:

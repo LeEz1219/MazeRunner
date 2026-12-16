@@ -24,6 +24,10 @@ Extract the developer ZIP and enter `MazeRunner-V5.4.6`, or enter `MazeRunner` i
 | [scripts/compare_replays.py](scripts/compare_replays.py) | Match deterministic fingerprints against the frozen baseline |
 | [scripts/run_cmake_validation.py](scripts/run_cmake_validation.py) | Real CMake configure/build/CTest run with recorded logs |
 | [scripts/run_calibration.py](scripts/run_calibration.py) | Square calibration, presets, default setup, and fresh square and rectangular holdouts, with one row per game |
+| [scripts/import_art.py](scripts/import_art.py) | Generate or verify the twelve embedded defaults with the compiled checker |
+| [scripts/verify_art.py](scripts/verify_art.py) and [scripts/check_art.py](scripts/check_art.py) | Exercise import policy, offline Figma examples and rendering equivalence |
+| [scripts/compare_gameplay.py](scripts/compare_gameplay.py) | Compare nine verbose simulations with V5.4.5 |
+| [.github/workflows/art.yml](.github/workflows/art.yml) | Ubuntu builds with direct Figma support enabled and disabled |
 | [scripts/package_devkit.py](scripts/package_devkit.py) | Verify and package a deterministic ZIP from the release manifest |
 | [.github/workflows/validate.yml](.github/workflows/validate.yml) | Repeat Ubuntu graphical and headless CMake validation on relevant repo pushes |
 | [scripts/audit_documentation.py](scripts/audit_documentation.py) | Regenerates the documentation coverage/audit records and package checksums |
@@ -34,9 +38,9 @@ Extract the developer ZIP and enter `MazeRunner-V5.4.6`, or enter `MazeRunner` i
 | [validation](validation/) | Import checks, rendering comparisons, visibility results and the V5.4.5 CLI comparison |
 | `artifacts/screenshots/*.png` | Nineteen fresh rendering captures |
 
-Compiled executables, temporary PPM images, dependency packages, and private authoring files are deliberately absent from the repository. Reproduction creates its own `build/` directory and can regenerate PPM/PNG captures. There are no external art or font files to download for the game: artwork and glyphs are embedded in the source. GLFW/GLEW and the platform's OpenGL implementation remain external runtime dependencies for the graphical binary.
+Compiled executables, temporary PPM images, dependency packages, and private authoring files are deliberately absent from the repository. Reproduction creates its own `build/` directory and can regenerate PPM/PNG captures. The default artwork and glyphs are embedded. Optional local overrides are read once at launch. GLFW/GLEW and the platform's OpenGL implementation remain external runtime dependencies for the graphical binary.
 
-The release contains **34 C++ implementation files and 23 headers** in `src/`. The manifest identifies this entire tree with SHA-256. The verifier hashes each relative POSIX path in sorted order, a zero byte, then the raw 32-byte digest of that file. The [checksum ledger](SHA256SUMS) also lists each file separately.
+The release contains **41 C++ implementation files and 29 headers** in `src/`. The manifest identifies this entire tree with SHA-256. The verifier hashes each relative POSIX path in sorted order, a zero byte, then the raw 32-byte digest of that file. The [checksum ledger](SHA256SUMS) also lists each file separately.
 
 If your editor adds a byte-order mark or converts LF newlines to CRLF, the checksum changes even when C++ behavior does not. Keep the packaged source unchanged when reproducing the recorded artifact identity. A terminal's width or soft wrapping does not change physical source line numbers.
 
@@ -574,6 +578,8 @@ The sanitizer run sets `ASAN_OPTIONS=detect_leaks=0` and `UBSAN_OPTIONS=halt_on_
 | Test file | What to inspect or extend |
 |---|---|
 | [regressions.cpp](tests/regressions.cpp) | Select a single suite or run all nine. Check approximate radio sectors up to 501×501. |
+| [art_import.cpp](tests/art_import.cpp) | Check catalog immutability, fallback, geometry and palette behavior |
+| [visibility.cpp](tests/visibility.cpp) | Count state changes in projected monster regions at two resolutions |
 | [feedback_tests.cpp](tests/feedback_tests.cpp) | Start grace, hearing range, roam/hunt/search transitions, approximate hints, waits and invalid movement, full overlays, route diversity (with an independent A* oracle), core regressions, terminal logs |
 | [director_tests.cpp](tests/director_tests.cpp) | Bounded waits, committed retreats, alternate-branch backtracking, hint privacy/expansion, relief recovery, no relief for an idle player, event partitioning |
 | [difficulty_tests.cpp](tests/difficulty_tests.cpp) | Parsing/profile values, frozen-until-start monsters, exact movement/scent/report timings, all director profiles, exhaustive small-graph diversity checks, per-profile invariants |

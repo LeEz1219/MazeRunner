@@ -70,7 +70,7 @@
     {
       "path": ".github/README.md",
       "bytes": 8487,
-      "sha256": "07ff6cff3dd252cca040b7dde99f601dbb1942ae0a6a3cfb9f0a7c6740748d3e"
+      "sha256": "3298dcc462d6b74a51658f10ba3c4383327af30ad3aa529ca07c50c5adbdaab9"
     },
     {
       "path": ".github/workflows/art.yml",
@@ -104,8 +104,8 @@
     },
     {
       "path": "04-Build-Test-and-Reproduce.md",
-      "bytes": 69005,
-      "sha256": "5940859b13df35d4be401a72e0604d0c8923372dd50dd4a57bbc00bff7725359"
+      "bytes": 69747,
+      "sha256": "d326162561a85bea4c25a1d2bfb6ce10973dbe1f08077918e5be6606e232960e"
     },
     {
       "path": "CMakeLists.txt",
@@ -460,7 +460,7 @@
     {
       "path": "artifacts/results/documentation-audit.json",
       "bytes": 1613,
-      "sha256": "cbaff4e6d03d58b92410005d14bcd2e403bcee74bd8a907efafdfb1ad7bf330e"
+      "sha256": "a09a0d4a49a1832f0eb1b0146a5ddc4faae6fcc45c379c21d88f77513a38eac9"
     },
     {
       "path": "artifacts/results/documentation-coverage.json",
@@ -854,8 +854,8 @@
     },
     {
       "path": "scripts/verify_package.py",
-      "bytes": 10983,
-      "sha256": "370aeef866216ae011f30cc3a4a29d73c5e93b61d340fa4c7e12df527be5e4e2"
+      "bytes": 11306,
+      "sha256": "82c624a9f6e9c841d51e7d8838b7b2dfdb016b9f23e1f314b583845b94ea4f47"
     },
     {
       "path": "src/ai/Director.hpp",
