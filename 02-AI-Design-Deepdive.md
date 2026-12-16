@@ -1,8 +1,14 @@
-# MazeRunner v5.4.5 AI design deep dive
+# MazeRunner v5.4.6 AI design deep dive
 
 The monster reasons from private evidence, the Director regulates the information and duties given to the pack, and the automatic player plans against observed monster positions and a conservative reach model. These are different information sets. A property proved for one does not transfer automatically to the others. Sections 1–5 follow their interactions. Section 6 gives the actual difficulty profiles and measured outcomes. Section 7 proves the terrain and motion guarantees, derives the tactical bounds, and accounts for time and memory.
 
 In v5.4.5 a retreat commits to a physically outward path, a sustained second hunter can support the lead, junction scans rank fresh arms, and every eligible listener can nominate the pack’s learned ambush site. The forecast advances copies of these same retreat paths. For a quick comparison, follow the seed-26 encounter in section 5 and the four-edge charge example in section 7. [Production source](src/) · [C++ function guide](01-SourceCode-Deepdive-and-%20Explanation.md) · [Validation procedure](04-Build-Test-and-Reproduce.md)
+
+## What changes for players in v5.4.6
+
+A searching monster now has an amber bar above it. A hunter has a red chevron. Patrol has neither. The short-lived scan diamond still marks the inspected direction. The HUD can show both SEARCH and HUNT counts. A new sprite, layer name or eye color cannot change a target, role or detection range. [State comparison](artifacts/screenshots/states.png) · [Figma handoff](03-Graphics-Design.md#figma-brief-for-a-complete-redraw)
+
+The Director knows the player's position but steers distant monsters with intermittent approximate regions. Report timing and precision respond to difficulty and pressure. A report can bring an investigator closer on a large maze without giving it an exact player coordinate. Local sight is a separate channel. The [module walk-through](01-SourceCode-Deepdive-and-%20Explanation.md#trace-a-turn-across-the-boundary) follows one such decision. [Nine verbose comparisons](validation/gameplay.log) matched V5.4.5 after excluding version and compute time.
 
 ## 1. Architecture and game rules
 
@@ -108,7 +114,7 @@ Expiry is an exact simulation event (`next_monster_state_change`), not a frame-t
 
 `rebuild_graph` builds an exit-rooted depth-first tree with an iterative Tarjan traversal. For each cell it records whether the cell's parent separates that cell's subtree from the exit. When a parent does, every route from anywhere in the subtree to the exit must pass through it. When a new clue is published, `assign_interceptors` starts from the walkable cell of the clue rectangle nearest the exit; it never uses the player's cell. It then walks up that tree for at most 80 links, collecting chokepoints outside the clue area and at least four steps ahead. For each chokepoint, the nearest eligible hunter is sent if it can arrive before a player moving one cell per 80 ms would. Medium sends at most one interceptor and High at most two. Low sends none.
 
-**How the learned ambush chooses its junction in v5.4.5.** Each current listener with a usable clue can nominate, except one in confirmed sight or on a withdrawal order. A radius-four BFS from that listener visits candidates in corridor-distance order. A candidate must lie in the listener’s own rectangle, have at least three open arms and have zero dead-end depth. Across all nominations the game minimizes the ordered pair (corridor distance, cell ID). An earlier listener with no qualifying junction cannot suppress a later listener’s proposal; if two listeners nominate equally near cells, the smaller cell ID wins regardless of listener order.
+**How the learned ambush chooses its junction in v5.4.6.** Each current listener with a usable clue can nominate, except one in confirmed sight or on a withdrawal order. A radius-four BFS from that listener visits candidates in corridor-distance order. A candidate must lie in the listener’s own rectangle, have at least three open arms and have zero dead-end depth. Across all nominations the game minimizes the ordered pair (corridor distance, cell ID). An earlier listener with no qualifying junction cannot suppress a later listener’s proposal; if two listeners nominate equally near cells, the smaller cell ID wins regardless of listener order.
 
 The allocator tries the winning junction before ordinary exit chokepoints. It assigns a distinct eligible hunter only if the hunter can meet the timing test. The ambush uses an eight-step lead at the 80 ms Cutter reference pace, so an assigned candidate must satisfy $d\,T_{hunt}\le640$ ms. On Medium, four cells cost $4\times148=592$ ms and five cost 740 ms. The nominating listener and assigned guard can be different monsters. Nominating a junction depends on local evidence; being selected to guard it still depends on speed, travel distance, available slots and current duties. The nomination phase costs $O(\sum_i(P+B_4(i)))$ with reusable fields, where $P$ is the pool scan and $B_4(i)$ is that listener’s radius-four neighborhood. The allocator’s later travel tests may request a separate radius-64 field. [Interceptor allocation](src/ai/Interception.cpp#L24)
 
@@ -247,7 +253,7 @@ The release benchmark covers 4,740 deterministic auto-solver games. Five-monster
 | holdout | 31 × 31 | 5 | High | 84/200 | 112 | 4 | 42.0% [35.4%, 48.9%] |
 | setup-holdout | 21 × 31 | 5 | Medium | 144/200 | 53 | 3 | 72.0% [65.4%, 77.8%] |
 
-The [paired replay study](artifacts/results/replay-comparison.json) compares v5.4.5 with v5.4.4 separately from balance calibration. It checks terrain, actor samples, route overlays, Director metrics, verbose events and end states. Matching escape rates alone would miss a changed pursuit that ended in the same capture.
+The [paired replay study](artifacts/results/replay-comparison.json) compares v5.4.6 with v5.4.4 separately from balance calibration. It checks terrain, actor samples, route overlays, Director metrics, verbose events and end states. Matching escape rates alone would miss a changed pursuit that ended in the same capture.
 
 Every game has an outcome, seed, simulated duration and step count. [Per-game CSV](artifacts/results/calibration-runs.csv) · [Summary and intervals](artifacts/results/calibration.json)
 

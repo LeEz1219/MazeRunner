@@ -8,7 +8,7 @@
         "--version"
       ],
       "exit_code": 0,
-      "seconds": 0.002,
+      "seconds": 0.009,
       "status": "passed"
     },
     {
@@ -21,7 +21,7 @@
         "g++"
       ],
       "exit_code": 0,
-      "seconds": 7.067,
+      "seconds": 56.783,
       "status": "passed"
     },
     {
@@ -31,7 +31,7 @@
         "--help"
       ],
       "exit_code": 0,
-      "seconds": 0.004,
+      "seconds": 0.015,
       "status": "passed"
     },
     {
@@ -48,7 +48,7 @@
         "medium"
       ],
       "exit_code": 0,
-      "seconds": 0.003,
+      "seconds": 0.022,
       "status": "passed"
     },
     {
@@ -65,7 +65,7 @@
         "medium"
       ],
       "exit_code": 0,
-      "seconds": 0.033,
+      "seconds": 0.203,
       "status": "passed"
     },
     {
@@ -78,7 +78,7 @@
         "g++"
       ],
       "exit_code": 0,
-      "seconds": 12.004,
+      "seconds": 46.135,
       "status": "passed"
     },
     {
@@ -87,7 +87,7 @@
         "./build/regressions"
       ],
       "exit_code": 0,
-      "seconds": 2.088,
+      "seconds": 4.174,
       "status": "passed"
     },
     {
@@ -100,7 +100,7 @@
         "g++"
       ],
       "exit_code": 0,
-      "seconds": 32.399,
+      "seconds": 124.297,
       "status": "passed"
     },
     {
@@ -109,7 +109,7 @@
         "./build/regressions-asan"
       ],
       "exit_code": 0,
-      "seconds": 17.292,
+      "seconds": 102.061,
       "status": "passed"
     },
     {
@@ -127,7 +127,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.005,
+      "seconds": 0.037,
       "status": "passed"
     },
     {
@@ -145,7 +145,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.005,
+      "seconds": 0.019,
       "status": "passed"
     },
     {
@@ -163,7 +163,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.006,
+      "seconds": 0.026,
       "status": "passed"
     },
     {
@@ -181,7 +181,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.006,
+      "seconds": 0.025,
       "status": "passed"
     },
     {
@@ -199,7 +199,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.005,
+      "seconds": 0.022,
       "status": "passed"
     },
     {
@@ -217,7 +217,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.005,
+      "seconds": 0.017,
       "status": "passed"
     },
     {
@@ -235,7 +235,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.005,
+      "seconds": 0.023,
       "status": "passed"
     },
     {
@@ -253,7 +253,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.005,
+      "seconds": 0.038,
       "status": "passed"
     },
     {
@@ -271,7 +271,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.005,
+      "seconds": 0.03,
       "status": "passed"
     },
     {
@@ -289,7 +289,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.005,
+      "seconds": 0.031,
       "status": "passed"
     },
     {
@@ -307,7 +307,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.005,
+      "seconds": 0.048,
       "status": "passed"
     },
     {
@@ -325,7 +325,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.008,
+      "seconds": 0.035,
       "status": "passed"
     },
     {
@@ -343,7 +343,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.008,
+      "seconds": 0.052,
       "status": "passed"
     },
     {
@@ -361,7 +361,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.008,
+      "seconds": 0.041,
       "status": "passed"
     },
     {
@@ -379,7 +379,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.008,
+      "seconds": 0.045,
       "status": "passed"
     },
     {
@@ -397,7 +397,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.008,
+      "seconds": 0.07,
       "status": "passed"
     },
     {
@@ -415,7 +415,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.008,
+      "seconds": 0.145,
       "status": "passed"
     },
     {
@@ -433,7 +433,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.007,
+      "seconds": 0.066,
       "status": "passed"
     },
     {
@@ -446,7 +446,7 @@
         "g++"
       ],
       "exit_code": 0,
-      "seconds": 4.005,
+      "seconds": 28.557,
       "status": "passed"
     },
     {
@@ -459,7 +459,7 @@
         "g++"
       ],
       "exit_code": 0,
-      "seconds": 7.955,
+      "seconds": 46.884,
       "status": "passed"
     },
     {
@@ -468,7 +468,7 @@
         "./build/render-tests"
       ],
       "exit_code": 0,
-      "seconds": 0.616,
+      "seconds": 1.406,
       "status": "passed"
     },
     {
@@ -481,7 +481,7 @@
         "g++"
       ],
       "exit_code": 0,
-      "seconds": 7.848,
+      "seconds": 37.335,
       "status": "passed"
     },
     {
@@ -490,7 +490,7 @@
         "./build/app-tests"
       ],
       "exit_code": 0,
-      "seconds": 0.106,
+      "seconds": 0.317,
       "status": "passed"
     }
   ]

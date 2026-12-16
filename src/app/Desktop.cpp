@@ -28,7 +28,7 @@ void initialize_glew() {
 /// Open the graphical setup immediately. Loading, play, pause, and results share
 /// one window; elapsed menu/loading time never advances the maze simulation.
 int run_graphical(std::uint32_t seed,bool quiet,bool verbose,
-                  Difficulty difficulty,bool fixed_seed) {
+                  Difficulty difficulty,bool fixed_seed,const MonsterArt& art) {
     if(!glfwInit())throw std::runtime_error("Failed to initialize GLFW.");
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,3);glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,3);
     glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);
@@ -41,7 +41,7 @@ int run_graphical(std::uint32_t seed,bool quiet,bool verbose,
     try {
         glfwMakeContextCurrent(window);glfwSwapInterval(1);initialize_glew();
         glfwSetWindowSizeLimits(window,800,600,GLFW_DONT_CARE,GLFW_DONT_CARE);
-        GameApplication app(seed,fixed_seed,quiet,verbose,difficulty);
+        GameApplication app(seed,fixed_seed,quiet,verbose,difficulty,art);
         glfwSetWindowUserPointer(window,&app);glfwSetKeyCallback(window,key_callback);
         glfwSetCharCallback(window,character_callback);glfwSetMouseButtonCallback(window,mouse_callback);
         glfwSetScrollCallback(window,scroll_callback);glfwSetWindowFocusCallback(window,focus_callback);

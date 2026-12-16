@@ -1,0 +1,9 @@
+PASS 33 low seed 3366 2027 lines
+PASS 33 medium seed 3366 621 lines
+PASS 33 high seed 3366 3036 lines
+PASS 63 low seed 6396 1034 lines
+PASS 63 medium seed 6396 1770 lines
+PASS 63 high seed 6396 3640 lines
+PASS 101 low seed 10234 1606 lines
+PASS 101 medium seed 10234 3174 lines
+PASS 101 high seed 10234 3428 lines

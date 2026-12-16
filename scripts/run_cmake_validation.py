@@ -9,6 +9,7 @@ p.add_argument('--build-dir', default='build/cmake-validation')
 p.add_argument('--generator', default='Ninja' if shutil.which('ninja') else None,
                help='CMake generator (default: Ninja when available)')
 p.add_argument('--headless', action='store_true', help='build CLI and tests without GLFW/GLEW development packages')
+p.add_argument('--figma', action='store_true', help='include SVG, PNG and the restricted local .fig reader')
 p.add_argument('--jobs', type=int, default=2, help='concurrent compiler processes')
 args = p.parse_args()
 if args.jobs < 1:
@@ -54,6 +55,8 @@ try:
     configure = ['cmake', '-S', '.', '-B', str(build), '-DCMAKE_BUILD_TYPE=Release',
                  '-DBUILD_TESTING=ON', '-DMAZERUNNER_WARNINGS_AS_ERRORS=ON']
     configure.append('-DMAZERUNNER_BUILD_GRAPHICS=' + ('OFF' if args.headless else 'ON'))
+    configure.append('-DMAZERUNNER_FIGMA=' + ('ON' if args.figma else 'OFF'))
+    configure.append('-DMAZERUNNER_ART=' + ('ON' if args.figma or not args.headless else 'OFF'))
     if args.generator:
         configure[1:1] = ['-G', args.generator]
     run('configure', configure)

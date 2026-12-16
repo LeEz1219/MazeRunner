@@ -1,20 +1,24 @@
 {
-  "workflow": "Ubuntu CMake validation",
-  "run_id": 48881613359,
-  "job_id": 150324377098,
-  "tested_commit": "2fc3a9add32a2bdd0aa2fa2cdb0216b9b6763abb",
-  "run_url": "https://github.com/LeEz1219/MazeRunner/actions/runs/48881613359",
+  "workflow": "Artwork validation",
+  "run_id": 49684499861,
+  "job_id": 153042175664,
+  "tested_commit": "cbbefbafbdb27874aa06293a9c9cc4212eb3ffda",
+  "run_url": "https://github.com/LeEz1219/MazeRunner/actions/runs/49684499861",
   "conclusion": "success",
   "cmake_step_conclusion": "success",
   "runner": "ubuntu-24.04",
-  "artifact_name": "ubuntu-cmake-validation",
-  "artifact_id": 16572252185,
-  "artifact_zip_sha256": "83f5dbccb04c2ce71a44e23237cc14024ee20cab277531bde2003876c5fdc279",
+  "artifact_name": "artwork-ON",
+  "artifact_id": 16947218224,
+  "artifact_zip_sha256": "cd3a972f8083fe772d44486b6ddc6c6bd6c47020b97b26e5807dc187db8d2691",
   "files": [
     "build.log",
     "cmake-version.log",
     "configure.log",
     "ctest.log",
     "validation.json"
-  ]
+  ],
+  "configurations": {
+    "FIGMA=ON": 29,
+    "FIGMA=OFF": 26
+  }
 }

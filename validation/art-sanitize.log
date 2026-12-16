@@ -1,0 +1,2 @@
+PASS: 48 CLI checks, layer priority, clipping, partial fallback, strict validation and stale header rejection.
+PASS: 3 valid sources and 8 clean rejections.

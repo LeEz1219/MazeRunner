@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+  <title>slime</title>
+  <g id="material-C" fill="#52BAD6">
+    <rect x="14" y="4" width="1" height="1"/>
+    <rect x="13" y="5" width="1" height="1"/>
+    <rect x="7" y="6" width="5" height="1"/>
+    <rect x="14" y="6" width="1" height="1"/>
+    <rect x="5" y="7" width="2" height="1"/>
+    <rect x="10" y="7" width="4" height="1"/>
+    <rect x="4" y="8" width="1" height="1"/>
+    <rect x="7" y="8" width="8" height="1"/>
+    <rect x="3" y="9" width="1" height="1"/>
+    <rect x="6" y="9" width="3" height="1"/>
+    <rect x="11" y="9" width="5" height="1"/>
+    <rect x="3" y="10" width="1" height="1"/>
+    <rect x="5" y="10" width="4" height="1"/>
+    <rect x="13" y="10" width="4" height="1"/>
+    <rect x="2" y="11" width="3" height="1"/>
+    <rect x="15" y="11" width="2" height="1"/>
+    <rect x="2" y="12" width="3" height="1"/>
+    <rect x="15" y="12" width="2" height="1"/>
+    <rect x="2" y="13" width="2" height="1"/>
+    <rect x="16" y="13" width="1" height="1"/>
+    <rect x="1" y="14" width="2" height="1"/>
+    <rect x="17" y="14" width="1" height="1"/>
+    <rect x="1" y="15" width="2" height="1"/>
+    <rect x="1" y="16" width="1" height="1"/>
+  </g>
+  <g id="material-D" fill="#245782">
+    <rect x="15" y="5" width="1" height="1"/>
+    <rect x="15" y="8" width="1" height="1"/>
+    <rect x="16" y="9" width="1" height="1"/>
+    <rect x="17" y="11" width="1" height="1"/>
+    <rect x="17" y="12" width="1" height="1"/>
+    <rect x="17" y="13" width="1" height="1"/>
+    <rect x="18" y="14" width="1" height="1"/>
+    <rect x="18" y="15" width="1" height="1"/>
+    <rect x="17" y="16" width="2" height="1"/>
+    <rect x="2" y="17" width="4" height="1"/>
+    <rect x="14" y="17" width="4" height="1"/>
+    <rect x="6" y="18" width="8" height="1"/>
+  </g>
+  <g id="Eyes" fill="#FFD43B">
+    <rect x="6" y="12" width="2" height="1"/>
+    <rect x="12" y="12" width="2" height="1"/>
+  </g>
+  <g id="material-G" fill="#66C745">
+    <rect x="9" y="9" width="2" height="1"/>
+    <rect x="9" y="10" width="4" height="1"/>
+    <rect x="8" y="11" width="4" height="1"/>
+    <rect x="8" y="12" width="4" height="1"/>
+    <rect x="4" y="13" width="1" height="1"/>
+    <rect x="8" y="13" width="4" height="1"/>
+    <rect x="15" y="13" width="1" height="1"/>
+    <rect x="3" y="14" width="5" height="1"/>
+    <rect x="12" y="14" width="5" height="1"/>
+    <rect x="3" y="15" width="6" height="1"/>
+    <rect x="11" y="15" width="5" height="1"/>
+    <rect x="2" y="16" width="2" height="1"/>
+    <rect x="6" y="16" width="8" height="1"/>
+  </g>
+  <g id="material-K" fill="#0B0D11">
+    <rect x="5" y="11" width="3" height="1"/>
+    <rect x="12" y="11" width="3" height="1"/>
+    <rect x="5" y="12" width="1" height="1"/>
+    <rect x="14" y="12" width="1" height="1"/>
+    <rect x="5" y="13" width="3" height="1"/>
+    <rect x="12" y="13" width="3" height="1"/>
+    <rect x="8" y="14" width="4" height="1"/>
+  </g>
+  <g id="material-L" fill="#DBEBF7">
+    <rect x="14" y="5" width="1" height="1"/>
+    <rect x="7" y="7" width="3" height="1"/>
+    <rect x="5" y="8" width="2" height="1"/>
+    <rect x="4" y="9" width="2" height="1"/>
+    <rect x="4" y="10" width="1" height="1"/>
+  </g>
+  <g id="material-g" fill="#2B6321">
+    <rect x="9" y="15" width="2" height="1"/>
+    <rect x="16" y="15" width="2" height="1"/>
+    <rect x="4" y="16" width="2" height="1"/>
+    <rect x="14" y="16" width="3" height="1"/>
+    <rect x="6" y="17" width="8" height="1"/>
+  </g>
+</svg>

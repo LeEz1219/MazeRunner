@@ -1,11 +1,11 @@
 {
-  "recorded_utc": "2026-12-11T22:11:08.278898+00:00",
-  "release": "5.4.5",
+  "recorded_utc": "2026-12-16T00:46:42.603025+00:00",
+  "release": "5.4.6",
   "status": "passed",
   "checks": {
     "source_matches_function_guide": true,
     "exactly_four_markdown_files": true,
-    "eighteen_png_screenshots": true,
+    "nineteen_png_screenshots": true,
     "cmake_file_included": true,
     "validation_source_matches": true,
     "paired_replays": true,
@@ -13,6 +13,8 @@
     "cmake_configure_build_ctest_passed": true,
     "cmake_built_release_target": true,
     "cmake_registered_suites_passed": true,
+    "artwork_tests_present": true,
+    "cmake_counts_match": true,
     "raw_calibration_matches_all_groups_and_seeds": true,
     "director_evidence": true,
     "smoke_matrix_complete": true,

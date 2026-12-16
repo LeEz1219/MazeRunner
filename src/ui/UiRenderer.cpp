@@ -75,7 +75,7 @@ void UiRenderer::setup(const UiState& ui) {
     int monster_count=0;bool count_valid=SetupForm::number(ui.form.count,0,10,monster_count);
     for(int i=0;i<MAX_MONSTERS;++i) {
         float x=300+37.0f*i;
-        if(count_valid&&i<monster_count)icon(x,565,MONSTER_APPEARANCES[i].sprite,1.3f);
+        if(count_valid&&i<monster_count)icon(x,565,art.sprite(i),1.3f);
         else border({x+4,569,18,20},{0.20f,0.23f,0.26f},1);
     }
     std::string error=ui.form.error();
@@ -83,7 +83,7 @@ void UiRenderer::setup(const UiState& ui) {
     else if(!ui.message.empty())text(50,634,ui.message,1.6f,{0.99f,0.47f,0.39f});
     else text(50,634,"0 MONSTERS FOR A QUIET EXPLORE. 10 FOR A FULL HUNT.",1.7f,muted);
     rect({730,158,220,556},panel);border({730,158,220,556},{0.22f,0.25f,0.27f},1);
-    icon(805,187,KNIGHT_SPRITE,3.5f);text(760,288,"YOUR RUN",2,gold);
+    icon(805,187,art.knight(),3.5f);text(760,288,"YOUR RUN",2,gold);
     text(760,327,difficulty_settings(ui.form.difficulty).name,2.5f,white);
     int r=0,c=0,n=0;
     if(ui.form.values(r,c,n)) {
@@ -112,11 +112,16 @@ void UiRenderer::hud(const Maze& maze) {
              " | "+maze.radio_area_label(),1.5f,maze.director_hint_width()>maze.settings.hint_area_size ? gold : muted);
         text(34,53,std::string(maze.settings.name)+"  |  "+time.str()+" S  |  "+
              std::to_string(maze.manual_steps+maze.automatic_steps)+" STEPS",1.6f,white);
-        if(hunting)text(400,53,std::to_string(hunting)+" HUNTING",1.6f,{1,0.43f,0.36f});
-        else if(searching)text(400,53,std::to_string(searching)+" SEARCHING",1.6f,{1,0.62f,0.25f});
+        if(searching)text(387,53,std::to_string(searching)+" SEARCH",1.45f,{1,0.79f,0.22f});
+        if(hunting)text(478,53,std::to_string(hunting)+" HUNT",1.45f,{1,0.43f,0.36f});
     }
     rect({18,711,964,35},ink);
-    text(34,722,"WASD / ARROWS MOVE (HOLD)   G AUTO-SOLVE   ESC PAUSE   WHEEL ZOOM   HOME FIT",1.65f,muted);
+    text(34,723,"WASD / ARROWS MOVE   G AUTO-SOLVE   ESC PAUSE   WHEEL ZOOM   HOME FIT",1.55f,muted);
+    const RGB amber{1,0.79f,0.22f}, alert{1,0.27f,0.23f};
+    rect({730,726,15,3},amber);
+    text(753,723,"SEARCH",1.55f,amber);
+    for (int i=0;i<5;++i) rect({837.0f+3*i,723.0f+3*std::abs(i-2),3,3},alert);
+    text(860,723,"HUNT",1.55f,alert);
 }
 
 /// Release partially allocated GPU objects while their context is still current.
@@ -128,7 +133,7 @@ void UiRenderer::release() {
 }
 
 /// Allocate a reusable overlay batch using the existing OpenGL 3.3 shader.
-UiRenderer::UiRenderer() {
+UiRenderer::UiRenderer(const MonsterArt& artwork) : art(artwork) {
     try {
         program=create_shader_program();projection=glGetUniformLocation(program,"viewProjection");
         glGenVertexArrays(1,&vao);glGenBuffers(1,&buffer);
@@ -153,7 +158,7 @@ void UiRenderer::draw(int width,int height,const UiState& ui,const Maze* maze) {
         rect({0,0,UI_WIDTH,UI_HEIGHT},ink);
         if(ui.screen==Screen::Setup)setup(ui);
         else {
-            icon(470,235,KNIGHT_SPRITE,3);
+            icon(470,235,art.knight(),3);
             centered({100,345,800,50},"CARVING YOUR MAZE...",3,gold);
             centered({100,408,800,30},"PREPARING PATHS AND MONSTERS",1.8f,muted);
         }

@@ -1,0 +1,37 @@
+name: Artwork validation
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  artwork:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        figma: ["ON", "OFF"]
+    env:
+      LIBGL_ALWAYS_SOFTWARE: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libglfw3-dev libglew-dev libgl1-mesa-dev libegl-dev libgl1-mesa-dri libpng-dev libexpat1-dev libarchive-dev libzstd-dev zlib1g-dev
+      - name: Build and check the approved masters
+        run: |
+          flags=()
+          if [[ "${{ matrix.figma }}" == ON ]]; then flags+=(--figma); fi
+          python3 scripts/run_cmake_validation.py --build-dir build/cmake --generator Ninja --jobs 2 "${flags[@]}"
+          cmake --build build/cmake --target check-art
+      - name: Record test evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: artwork-${{ matrix.figma }}
+          path: artifacts/results/cmake/
+      - name: Compare imported artwork on the GPU
+        if: matrix.figma == 'ON'
+        run: python3 scripts/check_art.py build/cmake/bin/maze-headless --renderer build/cmake/bin/maze-render-tests
