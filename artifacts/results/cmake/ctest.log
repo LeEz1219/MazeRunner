@@ -1,48 +1,64 @@
-Internal ctest changing into directory: ./build/cmake-validation
-Test project ./build/cmake-validation
-      Start  1: regression-feedback
- 1/21 Test  #1: regression-feedback ..............   Passed    0.35 sec
-      Start  2: regression-director
- 2/21 Test  #2: regression-director ..............   Passed    0.25 sec
-      Start  3: regression-difficulty
- 3/21 Test  #3: regression-difficulty ............   Passed    0.55 sec
-      Start  4: regression-visual
- 4/21 Test  #4: regression-visual ................   Passed    0.08 sec
-      Start  5: regression-v542
- 5/21 Test  #5: regression-v542 ..................   Passed    0.10 sec
-      Start  6: regression-v543a
- 6/21 Test  #6: regression-v543a .................   Passed    0.25 sec
-      Start  7: regression-stalker
- 7/21 Test  #7: regression-stalker ...............   Passed    0.09 sec
-      Start  8: regression-ui
- 8/21 Test  #8: regression-ui ....................   Passed    0.00 sec
-      Start  9: regression-radio
- 9/21 Test  #9: regression-radio .................   Passed    0.00 sec
-      Start 10: render-egl
-10/21 Test #10: render-egl .......................   Passed    7.92 sec
-      Start 11: app-egl
-11/21 Test #11: app-egl ..........................   Passed    0.09 sec
-      Start 12: cli-help
-12/21 Test #12: cli-help .........................   Passed    0.00 sec
-      Start 13: smoke-33-low
-13/21 Test #13: smoke-33-low .....................   Passed    0.00 sec
-      Start 14: smoke-33-medium
-14/21 Test #14: smoke-33-medium ..................   Passed    0.00 sec
-      Start 15: smoke-33-high
-15/21 Test #15: smoke-33-high ....................   Passed    0.00 sec
-      Start 16: smoke-63-low
-16/21 Test #16: smoke-63-low .....................   Passed    0.00 sec
-      Start 17: smoke-63-medium
-17/21 Test #17: smoke-63-medium ..................   Passed    0.00 sec
-      Start 18: smoke-63-high
-18/21 Test #18: smoke-63-high ....................   Passed    0.00 sec
-      Start 19: smoke-101-low
-19/21 Test #19: smoke-101-low ....................   Passed    0.01 sec
-      Start 20: smoke-101-medium
-20/21 Test #20: smoke-101-medium .................   Passed    0.01 sec
-      Start 21: smoke-101-high
-21/21 Test #21: smoke-101-high ...................   Passed    0.01 sec
+Internal ctest changing into directory: ./build/cmake
+Test project ./build/cmake
+      Start  1: artwork-import
+ 1/29 Test  #1: artwork-import ...................   Passed    0.07 sec
+      Start  2: artwork-cli
+ 2/29 Test  #2: artwork-cli ......................   Passed    0.01 sec
+      Start  3: import_art
+ 3/29 Test  #3: import_art .......................   Passed    0.05 sec
+      Start  4: verify_art
+ 4/29 Test  #4: verify_art .......................   Passed    0.32 sec
+      Start  5: figma-cli
+ 5/29 Test  #5: figma-cli ........................   Passed    0.03 sec
+      Start  6: figma-invalid
+ 6/29 Test  #6: figma-invalid ....................   Passed    0.00 sec
+      Start  7: regression-feedback
+ 7/29 Test  #7: regression-feedback ..............   Passed    0.40 sec
+      Start  8: regression-director
+ 8/29 Test  #8: regression-director ..............   Passed    0.30 sec
+      Start  9: regression-difficulty
+ 9/29 Test  #9: regression-difficulty ............   Passed    0.64 sec
+      Start 10: regression-visual
+10/29 Test #10: regression-visual ................   Passed    0.09 sec
+      Start 11: regression-v542
+11/29 Test #11: regression-v542 ..................   Passed    0.13 sec
+      Start 12: regression-v543a
+12/29 Test #12: regression-v543a .................   Passed    0.28 sec
+      Start 13: regression-stalker
+13/29 Test #13: regression-stalker ...............   Passed    0.10 sec
+      Start 14: regression-ui
+14/29 Test #14: regression-ui ....................   Passed    0.00 sec
+      Start 15: regression-radio
+15/29 Test #15: regression-radio .................   Passed    0.00 sec
+      Start 16: state-visibility
+16/29 Test #16: state-visibility .................   Passed    4.65 sec
+      Start 17: artwork-egl
+17/29 Test #17: artwork-egl ......................   Passed    0.62 sec
+      Start 18: render-egl
+18/29 Test #18: render-egl .......................   Passed    0.60 sec
+      Start 19: app-egl
+19/29 Test #19: app-egl ..........................   Passed    0.12 sec
+      Start 20: cli-help
+20/29 Test #20: cli-help .........................   Passed    0.00 sec
+      Start 21: smoke-33-low
+21/29 Test #21: smoke-33-low .....................   Passed    0.01 sec
+      Start 22: smoke-33-medium
+22/29 Test #22: smoke-33-medium ..................   Passed    0.01 sec
+      Start 23: smoke-33-high
+23/29 Test #23: smoke-33-high ....................   Passed    0.01 sec
+      Start 24: smoke-63-low
+24/29 Test #24: smoke-63-low .....................   Passed    0.01 sec
+      Start 25: smoke-63-medium
+25/29 Test #25: smoke-63-medium ..................   Passed    0.01 sec
+      Start 26: smoke-63-high
+26/29 Test #26: smoke-63-high ....................   Passed    0.01 sec
+      Start 27: smoke-101-low
+27/29 Test #27: smoke-101-low ....................   Passed    0.01 sec
+      Start 28: smoke-101-medium
+28/29 Test #28: smoke-101-medium .................   Passed    0.01 sec
+      Start 29: smoke-101-high
+29/29 Test #29: smoke-101-high ...................   Passed    0.01 sec
 
-100% tests passed, 0 tests failed out of 21
+100% tests passed, 0 tests failed out of 29
 
-Total Test time (real) =   9.75 sec
+Total Test time (real) =   8.56 sec

@@ -1,7 +1,7 @@
 {
-  "recorded_utc": "2026-12-11T21:35:11.795248+00:00",
+  "recorded_utc": "2026-12-16T00:35:25.275405+00:00",
   "source": "src/",
-  "source_sha256": "519d1da6656a33d85588a91da5819c3e0f5abf9ca214ee7fecb84b3d52fbbfd2",
+  "source_sha256": "4a7b0f6d975764f4df2ddd998b389453b3a941391ed6d52e19cc0f4eb20a957d",
   "total_games": 4740,
   "raw_file": "calibration-runs.csv",
   "platform": "Linux x86_64",
@@ -37,7 +37,7 @@
       "games": 800
     }
   },
-  "wall_seconds": 54.8,
+  "wall_seconds": 189.3,
   "results": [
     {
       "cohort": "calibration",

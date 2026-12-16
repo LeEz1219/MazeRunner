@@ -1,8 +1,66 @@
-# MazeRunner v5.4.5 source code deep dive
+# MazeRunner v5.4.6 source code deep dive
 
 This is a reading guide for C++ developers studying the design of a deterministic game simulation. The production program links separate C++17 translation units through a shared simulation library. Its important boundaries are ownership, the source of an observation, the clock on which it becomes valid, and the point at which a prediction can diverge from live state. Each chapter follows one of those boundaries. Its function index links to the exact definition and gives the design reason for keeping it.
 
 For a simulation walk-through, start with **Generation**, follow **Simulation events** and **Evidence**, then read **Automatic navigation**. For the desktop application, start at **Setup and input**, follow **Application and native callbacks**, then trace one frame through **Artwork** and **Font, shaders and rendering**. The CLI, desktop and tests all exercise the same Maze implementation. [Production modules](src/) · [Algorithm proofs and costs](02-AI-Design-Deepdive.md) · [Renderer and design assets](03-Graphics-Design.md)
+
+## How the single source file became a set of modules
+
+The [last single-file version](https://github.com/LeEz1219/MazeRunner/blob/913fce2024cc9df77da5c0508649aa8a723d3cbf/src/mazerunnerV5.4.4.cpp) put 3,929 lines in one translation unit. A developer changing monster pursuit had to navigate the same file as a designer's sprite data, the simulation clock, shader strings and GLFW callbacks. An edit to any of them invalidated the same object file. The harder problem was reasoning about ownership. A method on `Maze` could consult any field, so a reader had to audit a whole decision path to know which evidence a monster actually used.
+
+**V5.4.5 introduced the split. V5.4.6 exercises it with an artwork importer.** The latter changes the executable, asset storage and drawing paths while leaving maze generation, scheduling, AI, solver and difficulty algorithms intact. The current tree has 70 C++ headers and implementation files. They form ordinary C++17 libraries and executables. Each game still runs one simulation with one authoritative clock.
+
+### Follow the old file into the new tree
+
+The line numbers below refer to the frozen V5.4.4 source. Use them to locate a familiar entry point, then follow the links in the last two columns to read its replacement.
+
+| Old landmark | Current ownership | Reason for the boundary |
+|---|---|---|
+| [Monster data, line 179](https://github.com/LeEz1219/MazeRunner/blob/913fce2024cc9df77da5c0508649aa8a723d3cbf/src/mazerunnerV5.4.4.cpp#L179) | [Monster memory](src/ai/Monster.hpp), [shared types](src/core/Types.hpp), [difficulty](src/core/Difficulty.cpp) | Keep per-actor memory beside its rules. Give the solver and simulator the same timing parameters. |
+| [Maze, line 242](https://github.com/LeEz1219/MazeRunner/blob/913fce2024cc9df77da5c0508649aa8a723d3cbf/src/mazerunnerV5.4.4.cpp#L242) | [Session declaration](src/simulation/Maze.hpp), [event loop](src/simulation/Maze.cpp), [generation](src/maze/MazeGenerator.cpp), [graph queries](src/maze/MazeGraph.cpp) | Separate the topology and its caches from mutable actors and event deadlines. Preserve one order for mutations across all callers. |
+| Pursuit and automatic play inside that class | [Turn coordinator](src/ai/MonsterTurns.cpp), [target selector](src/ai/MonsterAI.cpp), [route planner](src/solver/RoutePlanner.cpp), [threat forecast](src/solver/ThreatForecast.cpp) | A policy can be exercised against a small fixture. A prediction can change its copied pack without consuming a live turn. |
+| [Simulation CLI, line 2664](https://github.com/LeEz1219/MazeRunner/blob/913fce2024cc9df77da5c0508649aa8a723d3cbf/src/mazerunnerV5.4.4.cpp#L2664) | [Simulation driver](src/cli/Simulation.cpp) and [entry point](src/main.cpp) | Keep parsing, text output and process status at the boundary. Replays use the same core as interactive play. |
+| [Appearance registry, line 2860](https://github.com/LeEz1219/MazeRunner/blob/913fce2024cc9df77da5c0508649aa8a723d3cbf/src/mazerunnerV5.4.4.cpp#L2860) | [Stable spawn slots](src/graphics/Sprites.hpp), [generated defaults](src/graphics/EmbeddedSprites.hpp), [catalog](src/graphics/MonsterArt.hpp) | Changing a drawing cannot change the actor's ID, role, movement or RNG sequence. |
+| [Setup, line 3124](https://github.com/LeEz1219/MazeRunner/blob/913fce2024cc9df77da5c0508649aa8a723d3cbf/src/mazerunnerV5.4.4.cpp#L3124), world and UI renderers at 3357 and 3477 | [Menu state](src/ui/UiState.cpp), [UI drawing](src/ui/UiRenderer.cpp), [geometry](src/graphics/Geometry.cpp), [world drawing](src/graphics/Renderer.cpp), [shaders](src/graphics/Shaders.cpp) | Test hit boxes and mesh generation on the CPU. Reserve a live graphics context for buffer uploads and drawing. |
+| [Application, line 3651](https://github.com/LeEz1219/MazeRunner/blob/913fce2024cc9df77da5c0508649aa8a723d3cbf/src/mazerunnerV5.4.4.cpp#L3651), window at 3831 and main at 3888 | [Application lifecycle](src/app/GameApplication.cpp), [input](src/app/InputHandler.cpp), [desktop](src/app/Desktop.cpp), [main](src/main.cpp) | The worker constructs CPU state. The thread that owns the window creates and destroys GL objects and processes input. |
+
+### What changed at compile time
+
+First separate declarations from definitions. A header such as [Maze.hpp](src/simulation/Maze.hpp) defines the class layout and declares its operations. An implementation includes that header and defines a qualified method such as `Maze::advance_to`. Other implementations can define different methods on that same class. They all operate on the same instance. Splitting definitions across files creates no second copy of the player or clock.
+
+Next isolate a policy when its inputs can be named precisely. [MonsterAI.hpp](src/ai/MonsterAI.hpp) declares references to the graph, settings, pack, lessons, search workspace and RNG plus a timestamp. The caller constructs that short-lived view when a decision is due. The graph can fill query caches. The policy has no handle to the live session. Copying a permanently self-referential policy as part of a forecast could leave a reference into live state, so the caller builds the view from the intended state each time.
+
+Finally compile each implementation once per consuming target and link the resulting objects. The compiler can check a call against a declaration even when the body lives elsewhere. If the build omits that body, the linker reports an undefined reference. Including an implementation directly as well as compiling it can cause duplicate definitions. C++17 `inline constexpr` sprite data can appear in multiple translation units under the one-definition rule. File-private parsing and projection helpers use unnamed namespaces. A change to one implementation normally recompiles that object and relinks its consumers. A change to a widely included class layout still forces its dependents to rebuild.
+
+### Trace a turn across the boundary
+
+1. A desktop input reaches [InputHandler](src/app/InputHandler.cpp). [GameApplication](src/app/GameApplication.cpp) translates physical keys into movement requests. A CLI simulation instead drives the same [session](src/simulation/Maze.cpp) from a fixed seed and time limit.
+2. `Maze::advance_to` selects the earliest deadline and advances the simulation clock. At a tie, monster events run before a player step. This ordering belongs in one place because moving either operation into the render loop could change capture outcomes with frame rate.
+3. A successful move can publish a clue. The Director can see the true position and pressure history. [DirectorRadio](src/ai/DirectorRadio.cpp) decides when to report. [RadioPolicy](src/ai/RadioPolicy.cpp) converts the position into a bounded sector with a revision. Two positions in the same sector can produce the same clue. Difficulty and pressure affect the reporting policy. Relief widens the search and spaces reports, and Backstage suspends them. This steers distant investigators toward an area on large boards while preserving uncertainty.
+4. On a due monster turn, [Perception](src/ai/Perception.cpp) can test actual visibility and the notice rule. Sight is a separate basis for pursuit. A remote investigator reasons from delivered evidence. [MonsterMovement](src/ai/MonsterMovement.cpp) resolves movement with reservations. [MonsterTurns](src/ai/MonsterTurns.cpp) commits the result under the scheduler's priority rules.
+5. [ThreatForecast](src/solver/ThreatForecast.cpp) projects threats for the solver. Rendering reads the resulting state. Switching a monster from Searching to Hunting changes its eyes and overhead shape with no additional movement event.
+
+The split leaves some coupling by design. A `Maze::` definition in `src/ai` still has class access. The directory alone cannot enforce a sensory boundary. Judge it by what the decision object receives, which methods commit changes and what tests rule out. If a future policy needs a new observation, define its source, uncertainty, timestamp and expiry before extending that interface.
+
+### Trace a Figma edit from disk to a frame
+
+For a blue goblin, start with [the editable master](design/masters/goblin.svg). A designer can send one transparent PNG. At launch [main](src/main.cpp) resolves an explicit source, discovery or the built-in selection. [ArtLoader](src/art/MonsterArt.cpp) begins with twelve defaults. A PNG passes through [block and alpha checks](src/art/Png.cpp). For SVG, [the XML reader](src/art/Svg.cpp) applies inherited transforms, rectangular clips and material IDs. For a supported local Figma copy, the optional [archive reader](src/fig/FigArchive.cpp), [Kiwi decoder](src/fig/Kiwi.cpp) and [frame walker](src/fig/FigFrames.cpp) reconstruct all ten monsters. The same [palette](src/art/Palette.cpp) and placement checks produce material cells for each path.
+
+Preview can replace only the goblin and retain eleven defaults. Strict mode requires all ten monsters, rejects corrections and publishes nothing on error. Generation requires the knight and exit as well. `MonsterArt` holds shared immutable storage for 12 × 20 × 20 material cells when overrides are active. Its `PixelSprite` rows borrow that storage. Keep a catalog owner alive as long as any row views survive. Access through a temporary is deleted to catch the easiest lifetime mistake.
+
+The desktop passes the catalog through `GameApplication` to both the menu and world renderers. While a maze loads, only CPU work runs on the generation worker. A frame reads the catalog, resolves facing and state, emits colored quads, then draws the projected indicator. XML parsing, archive decompression and filesystem access stay outside the frame loop. Relaunch to preview another export. To ship a new default, run [the generator](scripts/import_art.py) against the twelve approved drawings, review the generated difference and rebuild.
+
+### How to extend the split without changing game rules accidentally
+
+| Change | Smallest useful check | Wider check before shipping |
+|---|---|---|
+| Change the radius of a report | Compare two steps in one sector and two across its edge in [radio tests](tests/regressions.cpp). Inspect the payload and who receives it. | Repeat deterministic replays and calibration. An intentional policy change needs a reviewed explanation for the first divergence. |
+| Change search or pursuit | Give two monsters different clues on the same graph. Check target choice, tie order and duplicate reservations. | Exercise the solver forecast and live movement with the same seed. |
+| Change a silhouette or palette | Run the [import cases](scripts/verify_art.py), then compare a single override with the embedded set. | Compare Setup, gallery, gameplay and state captures. Run [visibility](tests/visibility.cpp) at normal fit zoom. |
+| Change a button or the renderer | Check logical widget bounds against pointer and keyboard input. | Run the application and EGL tests, then check focus, scaling and input on a native window. |
+
+The migration test uses [paired probes](tests/replay_probe.cpp) and a [pinned V5.4.4 reference](scripts/compare_replays.py). It compares outcome, time, auto steps, terrain, actors, decisions, Director state and verbose events. A second [comparison](scripts/compare_gameplay.py) uses the V5.4.5 CLI directly. These checks guard behavior that should stay fixed. They cannot tell whether new artwork is legible. That needs separate framebuffer checks and a human review at actual size.
+
 
 ## Reading the modular source
 
@@ -18,6 +76,8 @@ The desktop, command line and test fixtures each own a [`Maze`](src/simulation/M
 | Appearance or UI | [Sprites](src/graphics/Sprites.hpp), [world](src/graphics/Renderer.cpp), [HUD](src/ui/UiRenderer.cpp), [controls](src/ui/UiState.cpp) | Renderer state stays on the context thread. Menu geometry and hit testing use the same logical coordinates. |
 
 ### Boundaries and incremental builds
+
+The optional `mazerunner_art` library consumes `mazerunner_presentation` for shared palette behavior. PNG and Expat support exported art. Enabling `MAZERUNNER_FIGMA` adds the archive and Kiwi sources to that same target and links libarchive, zstd and zlib. CMake propagates the feature definitions to the executables. With graphics and import disabled, the headless simulator needs none of those libraries. An import-enabled headless checker can inspect artwork without creating a window.
 
 `mazerunner_core` has no dependency on the presentation library, GLFW, GLEW or shaders. `mazerunner_cli` and `mazerunner_presentation` both consume it. The former provides argument parsing and simulation reporting. The latter owns CPU geometry, glyphs and menu state. `mazerunner_graphics` adds the desktop GL backend. The EGL tests compile the same renderer sources against test declarations and link the system GL implementation. This separation matters because GLEW may expand a GL function to a function pointer while the offscreen harness calls a symbol directly.
 
@@ -290,21 +350,21 @@ For a reproducibility check, hold the build, standard-library implementation, se
 
 The simulation stores occupancy in cells. The renderer converts it into static wall vertices and camera-facing sprite quads. Hidden wall faces never enter the vertex buffer; transparent sprite texels emit no geometry. A twenty-by-twenty fully opaque character needs at most 400 quads or 2,400 triangle vertices. World depth testing can therefore occlude just the lower portion behind a wall. Wall variation comes from a hash of the cell index, keeping rendering independent of the simulation random stream.
 
-The sprite array stores string views of static literals. Their storage lasts for the program lifetime, and compile-time validation catches bad dimensions and symbols. Replacing them with views of temporary importer strings would introduce dangling references. A Figma editor can hand over twenty indexed rows using the graphics guide. State-sensitive eyes remain a material symbol recolored at draw time, so a red pixel baked into every export would destroy a gameplay cue. [Sprite, font and wall handoff](03-Graphics-Design.md)
+The [generated defaults](src/graphics/EmbeddedSprites.hpp) borrow string literals with program lifetime. The [catalog](src/graphics/MonsterArt.hpp) can also return views into shared runtime storage. Compile-time validation checks dimensions and symbols for embedded sprites. Import adds checks for alpha, eyes, placement and distinct silhouettes. The artist supplies editable shapes or transparent exports. The renderer interprets `E` as an eye material and adds an amber bar for search or a red chevron for pursuit. [Sprite, font and wall handoff](03-Graphics-Design.md)
 
 <details>
 <summary>Functions in this section · behavior and design notes</summary>
 
 | Function | What it does | Why it exists |
 |---|---|---|
-| [`monster_appearance`](src/graphics/Sprites.hpp#L173) | Resolve an integer spawn ID to an immutable appearance record. | Different silhouettes remain stable across a monster’s sensory state changes. |
-| [`valid_sprite`](src/graphics/Sprites.hpp#L178) | Compile-time-capable validation of one sprite's dimensions and palette membership. | Malformed sprite rows or palette symbols would produce missing or misaligned pixels. |
-| [`valid_monster_sprites`](src/graphics/Sprites.hpp#L188) | Validate the entire monster registry, including entries added in future revisions. | Every supported spawn index needs a valid drawing. |
+| [`monster_appearance`](src/graphics/Sprites.hpp#L29) | Resolve an integer spawn ID to an immutable appearance record. | Different silhouettes remain stable across a monster’s sensory state changes. |
+| [`valid_sprite`](src/graphics/Sprites.hpp#L34) | Compile-time-capable validation of one sprite's dimensions and palette membership. | Malformed sprite rows or palette symbols would produce missing or misaligned pixels. |
+| [`valid_monster_sprites`](src/graphics/Sprites.hpp#L44) | Validate the entire monster registry, including entries added in future revisions. | Every supported spawn index needs a valid drawing. |
 | [`shade`](src/graphics/Geometry.cpp#L8) | Scale RGB vertex brightness for a wall face. | Face brightness conveys wall depth under a fixed camera. |
 | [`append_quad`](src/graphics/Geometry.cpp#L11) | Accept four quad corners and a constant color, appending to a caller-owned vertex batch. | The shared triangle representation allows a small number of draw calls. |
 | [`append_floor_rect`](src/graphics/Geometry.cpp#L16) | Start a horizontal rectangle helper using opposite x/y corners. | Floor-level overlays need the same world coordinates as the maze. |
 | [`build_wall_mesh`](src/graphics/Geometry.cpp#L24) | Build the static wall mesh, first counting exposed faces so the vertex reservation matches the mesh exactly. | Immutable wall geometry can be uploaded once for the lifetime of a map. |
-| [`sprite_color`](src/graphics/Geometry.cpp#L68) | Map an embedded pixel symbol to a color. Eyes are red while hunting and orange while searching. | Semantic palette entries let eye color communicate sensory state. |
+| [`sprite_color`](src/graphics/Geometry.cpp#L68) | Map a material symbol to a color. Eyes are red while hunting and orange while searching. | Semantic palette entries let eye color communicate sensory state. |
 | [`append_sprite`](src/graphics/Geometry.cpp#L93) | Emit an actor or exit as colored pixel quads in one grid cell, with optional searching-eye coloring. | Embedded pixel art can render in the 3D scene with no texture asset dependency. |
 | [`append_actor_ring`](src/graphics/Geometry.cpp#L111) | Create a ground marker around the knight so its position remains recognizable when the sprite becomes small. | A ground ring helps locate a small or hovering actor on the grid. |
 | [`scene_projection`](src/graphics/Geometry.cpp#L125) | Calculate a column-major 4×4 orthographic projection with fixed tilt, aspect preservation, and optional player-following zoom. | Viewport fit must stay stable across aspect ratios and zoom levels. |
@@ -362,29 +422,29 @@ The UI renders filled bitmap glyph cells as geometry. For an A, the first mask i
 | [`create_shader_program`](src/graphics/Shaders.cpp#L21) | Create the shared position/color shader program used by the world and UI renderers. | One linked shader interface supports world and menu geometry. |
 | [`GLSL vertex::main`](src/graphics/Shaders.cpp#L29) | Transform each position to homogeneous clip space and forward its color. There are no normals, UVs, skeletal transforms, or lighting calculations. | The camera transformation must apply equally to walls, sprites and route pixels. |
 | [`GLSL fragment::main`](src/graphics/Shaders.cpp#L36) | Write opaque RGB with alpha one. Pixel-art holes are omitted geometry rather than sampled alpha. | Opaque pixels give the palette stable colors across the supported renderers. |
-| [`Renderer::release`](src/graphics/Renderer.cpp#L10) | Centralize cleanup for normal destruction and partially completed construction. | Construction failures and normal shutdown both need to release owned GPU objects. |
-| [`Renderer::Renderer`](src/graphics/Renderer.cpp#L18) | Construct the world renderer from immutable maze terrain while an OpenGL context is current. | Static terrain and dynamic actors have different upload lifetimes. |
-| [`Renderer::Renderer`](src/graphics/Renderer.hpp#L26) | Delete the copy constructor to prevent two Renderers from owning and deleting the same GL handles. | Copying a renderer would duplicate ownership of the same OpenGL handles. |
-| [`Renderer::operator=`](src/graphics/Renderer.hpp#L28) | Delete copy assignment for the same exclusive-ownership reason. | Assignment would let two owners delete identical graphics objects. |
-| [`Renderer::~Renderer`](src/graphics/Renderer.cpp#L41) | Release GL objects in the destructor. The application must destroy the renderer before destroying the context. | The graphics context must still be current while freeing its resources. |
-| [`Renderer::change_zoom`](src/graphics/Renderer.cpp#L44) | Apply a scroll/key zoom request without changing any Maze field or simulation clock. | Zoom is a presentation choice independent of simulated movement and time. |
-| [`Renderer::reset_view`](src/graphics/Renderer.cpp#L49) | Reset the visual camera to a full-maze fit. | A player can restore the whole-maze view after zooming in. |
-| [`Renderer::zoom_factor`](src/graphics/Renderer.cpp#L52) | Expose the current zoom as a const accessor for verification and diagnostics. | Tests can confirm zoom limits without inspecting private GPU state. |
-| [`Renderer::draw`](src/graphics/Renderer.cpp#L56) | Render the world into a caller-selected vertical viewport within the current framebuffer. | World drawing combines cached terrain with movement, clue cues and route changes. |
+| [`Renderer::release`](src/graphics/Renderer.cpp#L38) | Centralize cleanup for normal destruction and partially completed construction. | Construction failures and normal shutdown both need to release owned GPU objects. |
+| [`Renderer::Renderer`](src/graphics/Renderer.cpp#L46) | Construct the world renderer from immutable maze terrain while an OpenGL context is current. | Static terrain and dynamic actors have different upload lifetimes. |
+| [`Renderer::Renderer`](src/graphics/Renderer.hpp#L29) | Delete the copy constructor to prevent two Renderers from owning and deleting the same GL handles. | Copying a renderer would duplicate ownership of the same OpenGL handles. |
+| [`Renderer::operator=`](src/graphics/Renderer.hpp#L31) | Delete copy assignment for the same exclusive-ownership reason. | Assignment would let two owners delete identical graphics objects. |
+| [`Renderer::~Renderer`](src/graphics/Renderer.cpp#L69) | Release GL objects in the destructor. The application must destroy the renderer before destroying the context. | The graphics context must still be current while freeing its resources. |
+| [`Renderer::change_zoom`](src/graphics/Renderer.cpp#L72) | Apply a scroll/key zoom request without changing any Maze field or simulation clock. | Zoom is a presentation choice independent of simulated movement and time. |
+| [`Renderer::reset_view`](src/graphics/Renderer.cpp#L77) | Reset the visual camera to a full-maze fit. | A player can restore the whole-maze view after zooming in. |
+| [`Renderer::zoom_factor`](src/graphics/Renderer.cpp#L80) | Expose the current zoom as a const accessor for verification and diagnostics. | Tests can confirm zoom limits without inspecting private GPU state. |
+| [`Renderer::draw`](src/graphics/Renderer.cpp#L84) | Render the world into a caller-selected vertical viewport within the current framebuffer. | World drawing combines cached terrain with movement, clue cues and route changes. |
 | [`UiRenderer::rect`](src/ui/UiRenderer.cpp#L14) | Convert a logical UI rectangle into a flat colored quad at z = 0, appending to the overlay batch. | A small set of primitive geometry supports every menu and HUD panel. |
 | [`UiRenderer::border`](src/ui/UiRenderer.cpp#L17) | Draw an outline from four filled rectangles, with configurable thickness defaulting to two logical pixels. | Edges distinguish focused or selected controls against their background. |
 | [`UiRenderer::text`](src/ui/UiRenderer.cpp#L23) | Render a string as enlarged 5×7 bitmap glyphs at a requested logical pixel size. | Bitmap text shares the UI batch and needs no host font installation. |
 | [`UiRenderer::centered`](src/ui/UiRenderer.cpp#L33) | Center one line of bitmap text within a rectangle. | Constant glyph metrics keep button and panel labels aligned. |
-| [`UiRenderer::icon`](src/ui/UiRenderer.cpp#L39) | Draw one embedded sprite in flat UI coordinates. No world tilt or camera transform is used for this illustration. | The menu preview should match the appearance assigned in play. |
+| [`UiRenderer::icon`](src/ui/UiRenderer.cpp#L39) | Draw one catalog sprite in flat UI coordinates. No world tilt or camera transform is used for this illustration. | The menu preview should match the appearance assigned in play. |
 | [`UiRenderer::widget`](src/ui/UiRenderer.cpp#L45) | Render a widget from the same model used by focus and pointer interaction. | One widget model keeps visual state consistent with interaction state. |
 | [`UiRenderer::setup`](src/ui/UiRenderer.cpp#L66) | Draw setup labels, form guidance, the live settings summary, and decorative player/monster art. | Players can inspect difficulty, dimensions and count before generating a maze. |
 | [`UiRenderer::hud`](src/ui/UiRenderer.cpp#L102) | Draw status and help panels: a start prompt before the first input, then time, steps, and hunting/searching counts. | Players can read active pressure and direct the game while watching the maze. |
-| [`UiRenderer::release`](src/ui/UiRenderer.cpp#L123) | Release UI GPU resources during normal destruction or initialization failure. | The menu batch must be freed on error as well as normal shutdown. |
-| [`UiRenderer::UiRenderer`](src/ui/UiRenderer.cpp#L131) | Construct the UI renderer with a current GL context, before any game maze is required. | A reusable UI batch avoids rebuilding GPU objects on every screen. |
-| [`UiRenderer::UiRenderer`](src/ui/UiRenderer.hpp#L26) | Disable copying so UI GPU handles have one owner. | Copy construction would alias the overlay’s program, vertex array and buffer. |
-| [`UiRenderer::operator=`](src/ui/UiRenderer.hpp#L27) | Disable copy assignment for the same reason. | Copy assignment would violate the overlay’s exclusive ownership. |
-| [`UiRenderer::~UiRenderer`](src/ui/UiRenderer.cpp#L144) | Delete UI resources while the context is still alive. | Menu graphics resources must be released before destroying the window. |
-| [`UiRenderer::draw`](src/ui/UiRenderer.cpp#L147) | Draw either a full menu screen or an overlay above a supplied maze frame. | Only the active screen should contribute UI geometry for a frame. |
+| [`UiRenderer::release`](src/ui/UiRenderer.cpp#L128) | Release UI GPU resources during normal destruction or initialization failure. | The menu batch must be freed on error as well as normal shutdown. |
+| [`UiRenderer::UiRenderer`](src/ui/UiRenderer.cpp#L136) | Construct the UI renderer with a current GL context, before any game maze is required. | A reusable UI batch avoids rebuilding GPU objects on every screen. |
+| [`UiRenderer::UiRenderer`](src/ui/UiRenderer.hpp#L28) | Disable copying so UI GPU handles have one owner. | Copy construction would alias the overlay’s program, vertex array and buffer. |
+| [`UiRenderer::operator=`](src/ui/UiRenderer.hpp#L29) | Disable copy assignment for the same reason. | Copy assignment would violate the overlay’s exclusive ownership. |
+| [`UiRenderer::~UiRenderer`](src/ui/UiRenderer.cpp#L149) | Delete UI resources while the context is still alive. | Menu graphics resources must be released before destroying the window. |
+| [`UiRenderer::draw`](src/ui/UiRenderer.cpp#L152) | Draw either a full menu screen or an overlay above a supplied maze frame. | Only the active screen should contribute UI geometry for a frame. |
 
 </details>
 
@@ -402,11 +462,11 @@ Pause, focus loss and replay are transitions with temporal consequences. Resetti
 | [`GameApplication::release_hold`](src/app/GameApplication.cpp#L8) | Forget the physical key and disarm the simulation repeat. | Input from a previous screen must not continue moving the player. |
 | [`GameApplication::press_move`](src/app/GameApplication.cpp#L14) | Submit a first move to the maze and retain the physical key while its timed repeats are armed. | A physical key and its held-repeat direction need a common lifetime. |
 | [`GameApplication::GameApplication`](src/app/GameApplication.cpp#L19) | Construct the application from startup options, before a maze has been generated. | A fixed seed supports repeatable play while the setup remains editable. |
-| [`GameApplication::discard_game`](src/app/GameApplication.cpp#L25) | Destroy world graphics before the Maze, reset reporting, and cancel any held movement key. | Re-entering setup must release the old renderer before its scene. |
-| [`GameApplication::begin_generation`](src/app/GameApplication.cpp#L28) | Start background generation from a validated snapshot of the form. | Large maze generation can run while the UI continues drawing a loading screen. |
-| [`GameApplication::finish_generation`](src/app/GameApplication.cpp#L44) | Poll and install a completed Maze on the thread with the current GL context. | Completed results and worker exceptions must reach the main thread safely. |
-| [`GameApplication::tick`](src/app/GameApplication.cpp#L59) | Advance the full nonnegative elapsed interval while Playing. The maze chronologically dispatches due manual repeats. | Only active play should advance the simulation clock. |
-| [`GameApplication::draw`](src/app/GameApplication.cpp#L70) | Draw the world in the central reserved area and then draw the full-frame UI above it. | The game world and controls need distinct viewport regions. |
+| [`GameApplication::discard_game`](src/app/GameApplication.cpp#L26) | Destroy world graphics before the Maze, reset reporting, and cancel any held movement key. | Re-entering setup must release the old renderer before its scene. |
+| [`GameApplication::begin_generation`](src/app/GameApplication.cpp#L29) | Start background generation from a validated snapshot of the form. | Large maze generation can run while the UI continues drawing a loading screen. |
+| [`GameApplication::finish_generation`](src/app/GameApplication.cpp#L45) | Poll and install a completed Maze on the thread with the current GL context. | Completed results and worker exceptions must reach the main thread safely. |
+| [`GameApplication::tick`](src/app/GameApplication.cpp#L60) | Advance the full nonnegative elapsed interval while Playing. The maze chronologically dispatches due manual repeats. | Only active play should advance the simulation clock. |
+| [`GameApplication::draw`](src/app/GameApplication.cpp#L71) | Draw the world in the central reserved area and then draw the full-frame UI above it. | The game world and controls need distinct viewport regions. |
 | [`ui_cursor`](src/app/InputHandler.cpp#L7) | Convert the live GLFW cursor into the logical coordinate system used by widget rectangles. | High-DPI displays require conversion between window and framebuffer coordinates. |
 | [`key_callback`](src/app/InputHandler.cpp#L14) | Dispatch key events: Esc pauses, resumes, or leaves a field but never quits. Movement keys start a hold. Releases stop it. | Each key needs one interpretation in setup, active play, pause, or results. |
 | [`character_callback`](src/app/InputHandler.cpp#L59) | Receive GLFW text codepoints separately from physical-key events, enabling consistent numeric typing. | Text entry must use translated digit characters independently of key positions. |
@@ -415,6 +475,160 @@ Pause, focus loss and replay are transitions with temporal consequences. Resetti
 | [`focus_callback`](src/app/InputHandler.cpp#L77) | Pause on focus loss and cancel any held movement key. | Losing focus must prevent involuntary movement in the background. |
 | [`initialize_glew`](src/app/Desktop.cpp#L11) | Initialize GLEW after making an OpenGL context current, then verify the capabilities this renderer actually requires. | The renderer needs confirmed driver capabilities before creating resources. |
 | [`run_graphical`](src/app/Desktop.cpp#L30) | Open the native window with the shared title and run the loop, sleeping to a frame deadline while playing. | Window, context, workers and GPU owners must shut down in a safe order. |
-| [`main`](src/main.cpp#L12) | Program entry point for both graphical and headless executables. | Both desktop users and automation need one versioned executable entry point. |
+| [`main`](src/main.cpp#L18) | Program entry point for both graphical and headless executables. | Both desktop users and automation need one versioned executable entry point. |
 
 </details>
+
+## Artwork import function reference
+
+The links below follow the same definitions used in both the desktop executable and an import-enabled headless checker. The two entries for each catalog accessor cover the ordinary view and the deliberately deleted overload on temporaries.
+
+### src/art/ArtLoader.hpp
+
+| Function | What it does | Why it exists |
+|---|---|---|
+| [`ArtReport::ok`](src/art/ArtLoader.hpp#L13) | Require an accepted slot and no errors. | A silent all-default result would hide a failed import. |
+
+### src/art/MonsterArt.cpp
+
+| Function | What it does | Why it exists |
+|---|---|---|
+| [`embedded`](src/art/MonsterArt.cpp#L14) | Copy the compiled drawings into a candidate catalog. | A partial preview needs known-good values for all other slots. |
+| [`validate`](src/art/MonsterArt.cpp#L23) | Check symbols, body, eyes, centering and last painted row. | An otherwise valid picture can lose its state cue or jump when flipped. |
+| [`compare_shapes`](src/art/MonsterArt.cpp#L42) | Count occupied cells that differ for each pair of monsters. | Different colors alone can hide duplicate silhouettes. |
+| [`decode`](src/art/MonsterArt.cpp#L53) | Bound and read an export, then select its PNG or SVG decoder. | A shared size check applies before either parser allocates input storage. |
+| [`normalized`](src/art/MonsterArt.cpp#L63) | Canonicalize the filename stem and common scale suffix. | A Figma export can carry spacing or scale annotations. |
+| [`index_file`](src/art/MonsterArt.cpp#L71) | Group recognized file paths by character slot. | Collecting candidates first exposes duplicates regardless of directory order. |
+| [`load_files`](src/art/MonsterArt.cpp#L81) | Try each slot in a deterministic order and record any fallback. | Preview can keep valid work while strict checks reject ambiguity. |
+| [`ArtReport::loaded`](src/art/MonsterArt.cpp#L121) | Count accepted slots. | The caller can distinguish an empty import from a useful partial set. |
+| [`ArtReport::print`](src/art/MonsterArt.cpp#L122) | Print diagnostics and optionally the accepted material grids. | The generator consumes the same rows that passed runtime checks. |
+| [`ArtLoader::read`](src/art/MonsterArt.cpp#L133) | Construct and validate a candidate before publishing its immutable storage. | Strict failures must leave no partly installed roster. |
+| [`MonsterArt::load`](src/art/MonsterArt.cpp#L161) | Load with strict rules and throw a combined diagnostic on failure. | Tests and tools can require a complete set using a single operation. |
+| [`ArtLoader::discover`](src/art/MonsterArt.cpp#L171) | Resolve the environment override and search for local sprite folders. | A launch from a build directory should still find project assets. |
+
+### src/art/Palette.cpp
+
+| Function | What it does | Why it exists |
+|---|---|---|
+| [`monster_art::packed`](src/art/Palette.cpp#L11) | Pack renderer RGB values into an integer swatch. | Converting at a single boundary fixes channel order and rounding. |
+| [`monster_art::palette`](src/art/Palette.cpp#L15) | Build a lookup table from the renderer's material colors. | The importer and drawing code must agree on the palette. |
+| [`monster_art::hex`](src/art/Palette.cpp#L24) | Format an RGB value for an error message. | A designer can paste the swatch into Figma to locate the error. |
+| [`monster_art::match`](src/art/Palette.cpp#L29) | Compare RGB channels with a specified tolerance. | Preview can tolerate small color conversion differences. |
+| [`monster_art::lower`](src/art/Palette.cpp#L40) | Normalize case for extensions and identifiers. | An export tool may capitalize a file suffix. |
+| [`monster_art::Policy::warn`](src/art/Palette.cpp#L44) | Record a correction in preview or reject it under strict policy. | A convenient preview correction must remain visible at release time. |
+| [`monster_art::Policy::material`](src/art/Palette.cpp#L48) | Resolve layer identity, exact swatches, state eyes and near matches. | Semantic eyes and permanent yellow trim have different behavior. |
+| [`monster_art::symbol`](src/art/Palette.cpp#L66) | Request an exact material match for a color. | Direct frame import requires unambiguous palette semantics. |
+
+### src/art/Png.cpp
+
+| Function | What it does | Why it exists |
+|---|---|---|
+| [`monster_art::Image::Image`](src/art/Png.cpp#L10) | Set the simplified libpng structure version. | The decoder needs a correctly initialized interface before reading. |
+| [`monster_art::Image::~Image`](src/art/Png.cpp#L11) | Free libpng resources when the scope ends. | Validation exceptions must also release decoder memory. |
+| [`monster_art::read_png`](src/art/Png.cpp#L14) | Decode PNG to RGBA and verify transparency and uniform scale blocks. | Downsampling an antialiased picture would silently invent materials. |
+
+### src/art/Svg.cpp
+
+| Function | What it does | Why it exists |
+|---|---|---|
+| [`monster_art::Node::get`](src/art/Svg.cpp#L15) | Read an XML attribute with an explicit fallback. | Inherited paint and optional attributes need different defaults. |
+| [`monster_art::Node::number`](src/art/Svg.cpp#L19) | Read and validate a numeric attribute. | Malformed lengths must be distinguished from missing dimensions. |
+| [`monster_art::Document::start`](src/art/Svg.cpp#L34) | Construct a bounded element tree as Expat enters tags. | Paint can reference a clip defined later in the file. |
+| [`monster_art::Document::end`](src/art/Svg.cpp#L46) | Return to the parent when an XML element closes. | Sibling elements must receive their own inherited context. |
+| [`monster_art::Document::reject_dtd`](src/art/Svg.cpp#L50) | Refuse a document type declaration. | The accepted sprite format needs no custom entity definitions. |
+| [`monster_art::Document::Document`](src/art/Svg.cpp#L53) | Configure parser callbacks and require a well-formed SVG root. | Only a complete document can advance to painting. |
+| [`monster_art::coordinate`](src/art/Svg.cpp#L71) | Require a transformed coordinate on the pixel grid. | Subpixel corners would make coverage ambiguous. |
+| [`monster_art::reject_effects`](src/art/Svg.cpp#L76) | Reject unsupported visual attributes and effects. | The game should report features it cannot reproduce. |
+| [`monster_art::transformed`](src/art/Svg.cpp#L82) | Compose a local transform with the inherited matrix. | Nested groups position their children in local coordinates. |
+| [`monster_art::rectangle`](src/art/Svg.cpp#L88) | Convert rectangular geometry into transformed bounds. | Shapes and clip rectangles need consistent edge rules. |
+| [`monster_art::Svg::Svg`](src/art/Svg.cpp#L101) | Initialize the SVG canvas as transparent. | Only painted cells should contribute to a silhouette. |
+| [`monster_art::Svg::index`](src/art/Svg.cpp#L102) | Register clip definitions and reject duplicate IDs and styles. | Resolving references independently of paint order avoids missing clips. |
+| [`monster_art::Svg::intersect`](src/art/Svg.cpp#L110) | Resolve a rectangular clip and intersect it with the active bounds. | Nested frame clips can only reduce the painted area. |
+| [`monster_art::Svg::paint`](src/art/Svg.cpp#L126) | Fill grid cells using path edges and the active fill rule. | Holes and multiple contours must survive conversion. |
+| [`monster_art::Svg::visit`](src/art/Svg.cpp#L182) | Traverse groups while propagating paint, transform and clipping. | Sibling elements must not leak styling into one another. |
+| [`monster_art::read_svg`](src/art/Svg.cpp#L204) | Validate the 20-square viewport and render the SVG tree. | All vector input must end in the same grid used by PNG. |
+
+### src/art/SvgGeometry.hpp
+
+| Function | What it does | Why it exists |
+|---|---|---|
+| [`monster_art::svg::Matrix::after`](src/art/SvgGeometry.hpp#L13) | Compose affine mappings in drawing order. | Translation and scaling do not commute. |
+| [`monster_art::svg::Matrix::apply`](src/art/SvgGeometry.hpp#L18) | Map one point into the parent coordinate system. | All shape types should use identical transform arithmetic. |
+| [`monster_art::svg::Matrix::axis_aligned`](src/art/SvgGeometry.hpp#L19) | Check that axes stay aligned or exchange places. | A diagonal transform would require a different rasterizer. |
+| [`monster_art::svg::read_number`](src/art/SvgGeometry.hpp#L26) | Consume one number while advancing a parse cursor. | Transform and path lists share number syntax. |
+| [`monster_art::svg::number_attribute`](src/art/SvgGeometry.hpp#L55) | Validate the entire numeric attribute. | A valid prefix cannot excuse an unsupported suffix. |
+| [`monster_art::svg::parse_transform`](src/art/SvgGeometry.hpp#L64) | Parse supported SVG transformations into a matrix. | Simple exported grouping operations should preserve pixel placement. |
+| [`monster_art::svg::parse_paint`](src/art/SvgGeometry.hpp#L108) | Interpret supported fill values and transparent paint. | Skipping a fill and painting black must stay distinguishable. |
+| [`monster_art::svg::layer_symbol`](src/art/SvgGeometry.hpp#L143) | Recognize material IDs and semantic eye layers. | An explicit layer can signal intent when an export changes a fill. |
+| [`monster_art::svg::grid`](src/art/SvgGeometry.hpp#L160) | Test proximity to a whole grid coordinate and return its integer value. | Allow floating-point roundoff without accepting fractional pixels. |
+| [`monster_art::svg::parse_path`](src/art/SvgGeometry.hpp#L167) | Parse straight path commands into contours. | Orthogonal outline exports can be checked without a general vector engine. |
+
+### src/fig/FigArchive.cpp
+
+| Function | What it does | Why it exists |
+|---|---|---|
+| [`monster_art::read_canvas`](src/fig/FigArchive.cpp#L9) | Read one bounded canvas.fig entry from the archive in memory. | The reader needs no extraction of unrelated files. |
+
+### src/fig/FigFrames.cpp
+
+| Function | What it does | Why it exists |
+|---|---|---|
+| [`monster_art::part`](src/fig/FigFrames.cpp#L14) | Read one numeric part of a Figma layer identifier. | Parent and child references must use comparable keys. |
+| [`monster_art::id`](src/fig/FigFrames.cpp#L20) | Assemble the layer identity from its component fields. | Objects from separate sessions can reuse a local number. |
+| [`monster_art::whole`](src/fig/FigFrames.cpp#L25) | Validate an integral position or dimension. | Fractional layers would require resampling. |
+| [`monster_art::visible`](src/fig/FigFrames.cpp#L31) | Evaluate layer visibility. | A hidden guide must contribute no pixels. |
+| [`monster_art::solid`](src/fig/FigFrames.cpp#L33) | Require a supported opaque solid fill and reject unsupported styling. | Blending and effects cannot be represented by a single material. |
+| [`monster_art::channel`](src/fig/FigFrames.cpp#L56) | Quantize a color channel for palette lookup. | Document colors use normalized values while the game compares bytes. |
+| [`monster_art::paint`](src/fig/FigFrames.cpp#L63) | Walk child groups and paint bounds-checked, disjoint rectangles. | Layer ordering must never decide between overlapping materials. |
+| [`monster_art::decode_frames`](src/fig/FigFrames.cpp#L102) | Index nodes, locate ten unique named frames and paint each slot. | Board order and unrelated reference frames must not alter spawn identity. |
+
+### src/fig/Kiwi.cpp
+
+| Function | What it does | Why it exists |
+|---|---|---|
+| [`monster_art::kiwi::fail`](src/fig/Kiwi.cpp#L13) | Report an invalid Kiwi stream by throwing a diagnostic. | Decoding can abandon the candidate before any renderer sees it. |
+| [`monster_art::kiwi::Reader::Reader`](src/fig/Kiwi.cpp#L21) | Borrow the input buffer for a cursor. | The schema and message can be parsed without per-read copies. |
+| [`monster_art::kiwi::Reader::done`](src/fig/Kiwi.cpp#L22) | Check whether the cursor reached the end. | Parsers need to detect incomplete or trailing data. |
+| [`monster_art::kiwi::Reader::take`](src/fig/Kiwi.cpp#L23) | Reserve a checked byte range and advance the cursor. | Every scalar and skipped field needs the same bounds guarantee. |
+| [`monster_art::kiwi::Reader::byte`](src/fig/Kiwi.cpp#L29) | Read one byte. | Variable-length decoding shares the checked cursor. |
+| [`monster_art::kiwi::Reader::le32`](src/fig/Kiwi.cpp#L30) | Read a little-endian 32-bit word. | Chunk lengths are independent of the host byte order. |
+| [`monster_art::kiwi::Reader::uint32`](src/fig/Kiwi.cpp#L34) | Decode an unsigned variable-length integer with an overflow check. | Oversized tags or lengths cannot wrap silently. |
+| [`monster_art::kiwi::Reader::integer`](src/fig/Kiwi.cpp#L44) | Restore a signed integer from its encoded magnitude and sign. | Schema type references can be negative. |
+| [`monster_art::kiwi::Reader::real`](src/fig/Kiwi.cpp#L49) | Undo Kiwi float bit rotation and handle compact zero. | Layer sizes and paint values use that encoding. |
+| [`monster_art::kiwi::Reader::string`](src/fig/Kiwi.cpp#L59) | Read a bounded, terminated string view. | An unterminated field must not reach into another allocation. |
+| [`monster_art::kiwi::Reader::chunk`](src/fig/Kiwi.cpp#L67) | Inflate a size-limited Zstandard or raw DEFLATE block. | Both supported snapshot encodings need an output bound. |
+| [`monster_art::kiwi::Definition::at`](src/fig/Kiwi.cpp#L106) | Look up a schema member by its encoded identifier. | A field number has meaning only within its type. |
+| [`monster_art::kiwi::useful`](src/fig/Kiwi.cpp#L113) | Select the fields needed for character extraction. | Unrelated document data need not be retained. |
+| [`monster_art::kiwi::Decoder::charge`](src/fig/Kiwi.cpp#L130) | Account for decoded values against the allocation budget. | A short input can describe very large collections. |
+| [`monster_art::kiwi::Decoder::set_text`](src/fig/Kiwi.cpp#L134) | Store retained text with length accounting. | Keeping strings must respect the decoder budget. |
+| [`monster_art::kiwi::Decoder::field`](src/fig/Kiwi.cpp#L140) | Decode a scalar or repeated field and skip unused byte arrays. | Unneeded fields must still advance the cursor correctly. |
+| [`monster_art::kiwi::Decoder::read`](src/fig/Kiwi.cpp#L156) | Interpret a value from the schema under a recursion limit. | The file supplies the structure of nested messages. |
+| [`monster_art::kiwi::Decoder::Decoder`](src/fig/Kiwi.cpp#L189) | Read the schema and construct type definitions. | Field order and numbers can vary between file versions. |
+| [`monster_art::kiwi::Decoder::decode`](src/fig/Kiwi.cpp#L217) | Decode the root message from an inflated buffer. | The frame walker requires a single consistent node tree. |
+| [`monster_art::kiwi::read_message`](src/fig/Kiwi.cpp#L228) | Check the canvas signature and pass the schema and payload to the decoder. | Archive handling and binary interpretation can fail independently. |
+
+### src/fig/Kiwi.hpp
+
+| Function | What it does | Why it exists |
+|---|---|---|
+| [`monster_art::kiwi::Value::get`](src/fig/Kiwi.hpp#L16) | Look up a named field with a missing-value fallback. | Optional properties can be absent in compact snapshots. |
+| [`monster_art::kiwi::Value::num`](src/fig/Kiwi.hpp#L21) | Return a numeric field or its declared default. | Absent transform entries need identity defaults. |
+
+### src/graphics/MonsterArt.hpp
+
+| Function | What it does | Why it exists |
+|---|---|---|
+| [`monster_art::slot_name`](src/graphics/MonsterArt.hpp#L17) | Map a slot number to its external filename stem. | Every loader and diagnostic should use the same public names. |
+| [`MonsterArt::view`](src/graphics/MonsterArt.hpp#L28) | Return borrowed material rows from the override or compiled storage. | The drawing API can consume both without a per-frame pixel copy. |
+| [`MonsterArt::sprite`](src/graphics/MonsterArt.hpp#L43) | Resolve a monster by its stable spawn index. | A cosmetic override must preserve gameplay identity. |
+| [`MonsterArt::knight`](src/graphics/MonsterArt.hpp#L46) | Return a view of the player drawing. | Setup and gameplay share a single knight. |
+| [`MonsterArt::exit`](src/graphics/MonsterArt.hpp#L47) | Return a view of the exit drawing. | The goal uses its own slot outside the monster roster. |
+| [`MonsterArt::sprite`](src/graphics/MonsterArt.hpp#L48) | Delete monster access on a temporary catalog. | Borrowed monster rows could otherwise dangle immediately. |
+| [`MonsterArt::knight`](src/graphics/MonsterArt.hpp#L49) | Delete knight access on a temporary catalog. | A player preview must retain its storage owner. |
+| [`MonsterArt::exit`](src/graphics/MonsterArt.hpp#L50) | Delete exit access on a temporary catalog. | A goal preview must retain its storage owner. |
+
+### src/graphics/Renderer.cpp
+
+| Function | What it does | Why it exists |
+|---|---|---|
+| [`append_state_cue`](src/graphics/Renderer.cpp#L13) | Project the actor and draw a search bar or hunting chevron. | Eye pixels alone can disappear when a large maze is fitted to the window. |

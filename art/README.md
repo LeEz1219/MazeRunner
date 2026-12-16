@@ -6,9 +6,9 @@ You can replace one character at a time. For your first handoff, send a transpar
 
 ## Find your starting point
 
-The live Figma project contains ten monster frames under **Characters** and a separate board that previews the three states. Edit a duplicate of a character frame. Leave the review board alone.
+Start with the [full designer brief](../03-Graphics-Design.md#figma-brief-for-a-complete-redraw) or [download the starter pack](../design/MazeRunner-v5.4.6-Figma-starter.zip) and open **OPEN-FIRST.html**. Keep the editable originals under **Characters** and the three-state board under **Review**. Edit a duplicate of a character frame. Leave the review board alone.
 
-If you are working offline, drag a file from **design/masters** into a blank Figma Design page. Each SVG is one complete 20 × 20 frame. The original PNGs in **art/PNG** show the expected colors. You can also try **MazeRunner-Monsters.fig** if your editor accepts it. That offline copy was generated from the original geometry. The game can read it, but a round trip through Figma Desktop has not been verified.
+From a checkout, drag a file from **design/masters** into a blank Figma Design page. Each SVG is one complete 20 × 20 frame. The original PNGs in **art/PNG** show the expected colors. You can also try **MazeRunner-Monsters.fig** if your editor accepts it. That offline copy was generated from the original geometry. The game can read it, but a round trip through Figma Desktop has not been verified.
 
 ## Draw a replacement goblin
 
@@ -69,3 +69,5 @@ Keep rectangular frame clips simple. Masks, rounded shapes, complex clips, diago
 ![State and color reference](Cast.png)
 
 The game draws the amber bar, red chevron and temporary scan diamond in addition to the eye colors. Leave them out of the master. The alternate roster under **art/Alternate** is a preview reference. Its original drawings have different bottom rows. Use the table above for new work.
+
+For a local .fig handoff, send ten uniquely named transparent monster frames together in one sRGB document. Inside the frames use plain groups and disjoint, fully opaque, square-corner rectangles on whole pixels. Keep review copies under other names. Direct import requires a build with the optional reader. The PNG route covers individual edits as well as a full cast.

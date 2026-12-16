@@ -1,0 +1,3 @@
+10 drawing(s) accepted, 0 error(s).
+OK: all 10 monster frames loaded.
+PASS: 48 CLI checks, layer priority, clipping, partial fallback, strict validation and stale header rejection.

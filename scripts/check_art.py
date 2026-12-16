@@ -28,8 +28,11 @@ def render(exe, directory, *args):
     shots.mkdir(parents=True)
     subprocess.run([exe, *args], cwd=directory, check=True, timeout=300)
     hashes = {f.stem: hashlib.sha256(f.read_bytes()).digest() for f in shots.glob("*.ppm")}
-    if not {"setup", "monsters", "hud", "game"}.issubset(hashes):
+    expected = {p.stem for p in (ROOT / "artifacts/screenshots").glob("*.png")}
+    if len(hashes) != 19 or not {"setup", "monsters", "hud", "game", "states"}.issubset(hashes):
         raise RuntimeError("Incomplete OpenGL captures")
+    if expected and expected != set(hashes):
+        raise RuntimeError("Committed and rendered screenshot names differ")
     return hashes
 
 

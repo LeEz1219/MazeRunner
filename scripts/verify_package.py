@@ -2,9 +2,9 @@
 """Verify the committed package (release, payload hashes, function guide, links, screenshots) before rerunning tests or editing files."""
 from pathlib import Path
 from urllib.parse import unquote
-import hashlib, json, re, struct, sys
+import hashlib, json, re, struct, sys, zipfile
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_RELEASE = '5.4.5'
+EXPECTED_RELEASE = '5.4.6'
 DOCUMENTS = ['01-SourceCode-Deepdive-and- Explanation.md', '02-AI-Design-Deepdive.md', '03-Graphics-Design.md', '04-Build-Test-and-Reproduce.md']
 
 def require(condition, message):
@@ -43,20 +43,25 @@ def source_functions(source):
             continue
         if depth == len(scopes):
             owner = re.match(r'(?:class|struct)\s+(\w+)[^{;]*\{', code)
-            if owner:
+            namespace = re.match(r'namespace\s*([\w:]*)\s*\{', code)
+            if namespace:
+                scopes.append(namespace[1])
+            elif owner:
                 scopes.append(owner[1])
             elif '(' in code:
                 prefix = code.split('(', 1)[0].strip()
                 name = re.search(r'((?:\w+::)*(?:operator[!=]+|~?\w+))$', prefix)
                 # A declaration may wrap onto a second line. Stop at its first
                 # body or semicolon. Include explicitly deleted handle operations.
-                terminator = re.search(r'[;{]', '\n'.join(lines[number-1:number+8]))
+                declaration = '\n'.join(lines[number-1:number+8])
+                # A default-constructed argument is not a function body.
+                terminator = re.search(r'[;{]', re.sub(r'=\s*\{\s*\}', '', declaration))
                 if not terminator or (terminator[0] == ';' and '=delete' not in code.replace(' ', '')):
                     continue
                 if (name and not any(c in prefix[:name.start()] for c in '=;{}') and
                     (name.start() > 0 or '::' in name[0] or (scopes and name[0].lstrip('~') == scopes[-1])) and
                     not prefix.startswith((':', 'return '))):
-                    entries.append((number, '::'.join([*scopes, name[0]])))
+                    entries.append((number, '::'.join(filter(None, [*scopes, name[0]]))))
         depth += line.count('{') - line.count('}')
         del scopes[depth:]
     for stage, shader in re.findall(r'(vertex|fragment)_source\s*=\s*R"glsl\((.*?)\)glsl"', source, re.S):
@@ -124,7 +129,7 @@ def main():
     guide = (ROOT / DOCUMENTS[0]).read_text(encoding='utf-8')
     coverage = production_coverage(guide)
     require(coverage['exact_match'], 'Function guide definitions, source links or rationales differ from production')
-    for document in [*DOCUMENTS, '.github/README.md']:
+    for document in [*DOCUMENTS, '.github/README.md', 'art/README.md', 'assets/sprites/README.md']:
         data=(ROOT/document).read_text(encoding='utf-8')
         data=re.sub(r'<code>.*?</code>', '', data, flags=re.S)
         data=re.sub(r'```.*?```', '', data, flags=re.S)
@@ -140,13 +145,29 @@ def main():
                 require(re.fullmatch(r'L[1-9]\d*',anchor) and int(anchor[1:]) <= len(resolved.read_text(encoding='utf-8').splitlines()),
                         'Invalid source line: '+target)
     pngs=[ROOT/name for name in approved if Path(name).parent.as_posix()=='artifacts/screenshots' and name.endswith('.png')]
-    require(len(pngs)==18,'Expected eighteen screenshots')
+    require(len(pngs)==19,'Expected nineteen screenshots')
+    starter = ROOT / 'design' / f'MazeRunner-v{EXPECTED_RELEASE}-Figma-starter.zip'
+    with zipfile.ZipFile(starter) as kit:
+        names = set(kit.namelist())
+        require(len(names) == len(kit.infolist()) and kit.testzip() is None, 'Bad designer ZIP')
+        require({'OPEN-FIRST.html', 'Screen-copy.txt', 'art/NOTICE.txt'} <= names, 'Missing handoff material')
+        require(sum(n.startswith('layouts/') and n.endswith('.svg') for n in names) == 10,
+                'Expected ten screen layouts')
+        for path in pngs:
+            require(kit.read('captures/' + path.name) == path.read_bytes(), 'Stale capture: ' + path.name)
+        for folder, prefix in [('design/masters', 'editable'), ('art/PNG', 'reference')]:
+            files = [x for x in (ROOT / folder).iterdir() if x.suffix in ('.png', '.svg')]
+            require(len(files) == 12, 'Expected twelve exports in ' + folder)
+            for path in files:
+                require(kit.read(prefix + '/' + path.name) == path.read_bytes(), 'Stale starter: ' + path.name)
+        for entry in ['art/MazeRunner-Monsters.fig', 'art/Examples/Blue-Goblin.fig', 'art/NOTICE.txt']:
+            require(kit.read(entry) == (ROOT / entry).read_bytes(), 'Stale starter: ' + entry)
     for path in pngs:
         raw=path.read_bytes()
         require(raw[:8]==b'\x89PNG\r\n\x1a\n','Invalid PNG signature: '+path.name)
         w,h=struct.unpack('>II',raw[16:24])
         require(w>0 and h>0,'Invalid PNG dimensions: '+path.name)
-    print(f'PASS: V{EXPECTED_RELEASE}; {len(manifest["files"])} payload hashes; source matches manifest; {coverage["documented_functions"]} documented functions; four Markdown guides; local links; eighteen PNGs.')
+    print(f'PASS: V{EXPECTED_RELEASE}; {len(manifest["files"])} payload hashes; source matches manifest; {coverage["documented_functions"]} documented functions; four Markdown guides; local links; nineteen PNGs.')
     print('This validates package integrity, not native-platform build or gameplay behavior.')
 
 if __name__=='__main__':

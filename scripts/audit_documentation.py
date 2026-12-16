@@ -80,7 +80,7 @@ def main():
     checks = {
         'source_matches_function_guide': coverage['exact_match'],
         'exactly_four_markdown_files': sorted(name for name in files if '/' not in name and name.endswith('.md')) == DOCUMENTS,
-        'eighteen_png_screenshots': sum(pathlib.Path(name).parent.as_posix() == 'artifacts/screenshots' and name.endswith('.png') for name in files) == 18,
+        'nineteen_png_screenshots': sum(pathlib.Path(name).parent.as_posix() == 'artifacts/screenshots' and name.endswith('.png') for name in files) == 19,
         'cmake_file_included': (ROOT / 'CMakeLists.txt').is_file(),
     }
     env = json.loads((RESULTS / 'environment.json').read_text())
@@ -108,8 +108,18 @@ def main():
     required.update(f'smoke-{size}-{level}' for size in (33, 63, 101) for level in ('low', 'medium', 'high'))
     if 'maze-render-tests' in binaries or 'maze-app-tests' in binaries:
         required.update(('render-egl', 'app-egl'))
+    if 'maze-art-tests' in binaries:
+        required.update(('artwork-import', 'artwork-cli', 'import_art', 'verify_art'))
+    if 'maze-visibility' in binaries:
+        required.add('state-visibility')
+    if any(case['name'] == 'figma-cli' for case in cmake_summary.get('tests', [])):
+        required.update(('figma-cli', 'figma-invalid'))
+        if 'maze-render-tests' in binaries:
+            required.add('artwork-egl')
     passed = {case['name'] for case in cmake_summary.get('tests', []) if case['result'] == 'Passed'}
     checks['cmake_registered_suites_passed'] = (required <= passed and cmake_summary.get('tests_failed') == 0)
+    checks['artwork_tests_present'] = {'artwork-import', 'artwork-cli', 'import_art', 'verify_art'} <= passed
+    checks['cmake_counts_match'] = len(passed) == cmake_summary.get('tests_total')
     checks['raw_calibration_matches_all_groups_and_seeds'] = calibration_matches()
     checks['director_evidence'] = (
         'Remote receivers: 5 | Using local evidence: 0 | Lead investigators: 1' in (RESULTS / 'director-radio.log').read_text()
@@ -134,7 +144,7 @@ def main():
     render = (RESULTS / 'render.log').read_text().splitlines()[0] if (RESULTS / 'render.log').is_file() else None
     calibration = json.loads((RESULTS / 'calibration.json').read_text()) if (RESULTS / 'calibration.json').is_file() else {}
     manifest = dict(
-        package=f'MazeRunner V{RELEASE} Documentation and Validation', release=RELEASE, previous_release='5.4.4',
+        package=f'MazeRunner V{RELEASE} Documentation and Validation', release=RELEASE, previous_release='5.4.5',
         prepared_date=now[:10],
         source=dict(path=SOURCE, bytes=len(source), physical_lines=len(lines), sha256=coverage['source_sha256']),
         validation=dict(platform=env.get('platform'), compiler=env.get('compiler'), renderer=render,
@@ -151,8 +161,9 @@ def main():
         excluded_generated_files=['build/', 'dist/', 'artifacts/screenshots/*.ppm'],
         build_system=dict(file='CMakeLists.txt', minimum_cmake='3.20',
                           targets=['mazerunner_core', 'mazerunner_cli', 'mazerunner_presentation', 'mazerunner_graphics',
-                                   'mazerunner', 'maze-headless', 'maze-regressions', 'maze-render-tests', 'maze-app-tests'],
-                          full_package_ctest_cases=21, ctest_cases_without_egl=19,
+                                   'mazerunner_art', 'mazerunner', 'maze-headless', 'maze-regressions', 'maze-render-tests',
+                                   'maze-app-tests', 'maze-art-tests', 'maze-visibility'],
+                          full_package_ctest_cases=29, ctest_cases_without_egl=25, default_linux_ctest_cases=26,
                           configuration_executed=cmake.get('cmake_configure_build_ctest_status') == 'passed',
                           validation_record='artifacts/results/cmake/validation.json'),
         files=[dict(path=f, bytes=(ROOT / f).stat().st_size, sha256=sha256(ROOT / f)) for f in files])

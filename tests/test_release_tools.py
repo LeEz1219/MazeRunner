@@ -18,6 +18,20 @@ def run(*args, cwd, check=True):
 
 
 class ReleaseToolsTests(unittest.TestCase):
+    def test_namespace_index_ignores_default_arguments(self):
+        from scripts.verify_package import source_functions
+        unit = '''namespace monster_art::svg {
+namespace {
+struct Reader {
+    void skip(int flags = {});
+    void read() {}
+};
+}
+inline int count() { return 1; }
+}'''
+        self.assertEqual(source_functions(unit), [(5, 'monster_art::svg::Reader::read'),
+                                                  (8, 'monster_art::svg::count')])
+
     def test_function_guide_links_and_rationales(self):
         from scripts.verify_package import function_coverage
         source = 'int main() { return 0; }\n'

@@ -1,4 +1,4 @@
-Maze Runner V5.4.5
+Maze Runner V5.4.6
   [--seed N] [--difficulty low|medium|high] [--verbose] [--quiet]
   --simulate ROWS COLS MONSTERS SEED [LIMIT_MS] [--difficulty low|medium|high] [--verbose] [--quiet]
 Interactive play opens graphical setup; --difficulty preselects a card. No terminal input is required.
@@ -7,3 +7,5 @@ State logs are enabled by default; --verbose also logs every monster step.
 Stalker AI: one lead investigates. During Backstage a second hunter can withdraw if close pressure persists.
 RELIEF widens searches, spaces out reports, and releases interceptors while the solver is confined.
 Mouse/Tab/Enter: setup. WASD/arrows (hold to keep walking): move. G: auto-solve. Esc: pause. Q: quit. Wheel/+/-: zoom. Home: fit.
+  --check-art DIR|FILE [--strict]  Check PNG/SVG replacements. Strict requires all ten monsters.
+  --check-figma SOURCE  Compatibility alias for the strict check.
