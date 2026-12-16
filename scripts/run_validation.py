@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild and test the V5.4.5 source; run from any working directory."""
+"""Rebuild and test the V5.4.6 source; run from any working directory."""
 import argparse, datetime, hashlib, json, os, pathlib, platform, re, subprocess, sys, time
 
 from verify_package import source_digest

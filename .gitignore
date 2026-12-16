@@ -7,3 +7,6 @@ __pycache__/
 *.py[cod]
 .DS_Store
 Thumbs.db
+
+/assets/sprites/*.svg
+/assets/sprites/*.png

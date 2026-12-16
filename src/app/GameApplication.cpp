@@ -16,8 +16,9 @@ void GameApplication::press_move(int key,int dr,int dc) {
 }
 
 /// Initialize visible defaults; CLI difficulty only preselects its menu card.
-GameApplication::GameApplication(std::uint32_t seed,bool fixed,bool silent,bool detailed,Difficulty difficulty)
-    :initial_seed(seed),menu_rng(seed^0x9e3779b9u),fixed_seed(fixed),quiet(silent),verbose(detailed) {
+GameApplication::GameApplication(std::uint32_t seed,bool fixed,bool silent,bool detailed,Difficulty difficulty,
+                                 const MonsterArt& artwork)
+    :art(artwork),menu(art),initial_seed(seed),menu_rng(seed^0x9e3779b9u),fixed_seed(fixed),quiet(silent),verbose(detailed) {
     ui.form.difficulty=difficulty;
 }
 
@@ -44,7 +45,7 @@ void GameApplication::begin_generation() {
 void GameApplication::finish_generation(bool window_focused) {
     if(!generation.valid()||generation.wait_for(std::chrono::milliseconds(0))!=std::future_status::ready)return;
     try {
-        auto created=generation.get();auto graphics=std::make_unique<Renderer>(*created);
+        auto created=generation.get();auto graphics=std::make_unique<Renderer>(*created,art);
         maze=std::move(created);renderer=std::move(graphics);
         if(!quiet)std::cout<<maze->configuration_summary()<<'\n';
         ui.show(window_focused?Screen::Playing:Screen::Paused);

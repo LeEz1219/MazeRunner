@@ -1,0 +1,106 @@
+{
+  "colorProfile": "sRGB",
+  "transparent": ".",
+  "styles": {
+    "palette/K": {
+      "symbol": "K",
+      "name": "Ink",
+      "hex": "#0B0D11"
+    },
+    "palette/S": {
+      "symbol": "S",
+      "name": "Steel",
+      "hex": "#4A596E"
+    },
+    "palette/L": {
+      "symbol": "L",
+      "name": "Shine",
+      "hex": "#DBEBF7"
+    },
+    "palette/W": {
+      "symbol": "W",
+      "name": "Bone",
+      "hex": "#F0DEAB"
+    },
+    "palette/Y": {
+      "symbol": "Y",
+      "name": "Yellow trim",
+      "hex": "#FFD46E"
+    },
+    "palette/A": {
+      "symbol": "A",
+      "name": "Ochre",
+      "hex": "#D19430"
+    },
+    "palette/B": {
+      "symbol": "B",
+      "name": "Blue",
+      "hex": "#3066DE"
+    },
+    "palette/R": {
+      "symbol": "R",
+      "name": "Red",
+      "hex": "#F53036"
+    },
+    "palette/r": {
+      "symbol": "r",
+      "name": "Dark red",
+      "hex": "#8C0F1F"
+    },
+    "palette/T": {
+      "symbol": "T",
+      "name": "Brown",
+      "hex": "#733B1F"
+    },
+    "palette/G": {
+      "symbol": "G",
+      "name": "Green",
+      "hex": "#66C745"
+    },
+    "palette/g": {
+      "symbol": "g",
+      "name": "Dark green",
+      "hex": "#2B6321"
+    },
+    "palette/P": {
+      "symbol": "P",
+      "name": "Purple",
+      "hex": "#B54AC4"
+    },
+    "palette/p": {
+      "symbol": "p",
+      "name": "Dark purple",
+      "hex": "#5C1C6E"
+    },
+    "palette/C": {
+      "symbol": "C",
+      "name": "Cyan",
+      "hex": "#52BAD6"
+    },
+    "palette/D": {
+      "symbol": "D",
+      "name": "Dark cyan",
+      "hex": "#245782"
+    },
+    "palette/E": {
+      "symbol": "E",
+      "name": "Eyes roaming",
+      "hex": "#FFD43B"
+    },
+    "palette/E-roaming": {
+      "symbol": "E",
+      "name": "Eyes roaming",
+      "hex": "#FFD43B"
+    },
+    "palette/E-searching": {
+      "symbol": "E",
+      "name": "Eyes searching",
+      "hex": "#FF851A"
+    },
+    "palette/E-hunting": {
+      "symbol": "E",
+      "name": "Eyes hunting",
+      "hex": "#FF1F14"
+    }
+  }
+}

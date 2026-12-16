@@ -14,7 +14,8 @@ def sources(*folders):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('target', choices=['headless', 'regressions', 'sanitizers', 'calibration', 'render', 'app', 'syntax'])
+    parser.add_argument('target', choices=['headless', 'regressions', 'sanitizers', 'calibration', 'render', 'app', 'syntax', 'desktop', 'art', 'visibility'])
+    parser.add_argument('--figma', action='store_true', help='Also build the restricted .fig reader')
     parser.add_argument('--compiler', default='g++')
     parser.add_argument('--jobs', type=int, default=3)
     args = parser.parse_args()
@@ -26,11 +27,23 @@ def main():
     app = ['src/app/GameApplication.cpp', 'src/app/InputHandler.cpp']
     flags = [args.compiler, '-std=c++17', '-Wall', '-Wextra', '-Wpedantic', '-Werror', '-pthread', '-Isrc']
     link = []
+    use_art = args.figma or target in ('desktop','art','render','headless')
+    if use_art:
+        flags += ['-DMAZERUNNER_ART']
+        if args.figma: flags += ['-DMAZERUNNER_FIGMA']
     if target == 'syntax':
         subprocess.run([*flags, '-Itests/support/syntax', '-fsyntax-only', 'src/main.cpp',
                         'src/app/Desktop.cpp', *app, *graphics], cwd=ROOT, check=True)
         return
-    if target in ('headless', 'calibration'):
+    if target == 'desktop':
+        flags += ['-DGLEW_NO_GLU', '-DGLFW_INCLUDE_NONE']
+        files = core + cli + presentation + graphics + app + ['src/app/Desktop.cpp', 'src/main.cpp']
+        output = 'mazerunnerV5.4.6'
+        link = ['-lglfw', '-lGLEW', '-lGL']
+    elif target == 'art':
+        files = core + presentation + ['tests/art_import.cpp']
+        output = 'maze-art-tests'
+    elif target in ('headless', 'calibration'):
         files = core + cli + ['src/main.cpp']
         flags += ['-DMAZERUNNER_HEADLESS']
         output = 'calibration/maze-headless' if target == 'calibration' else 'maze-headless'
@@ -42,16 +55,25 @@ def main():
                   if p.name not in ('app_tests.cpp', 'render_tests.cpp')]
         output = 'regressions-asan' if target == 'sanitizers' else 'regressions'
     else:
-        files = core + presentation + graphics + ['tests/' + target + '_tests.cpp']
+        files = core + presentation + graphics + ['tests/visibility.cpp' if target=='visibility' else 'tests/' + target + '_tests.cpp']
         if target == 'app':
             files += app
         flags += ['-Itests/support/' + ('app' if target == 'app' else 'egl')]
         link = ['-l:libEGL.so.1', '-l:libGL.so.1']
         output = target + '-tests'
+    if use_art:
+        files += sources('art')
+        link += ['-lpng', '-lexpat']
+        if 'src/graphics/Geometry.cpp' not in files: files.append('src/graphics/Geometry.cpp')
+        if args.figma:
+            files += sources('fig')
+            link += ['-larchive', '-lzstd', '-lz']
     if target == 'sanitizers':
         flags += ['-O1', '-g', '-fsanitize=address,undefined', '-fno-omit-frame-pointer']
     else:
         flags += ['-O2']
+    if target in ('render', 'app'):
+        (ROOT / 'artifacts/screenshots').mkdir(parents=True, exist_ok=True)
     directory = Path('build/direct') / target
     (ROOT / directory).mkdir(parents=True, exist_ok=True)
     (ROOT / 'build' / output).parent.mkdir(parents=True, exist_ok=True)

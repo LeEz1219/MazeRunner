@@ -6,7 +6,7 @@
 // One version string for logs, the window title, the setup screen, and --help.
 // CMake supplies the release label. Direct builds use the same default.
 #ifndef MAZERUNNER_VERSION
-#define MAZERUNNER_VERSION "5.4.5"
+#define MAZERUNNER_VERSION "5.4.6"
 #endif
 #define MAZERUNNER_TITLE "Maze Runner V" MAZERUNNER_VERSION
 

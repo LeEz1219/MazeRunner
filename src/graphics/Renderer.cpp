@@ -6,6 +6,34 @@
 #include <cmath>
 #include <stdexcept>
 
+namespace {
+// The eye pixels disappear at fit zoom. Project the same billboard anchor as
+// append_sprite, then snap the shapes to physical pixels in this viewport.
+// A searching monster has a bar, a hunter has a raised chevron, patrol has none.
+void append_state_cue(std::vector<Vertex>& out, const std::array<float,16>& m,
+                      int width, int height, Point p, float lift, MonsterState state) {
+    if (state==MonsterState::Patrolling) return;
+    const float pitch=m[0]*width*0.5f;
+    const float cx=(1+m[0]*(p.c+0.5f)+m[12])*width*0.5f;
+    const float crest=(1+m[5]*(p.r+0.82f)+m[9]*(0.035f+lift)+m[13])*height*0.5f+0.88f*pitch;
+    const int radius=pitch>=36 ? 5 : pitch>=16 ? 3 : 2;
+    const int thickness=pitch>=36 ? 3 : pitch>=16 ? 2 : 1;
+    const int x=int(std::floor(cx));
+    const int y=int(std::floor(crest+0.5f));
+    if (x+radius<0 || x-radius>=width || y<=0 || y-radius-thickness>=height) return;
+    const RGB ink{0.035f,0.043f,0.065f};
+    const bool searching=state==MonsterState::Searching;
+    const RGB color=searching ? RGB{1.0f,0.79f,0.22f} : RGB{1.0f,0.27f,0.23f};
+    // Underline each column in dark ink so the mark survives a bright helmet.
+    for (int dx=-radius;dx<=radius;++dx) {
+        const int top=y-(searching?0:std::abs(dx));
+        const int low=top-thickness;
+        append_floor_rect(out,float(x+dx),float(low-1),float(x+dx+1),float(low),0,ink);
+        append_floor_rect(out,float(x+dx),float(low),float(x+dx+1),float(top),0,color);
+    }
+}
+} // namespace
+
 /// Release partially initialized handles as well as a complete renderer.
 void Renderer::release() {
     glDeleteVertexArrays(2,vaos.data()); glDeleteBuffers(2,buffers.data());
@@ -15,7 +43,7 @@ void Renderer::release() {
 
 /// Upload immutable wall geometry once; reserve the second batch for sprites
 /// and the complete route. No image loading libraries or asset paths are used.
-Renderer::Renderer(const Maze& maze) {
+Renderer::Renderer(const Maze& maze, const MonsterArt& artwork) : art(artwork) {
     auto terrain=build_wall_mesh(maze);
     dynamic_vertices.reserve((MAX_MONSTERS+2)*20*20*6);
     try {
@@ -64,8 +92,9 @@ void Renderer::draw(int width, int height, const Maze& maze, int viewport_y) {
     glUseProgram(program); glUniformMatrix4fv(projection_location,1,GL_FALSE,projection.data());
     glBindVertexArray(vaos[0]); glDrawArrays(GL_TRIANGLES,0,terrain_vertices);
 
+    state_vertices.clear();
     dynamic_vertices.clear(); append_route(dynamic_vertices,maze);
-    append_sprite(dynamic_vertices,maze.terrain.point(maze.terrain.exit_cell),EXIT_SPRITE);
+    append_sprite(dynamic_vertices,maze.terrain.point(maze.terrain.exit_cell),art.exit());
     if (previous_monsters.size()!=maze.monsters.size()) {
         previous_monsters.assign(maze.monsters.size(),-1);
         monster_mirrored.assign(maze.monsters.size(),0);
@@ -78,12 +107,13 @@ void Renderer::draw(int width, int height, const Maze& maze, int viewport_y) {
         }
         previous_monsters[i]=monster.cell;
         const auto& appearance=monster_appearance(monster.id);
-        const PixelSprite& sprite=appearance.sprite;
+        const PixelSprite sprite=art.sprite(monster.id);
         float lift=appearance.hovering ? 0.014f*(1.0f+std::sin(float(maze.now%100000)/300.0f+float(monster.id))) : 0.0f;
         bool scanning = maze.now < monster.scan_until && monster.state == MonsterState::Searching;
         if (scanning && monster.gaze >= 2) monster_mirrored[i] = monster.gaze == 2;
         append_sprite(dynamic_vertices,p,sprite,monster_mirrored[i]!=0,monster.state==MonsterState::Hunting,lift,
                       monster.state==MonsterState::Searching);
+        append_state_cue(state_vertices,projection,width,height,p,lift,monster.state);
         if (scanning) {
             float x = p.c + 0.5f + (monster.gaze == 2 ? -0.45f : monster.gaze == 3 ? 0.45f : 0);
             float y = p.r + 0.5f + (monster.gaze == 0 ? -0.45f : monster.gaze == 1 ? 0.45f : 0);
@@ -100,10 +130,18 @@ void Renderer::draw(int width, int height, const Maze& maze, int viewport_y) {
     previous_player=maze.player;
     append_actor_ring(dynamic_vertices,player,{0.31f,0.53f,0.95f});
     float step_lift=maze.now-player_moved_at<160 && (maze.now/80)%2 ? 0.015f : 0.0f;
-    append_sprite(dynamic_vertices,player,KNIGHT_SPRITE,player_mirrored,false,step_lift);
+    append_sprite(dynamic_vertices,player,art.knight(),player_mirrored,false,step_lift);
 
     glBindVertexArray(vaos[1]); glBindBuffer(GL_ARRAY_BUFFER,buffers[1]);
     glBufferData(GL_ARRAY_BUFFER,static_cast<GLsizeiptr>(dynamic_vertices.size()*sizeof(Vertex)),dynamic_vertices.data(),GL_STREAM_DRAW);
     glDrawArrays(GL_TRIANGLES,0,static_cast<GLsizei>(dynamic_vertices.size()));
+    if (!state_vertices.empty()) {
+        const std::array<float,16> screen{{2.0f/width,0,0,0, 0,2.0f/height,0,0, 0,0,1,0, -1,-1,0,1}};
+        glDisable(GL_DEPTH_TEST);
+        glUniformMatrix4fv(projection_location,1,GL_FALSE,screen.data());
+        glBufferData(GL_ARRAY_BUFFER,static_cast<GLsizeiptr>(state_vertices.size()*sizeof(Vertex)),state_vertices.data(),GL_STREAM_DRAW);
+        glDrawArrays(GL_TRIANGLES,0,static_cast<GLsizei>(state_vertices.size()));
+        glEnable(GL_DEPTH_TEST);
+    }
     glBindVertexArray(0);
 }

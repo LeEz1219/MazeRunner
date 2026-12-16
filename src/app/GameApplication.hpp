@@ -9,6 +9,7 @@
 // Generation runs on a worker; every OpenGL operation stays on the window thread.
 struct GameApplication {
     UiState ui;
+    MonsterArt art;
     UiRenderer menu;
     std::unique_ptr<Maze> maze;
     std::unique_ptr<Renderer> renderer;
@@ -23,7 +24,8 @@ struct GameApplication {
     void release_hold();
     void press_move(int key,int dr,int dc);
 
-    GameApplication(std::uint32_t seed,bool fixed,bool silent,bool detailed,Difficulty difficulty);
+    GameApplication(std::uint32_t seed,bool fixed,bool silent,bool detailed,Difficulty difficulty,
+                    const MonsterArt& artwork = {});
     void discard_game();
     void begin_generation();
     void finish_generation(bool window_focused);
