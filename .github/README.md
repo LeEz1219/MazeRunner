@@ -1,6 +1,6 @@
 # MazeRunner V5.4.6
 
-MazeRunner is a C++17 maze game with an in-game setup screen, pixel-art characters, raised gray walls on a black background, and a headless simulator for repeatable AI experiments. Play manually or enable the automatic solver while roaming monsters and an adaptive director respond to movement.
+MazeRunner is a C++17 maze game with an in-game setup screen, pixel-art characters, raised gray walls on a black background, and a headless simulator for repeatable AI experiments. The player can move manually or enable the automatic solver while roaming monsters and an adaptive director respond to movement.
 
 ![MazeRunner setup screen](../artifacts/screenshots/setup.png)
 
@@ -20,7 +20,7 @@ A [paired replay comparison](../artifacts/results/replay-comparison.json) matche
 
 ## Build and play
 
-On Ubuntu, install the compiler and graphical development dependencies, then run these commands from the repository root:
+The Ubuntu build starts at the repository root. The developer installs the compiler and graphics libraries before configuring CMake.
 
 ```bash
 sudo apt update
@@ -31,7 +31,7 @@ ctest --test-dir build/cmake --output-on-failure
 ./build/cmake/bin/mazerunnerV5.4.6
 ```
 
-For the optional direct reader, run the following from the same directory. The default desktop configuration already accepts PNG and SVG via `--art`. Use `--builtin` to bypass local overrides.
+The optional direct reader requires a second configuration step in the same directory. The default desktop configuration already accepts PNG and SVG via `--art`. The `--builtin` flag bypasses local overrides.
 
 ```bash
 sudo apt install libarchive-dev libzstd-dev zlib1g-dev
@@ -43,17 +43,17 @@ cmake --build build/cmake --parallel 2
 
 [Designer instructions](../art/README.md) · [Figma wiki](https://github.com/LeEz1219/MazeRunner/wiki/Redesigning-the-game) · [Source architecture wiki](https://github.com/LeEz1219/MazeRunner/wiki/Source-architecture)
 
-Use CMake 3.20 or newer. The [build and reproduction guide](../04-Build-Test-and-Reproduce.md) includes direct compiler commands, Apple Silicon macOS instructions, Windows CMD instructions, dependency troubleshooting, and the full validation procedure.
+The build requires CMake 3.20 or newer. The [build and reproduction guide](../04-Build-Test-and-Reproduce.md) includes direct compiler commands, Apple Silicon macOS instructions, Windows CMD instructions, dependency troubleshooting, and the full validation procedure.
 
 | Control | Action |
 |---|---|
-| Mouse, Tab, Enter | Configure and start a game |
-| WASD or arrow keys | Move the player (hold to keep walking) |
-| G | Toggle automatic solving |
-| Esc | Pause or resume (never quits) |
-| Mouse wheel, +, − | Zoom |
-| Home | Fit the maze to the viewport |
-| Q | Quit |
+| Mouse, Tab, Enter | Configures and starts a game |
+| WASD or arrow keys | Moves the knight continuously while held |
+| G | Toggles automatic solving |
+| Esc | Pauses or resumes play |
+| Mouse wheel, +, − | Changes zoom |
+| Home | Fits the maze to the viewport |
+| Q | Exits the game |
 
 To build the simulator without graphical libraries:
 
@@ -87,7 +87,7 @@ Here `42` is the random seed, which makes the run reproducible with the same bui
 
 The four numbered guides, source, tests and evidence are included in the package manifest. The checkout preserves file bytes across platforms, so the checksums hold on any checkout.
 
-Verify the package before editing files or regenerating results, using Python 3.9 or newer:
+The developer verifies the package with Python 3.9 or newer before editing files or regenerating results.
 
 ```bash
 python3 scripts/verify_package.py
@@ -99,7 +99,7 @@ The Linux validation runner rebuilds and reruns the supplied checks:
 python3 scripts/run_validation.py --all
 ```
 
-This command regenerates files under `artifacts/`, so use a separate working copy to retain the published reference results. `scripts/run_cmake_validation.py` records a real CMake/CTest run, and `scripts/run_calibration.py` re-measures auto-solver escape rates. For a full replay comparison see [the test procedure](../04-Build-Test-and-Reproduce.md#reproduce-the-cross-version-comparison). After an intended change, `scripts/audit_documentation.py` re-records documentation coverage, `manifest.json`, and `SHA256SUMS`. See the reproduction guide for the Linux EGL/Mesa requirements and options for running only the portable checks.
+This command regenerates files under `artifacts/`, so a separate working copy preserves the published reference results. `scripts/run_cmake_validation.py` records a real CMake/CTest run, and `scripts/run_calibration.py` re-measures auto-solver escape rates. For a full replay comparison see [the test procedure](../04-Build-Test-and-Reproduce.md#reproduce-the-cross-version-comparison). After an intended change, `scripts/audit_documentation.py` re-records documentation coverage, `manifest.json`, and `SHA256SUMS`. See the reproduction guide for the Linux EGL/Mesa requirements and options for running only the portable checks.
 
 ## Recorded validation
 

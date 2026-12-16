@@ -127,8 +127,6 @@ artifacts/screenshots/states.png
 artifacts/screenshots/wide.png
 artifacts/screenshots/zoom.png
 assets/sprites/README.md
-design/MazeRunner-v5.4.4-Figma-starter.zip
-design/MazeRunner-v5.4.5-Figma-starter.zip
 design/MazeRunner-v5.4.6-Figma-starter.zip
 design/goblin-states.png
 design/masters/bat.svg

@@ -1,29 +1,29 @@
 # Drawing MazeRunner characters in Figma
 
-You can replace one character at a time. For your first handoff, send a transparent PNG of one character and a link to its editable Figma frame. No coding is needed.
+The designer can replace one character at a time. A first handoff consists of a transparent PNG and a link to its editable Figma frame. No programming is required.
 
 ![The default monster roster](Roster.png)
 
-## Find your starting point
+## Starting files
 
-Start with the [full designer brief](../03-Graphics-Design.md#figma-brief-for-a-complete-redraw) or [download the starter pack](../design/MazeRunner-v5.4.6-Figma-starter.zip) and open **OPEN-FIRST.html**. Keep the editable originals under **Characters** and the three-state board under **Review**. Edit a duplicate of a character frame. Leave the review board alone.
+The [full designer brief](../03-Graphics-Design.md#figma-brief-for-a-complete-redraw) covers screens and characters. The [starter pack](../design/MazeRunner-v5.4.6-Figma-starter.zip) opens through **OPEN-FIRST.html** after extraction. The designer keeps masters under **Characters**, places the three-state board under **Review** and edits a duplicate of the selected character.
 
-From a checkout, drag a file from **design/masters** into a blank Figma Design page. Each SVG is one complete 20 × 20 frame. The original PNGs in **art/PNG** show the expected colors. You can also try **MazeRunner-Monsters.fig** if your editor accepts it. That offline copy was generated from the original geometry. The game can read it, but a round trip through Figma Desktop has not been verified.
+In a checkout, each SVG in **design/masters** provides a 20 × 20 drawing that the designer can drag into Figma. **art/PNG** contains the matching color references. The game can read the generated **MazeRunner-Monsters.fig** sample with the optional reader enabled. A Figma Desktop save and reopen cycle remains unverified.
 
-## Draw a replacement goblin
+## Goblin replacement
 
-1. Select the outer goblin frame and duplicate it on a working page. Call the new frame **goblin**. Keep only one of each named master in a .fig file submitted to the game.
-2. In the Design panel set W and H to **20**. Keep the background transparent by removing the frame fill. A dark backdrop for review belongs outside the exported frame.
-3. Zoom to 1600% or higher. Turn on the pixel grid. Use filled rectangles with whole-number X, Y, W and H. For a single pixel use a 1 × 1 rectangle. Turn off strokes, corner rounding, shadows, gradients, blur and partial opacity.
-4. Start with the silhouette. The goblin's bottom painted pixels belong on row 18, leaving one transparent row below the feet. Balance the painted area around the middle of the frame. Preview a horizontally flipped duplicate to check that the creature stays centered.
-5. Group the eye rectangles together as **Eyes**. Set their fill to **#FFD43B**. Use **#FFD46E** for decorative yellow. The game recolors the first yellow when the monster changes state. Keep it out of clothing, jewelry and trim.
-6. Preview the sprite at actual size on black and medium gray. It must still look different from the other nine monsters when you hide the colors. Check the ears, horns or other defining feature at this size.
-7. Select the **outer frame**. In Export, choose **PNG**, **1×**, and export **goblin.png**. Use sRGB. Check that the PNG is 20 × 20 with transparent corners. Exporting the painted shapes alone can crop the frame.
-8. Send the single PNG, a link to its editable Figma frame and a short note describing the change. Keep screenshots, review boards and alternate versions in a separate folder. No need to draw additional eye colors or status symbols.
+1. The designer duplicates the goblin master on a working page and names the frame **goblin**. Each name appears only once in a submitted .fig file.
+2. The outer frame measures **20 × 20** with no fill. A dark review background stays outside the frame.
+3. At 1600% zoom or higher, the designer aligns opaque rectangles to the pixel grid. X, Y, W and H are whole numbers. One square measures 1 × 1. The drawing excludes strokes, rounding, shadows, gradients, blur and partial opacity.
+4. The lowest painted squares belong on row 18, leaving one blank row below the feet. A mirrored copy helps the designer check centering.
+5. The **Eyes** group uses **#FFD43B**. The game recolors these squares as the monster changes state. Permanent yellow trim uses **#FFD46E**.
+6. The designer checks the silhouette at actual size on black and medium gray. The ears should distinguish the goblin even when all ten characters appear in one color.
+7. The designer exports the **outer frame** as **goblin.png** in sRGB at **1×**. The result should be a transparent 20 × 20 PNG.
+8. The developer receives the PNG, the editable frame link and a brief change note. Screenshots and alternatives stay in separate folders. The game supplies the eye changes and status marks.
 
 ## Frame names and placement
 
-Count rows from 0 at the top to 19 at the bottom. The last painted row is the lowest row containing any visible square. A floating character still needs a consistent position inside its frame.
+Rows run from 0 at the top to 19 at the bottom. The last painted row is the lowest row containing a visible square. Floating characters also need consistent placement.
 
 | Frame name | Last painted row | Empty rows below | Recognition cue |
 |---|---:|---:|---|
@@ -42,7 +42,7 @@ Count rows from 0 at the top to 19 at the bottom. The last painted row is the lo
 
 ## Color swatches
 
-Create local Figma paint styles from these sRGB values or sample the matching master. The two yellow entries have deliberately different jobs.
+The designer can create local paint styles from these sRGB values or sample the matching master. The two yellow entries serve different purposes.
 
 | Material | Hex | Material | Hex |
 |---|---|---|---|
@@ -58,16 +58,16 @@ Create local Figma paint styles from these sRGB values or sample the matching ma
 
 ## Optional SVG handoff
 
-Use this route if the developer needs editable shapes with material names. Keep the names from the master and include the **id** attribute in SVG export settings. A group called **material-T** means brown. To turn the tunic blue, change the fill to **#3066DE** and rename that group **material-B**. A lowercase letter can refer to a different color. Keep all changing eye pixels in **Eyes**.
+SVG preserves editable shapes with material names. The designer keeps the master’s group names and includes layer IDs at export. A brown tunic belongs to **material-T**. A blue replacement needs the fill **#3066DE** and the group name **material-B**. Capitalization matters. All changing eye pixels belong in **Eyes**.
 
-When a name and fill disagree, preview follows the layer name and gives a warning. Release validation rejects the mismatch. If you want the visible fill alone to determine color, send a 1× PNG. Send one format per character in each folder.
+When a name and fill disagree, preview follows the name and reports a warning. Strict validation rejects the mismatch. A 1× PNG uses the visible fill alone. Each test folder contains one format per character.
 
-Keep rectangular frame clips simple. Masks, rounded shapes, complex clips, diagonal outlines, effects and CSS styling are unsupported. Use PNG if the SVG export changes the appearance.
+Only simple rectangular frame clips are supported. PNG is the fallback for masks, rounded shapes, complex clips, diagonal outlines, effects or CSS styling.
 
 ## How it appears in play
 
 ![State and color reference](Cast.png)
 
-The game draws the amber bar, red chevron and temporary scan diamond in addition to the eye colors. Leave them out of the master. The alternate roster under **art/Alternate** is a preview reference. Its original drawings have different bottom rows. Use the table above for new work.
+The game draws the amber bar, red chevron and temporary scan diamond separately. The master excludes these marks. The historical roster under **art/Alternate** has different bottom rows. The placement table applies to new work.
 
-For a local .fig handoff, send ten uniquely named transparent monster frames together in one sRGB document. Inside the frames use plain groups and disjoint, fully opaque, square-corner rectangles on whole pixels. Keep review copies under other names. Direct import requires a build with the optional reader. The PNG route covers individual edits as well as a full cast.
+A local .fig handoff contains ten uniquely named, transparent monster frames in one sRGB document. Each frame uses plain groups and separate, fully opaque, square-corner rectangles on whole pixels. Review copies need different names. The optional reader accepts the full set. PNG supports both individual edits and a complete cast.

@@ -69,8 +69,8 @@
     },
     {
       "path": ".github/README.md",
-      "bytes": 8487,
-      "sha256": "3298dcc462d6b74a51658f10ba3c4383327af30ad3aa529ca07c50c5adbdaab9"
+      "bytes": 8571,
+      "sha256": "7265455abf2046510388b311fab5ef6a9f2b121fb865810f24950a230e3e685e"
     },
     {
       "path": ".github/workflows/art.yml",
@@ -89,23 +89,23 @@
     },
     {
       "path": "01-SourceCode-Deepdive-and- Explanation.md",
-      "bytes": 96982,
-      "sha256": "e77b49daf9321b62ad61c5e0bc2d28ed7b3277aa894580efc6401947f7931d3b"
+      "bytes": 97106,
+      "sha256": "2b8f852d128acb7e109f4005c0f0872163d964bb955ae4847d589bca3390ff22"
     },
     {
       "path": "02-AI-Design-Deepdive.md",
-      "bytes": 56461,
-      "sha256": "9c85b59e1a2ab77db418bb16507c92506aafd1423f577540c62b7101b77b5c4b"
+      "bytes": 56466,
+      "sha256": "0444d6b8cd0b6c54524ccd8fdf3238f70d5ff49dd8bd0b07c93e8f6932892184"
     },
     {
       "path": "03-Graphics-Design.md",
-      "bytes": 61188,
-      "sha256": "6801a62d2f9843d356534ebb4d3dd5f37cb78e19fc8c0eb189457d85875b8baa"
+      "bytes": 55420,
+      "sha256": "dc339b2dcb80743f9bb771163cfdcd080a65134df4607ff52b1c29e5f242ca48"
     },
     {
       "path": "04-Build-Test-and-Reproduce.md",
-      "bytes": 69747,
-      "sha256": "d326162561a85bea4c25a1d2bfb6ce10973dbe1f08077918e5be6606e232960e"
+      "bytes": 69943,
+      "sha256": "8ede6b1ebcb1eaccdd87c9da49a5c21338bf71701e3b8e67d264e8d0698f0084"
     },
     {
       "path": "CMakeLists.txt",
@@ -319,8 +319,8 @@
     },
     {
       "path": "art/README.md",
-      "bytes": 5906,
-      "sha256": "e3586fe56889ec983cebd169aa5ba02d2b7fea0efc4608a2d63219fbc992e635"
+      "bytes": 5103,
+      "sha256": "6e313b37decc5546293ed93cca0ab7319a32c57df48dbc061ff71f7706717ea4"
     },
     {
       "path": "art/Roster.png",
@@ -460,7 +460,7 @@
     {
       "path": "artifacts/results/documentation-audit.json",
       "bytes": 1613,
-      "sha256": "a09a0d4a49a1832f0eb1b0146a5ddc4faae6fcc45c379c21d88f77513a38eac9"
+      "sha256": "799188c7b94af5ff8898a49dcbd813e9ca433463868de4ccfc0bb79433369efe"
     },
     {
       "path": "artifacts/results/documentation-coverage.json",
@@ -704,23 +704,13 @@
     },
     {
       "path": "assets/sprites/README.md",
-      "bytes": 351,
-      "sha256": "a3172fcdec79f4c09b4fa60ea3c0de55b6e925a243cfde91941e4340101e433b"
-    },
-    {
-      "path": "design/MazeRunner-v5.4.4-Figma-starter.zip",
-      "bytes": 19311,
-      "sha256": "57b389280f2091d047f433ca545367fb5a52e327ae6bceff442a0a8723be6290"
-    },
-    {
-      "path": "design/MazeRunner-v5.4.5-Figma-starter.zip",
-      "bytes": 236183,
-      "sha256": "d88c326874061b1f4ef7e05865ddd15ee1fac853586923729a20bbc7253524bd"
+      "bytes": 444,
+      "sha256": "715f529a81d6400fa6cfac8c1b2546d28f9ea4540e76000834a9644646c07dd9"
     },
     {
       "path": "design/MazeRunner-v5.4.6-Figma-starter.zip",
-      "bytes": 498766,
-      "sha256": "f8845e222862277042f94e73407f428203325610f72df5e0815a9aad46803c37"
+      "bytes": 496306,
+      "sha256": "224296e7f14f51f866eb01ee58a6c8d8063c47a5c069332458e4569f494165c5"
     },
     {
       "path": "design/goblin-states.png",
@@ -819,8 +809,8 @@
     },
     {
       "path": "scripts/devkit-files.txt",
-      "bytes": 7265,
-      "sha256": "5217e27d8ccf8b48cca297902de170e0b2b0fcad2ca81ebab2d9da8a1377b27c"
+      "bytes": 7179,
+      "sha256": "907174f871367cc33ae10df6655de7c028695fda09752eb8f048014dd0158ea0"
     },
     {
       "path": "scripts/import_art.py",
