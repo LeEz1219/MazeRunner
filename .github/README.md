@@ -1,5 +1,7 @@
 # MazeRunner V5.4.6
 
+**[Download MazeRunner.html](https://github.com/LeEz1219/MazeRunner/raw/refs/heads/main/web/MazeRunner.html)** · Players can save the single file and open it offline in a modern browser with WebAssembly support. Keyboard and touch controls work without an installation or a server. The [browser build guide](https://github.com/LeEz1219/MazeRunner/blob/main/web/README.md) covers the source and tests.
+
 MazeRunner is a C++17 maze game with an in-game setup screen, pixel-art characters, raised gray walls on a black background, and a headless simulator for repeatable AI experiments. The player can move manually or enable the automatic solver while roaming monsters and an adaptive director respond to movement.
 
 ![MazeRunner setup screen](../artifacts/screenshots/setup.png)

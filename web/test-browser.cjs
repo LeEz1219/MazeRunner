@@ -36,6 +36,14 @@ async function screen(browser, touch) {
   await click('new');
   await visible('setup');
   await shot('setup');
+  assert.equal(await page.inputValue('#width'),touch?'21':'31');
+  assert.equal(await page.inputValue('#height'),touch?'31':'21');
+  if (touch) {
+    await click('enter');
+    await wait('hint','right');
+    await shot('portrait');
+    await click('pauseBtn'); await click('change');
+  }
   await click('more');
   assert.equal(await get('count'),'6');
   await click('less');
@@ -58,6 +66,10 @@ async function screen(browser, touch) {
   if (touch) await click('pauseBtn'); else await key('Escape');
   await visible('result'); await wait('outcome','paused');
   await shot('pause');
+  assert.match(await get('record'),/1 step$/);
+  const paused = await get('record');
+  await page.waitForTimeout(300);
+  assert.equal(await get('record'),paused);
   if (touch) await click('resume'); else await key('Escape');
   await page.locator('#result').waitFor({state:'hidden'});
   if (touch) await click('auto'); else await key('g');
@@ -78,6 +90,17 @@ async function screen(browser, touch) {
   await click('enter'); await click('auto');
   await wait('outcome','escaped'); await shot('win');
   await click('quit'); await visible('titleScreen');
+  if (!touch) {
+    await click('new');
+    await set('width',33); await set('height',33); await click('enter');
+    await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
+    await wait('outcome','paused'); await click('resume');
+    await page.keyboard.down('ArrowRight');
+    await page.waitForTimeout(300);
+    await page.keyboard.up('ArrowRight');
+    await click('pauseBtn'); await click('quit');
+    await visible('titleScreen');
+  }
   assert.deepEqual(errors,[]);
   await context.close();
   console.log(touch?'Touch':'Keyboard','PASS: offline startup, options, movement, zoom, pause, auto-solve, retry, capture, escape');

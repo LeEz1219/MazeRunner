@@ -608,6 +608,12 @@ class Board {
     ArrowUp:'Up', ArrowDown:'Down', ArrowLeft:'Left', ArrowRight:'Right'};
   const sizes = [33,63,101];
   const board = new Board($('board'));
+  const touchLayout = matchMedia('(pointer:coarse), (max-width:850px)');
+  // Use the same cell count with a taller initial layout on portrait phones.
+  // Never change an active maze, even if the device rotates.
+  if (matchMedia('(max-width:600px) and (orientation:portrait)').matches) {
+    $('width').value=21; $('height').value=31;
+  }
   let mode = 'titleScreen', core, level = 1, count = 5, config;
   let held = null, last = 0, remainder = 0, raf = 0, steps = 0, muted = false, audio;
   const text = (id, value) => { if ($(id).textContent !== value) $(id).textContent = value; };
@@ -768,7 +774,7 @@ class Board {
       if (f[p]===1) hunt++;
       if (f[p]===2) search++;
     }
-    const touch = matchMedia('(pointer:coarse), (max-width:850px)').matches;
+    const touch = touchLayout.matches;
     text('hint',!f[8] ? (touch?'Move right to start':'Move right to start · D or →') :
       auto ? (f[12]?'Auto-solve · '+f[11]+'% progress':'Auto-solve · Route blocked') :
       f[13] ? hunt+' hunting · '+search+' searching' : 'Reach the green gate');
@@ -787,7 +793,9 @@ class Board {
       if (f[p+1]===f[2]) tile = 1 + f[p]%10;
     portrait('portrait',tile,result===2?1:0);
     text('outcome',['Paused','Escaped!','Caught!'][result]);
-    text('record',time(f[5])+' · '+(f[6]+f[7])+' steps'+(f[7]?' · Assisted':''));
+    const total = f[6]+f[7];
+    const elapsed = time(f[5])+'.'+String(Math.floor(f[5]/10)%100).padStart(2,'0');
+    text('record',elapsed+' · '+total+(total===1?' step':' steps')+(f[7]?' · Assisted':''));
     text('replaySeed','Seed '+config.seed+' · '+labels[config.level]+' · '+f[0]+' × '+f[1]);
     $('resume').hidden = !!result;
     $('again').classList.toggle('gold',!!result);
