@@ -1,0 +1,41 @@
+name: Browser game
+on:
+  push:
+    paths: ['web/**', 'src/**', '.github/workflows/browser.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Verify the distributed file with networking disabled
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          node web/test-browser.cjs web/MazeRunner.html
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: Browser-screens
+          path: build/web/screens
+          retention-days: 5
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Install compiler
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends emscripten
+      - name: Compile and test the WebAssembly game
+        run: bash web/build.sh
+      - name: Verify the rebuilt game with networking disabled
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          node web/test-browser.cjs build/web/MazeRunner.html
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: MazeRunner-browser
+          path: build/web/MazeRunner.html
+          if-no-files-found: error
