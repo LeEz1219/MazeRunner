@@ -1,0 +1,22 @@
+name: Browser game
+on:
+  push:
+    paths: ['web/**', 'src/**', '.github/workflows/browser.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Install compiler
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends emscripten
+      - name: Compile and test the WebAssembly game
+        run: bash web/build.sh --core-only
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MazeRunner-browser
+          path: build/web/core.js
+          if-no-files-found: error
