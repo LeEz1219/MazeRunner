@@ -210,7 +210,8 @@ function setupMenu($, launch) {
   form.onpointerdown=e=>{down=e.target.id;paint();};
   window.addEventListener('pointerup',()=>{if(down){down='';paint();}});
   form.onpointercancel=()=>{down='';paint();};
-  form.onfocusin=form.onfocusout=paint;
+  form.addEventListener('focusin',paint);
+  form.addEventListener('focusout',paint);
   document.addEventListener('selectionchange',paint);
   $('how').onclick=()=>{
     previousSeed=$('seed').value;
@@ -232,5 +233,6 @@ function setupMenu($, launch) {
   window.addEventListener('resize',refresh);
   refresh();
   $('enter').focus({preventScroll:true});
+  paint();
   return {refresh};
 }

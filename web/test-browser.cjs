@@ -35,7 +35,7 @@ async function checkUbuntuMenu(page, screenshot) {
     return different / (native.length/4);
   },images);
   console.log('Ubuntu setup pixel difference', (100*mismatch).toFixed(4)+'%');
-  assert(mismatch<=.01,'More than 1% of setup pixels differ from the Ubuntu menu');
+  assert(mismatch<=.0001,'More than 0.01% of setup pixels differ from the Ubuntu menu');
 }
 
 async function screen(browser, touch) {
