@@ -23,10 +23,20 @@ monsters = re.findall(r'"[^"]+",\s*(\w+)_SPRITE,',read('../src/graphics/Sprites.
 sprites = [art[name] for name in ['KNIGHT',*monsters,'EXIT']]
 if len(sprites)!=12 or any(len(sprite)!=20 for sprite in sprites):
     raise ValueError('Expected a knight, ten monsters and the exit, each 20x20')
-style = read('style.css').replace('%%NIGHT%%',data('night.webp')).replace('%%FONT%%',data('pixel.woff'))
+style = read('style.css').replace('%%FONT%%',data('pixel.woff'))
+# Package the same font rows and control rectangles used by the native UI.
+font = {ch:[int(row) for row in rows.split(',') if row] for ch, rows in
+        re.findall(r"case '(.)':return \{([^}]*)\}",read('../src/ui/Font.cpp'))}
+desktop = read('../src/ui/UiState.cpp').split('if(screen==Screen::Playing)',1)[0]
+boxes = {name:[int(n) for n in rect.split(',')] for name,rect in
+         re.findall(r'\{Control::(\w+),\{([0-9,]+)\}',desktop)}
+if len(boxes)!=17 or len(font)<45:
+    raise ValueError('The native setup layout or font has changed. Check the browser adapter.')
+menu = dict(font=font, boxes=boxes)
 page = read('shell.html')
 for slot,text in {
-    '/*STYLE*/':style, '<!--LOGO-->':read('logo.svg'),
+    '/*STYLE*/':style, '/*DATA*/':json.dumps(menu,separators=(',',':')),
+    '/*SETUP*/':inline_script('setup.js'),
     '/*SPRITES*/':json.dumps(sprites,separators=(',',':')),
     '/*BOARD*/':inline_script('board.js'), '/*GAME*/':inline_script('game.js'),
     '/*CORE*/':inline_script('../build/web/core.js')
