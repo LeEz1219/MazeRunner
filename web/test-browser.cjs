@@ -45,7 +45,8 @@ async function checkUbuntu(page, screenshot, name) {
   const regions = {
     setup:[[0,0,1280,960]],
     hud:[[32,23,200,56],[32,899,1240,940],[60,140,1220,175]],
-    pause:[[370,290,915,425]]
+    pause:[[370,290,915,425]],
+    result:[[370,290,915,377],[380,520,910,755]]
   }[name];
   const mismatch = await compare(page,reference,screenshot,regions);
   console.log('Ubuntu '+name+' pixel differences',mismatch.map(v=>(100*v).toFixed(4)+'%'));
@@ -137,8 +138,7 @@ async function screen(browser, touch) {
   if (touch) {
     await click('enter'); await started();
     const {x,y,width,height} = await page.locator('#board').boundingBox();
-    // The native HUD is centered vertically in tall viewports. Keep the
-    // sample between its two bars, even when the canvas fills the phone.
+    // Sample the maze center, excluding the empty margins on tall displays.
     const half = Math.min(.2*height,.25*width);
     const center = [x,y+height/2-half,x+width,y+height/2+half].map(Math.round);
     await checkPlayfield(page,await shot('portrait'),center);
@@ -208,9 +208,12 @@ async function screen(browser, touch) {
   await click('again'); await started();
   await click('pauseBtn'); await click('change');
   for(let i=0;i<10;i++) await click('less');
+  if (!touch) await page.setViewportSize({width:1280,height:960});
   await set('width',11); await set('height',11);
   await click('enter'); await started(); await click('auto');
-  await wait('outcome','escaped'); await shot('win');
+  await wait('outcome','escaped');
+  const win = await shot('win');
+  if (!touch) await checkUbuntu(page,win,'result');
   if (touch) await quit(); else await click('change');
   if (!touch) {
     await set('width',33); await set('height',33); await click('enter'); await started();
@@ -223,7 +226,7 @@ async function screen(browser, touch) {
   }
   assert.deepEqual(errors,[]);
   await context.close();
-  console.log(touch?'Touch':'Keyboard','PASS: offline startup, options, movement, zoom, pause, auto-solve, retry, capture, escape');
+  console.log(touch?'Touch':'Keyboard','PASS: offline startup, options, movement, zoom, pause, auto-solve, play again, capture, escape');
 }
 (async()=>{
   const browser = await chromium.launch({
