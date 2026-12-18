@@ -7,7 +7,6 @@
   const directions = {Up:[-1,0], Down:[1,0], Left:[0,-1], Right:[0,1]};
   const moves = {KeyW:'Up', KeyS:'Down', KeyA:'Left', KeyD:'Right',
     ArrowUp:'Up', ArrowDown:'Down', ArrowLeft:'Left', ArrowRight:'Right'};
-  const sizes = [33,63,101];
   const board = new Board($('board'));
   const touchLayout = matchMedia('(pointer:coarse), (max-width:850px)');
   // Use the same cell count with a taller initial layout on portrait phones.
@@ -15,7 +14,7 @@
   if (matchMedia('(max-width:600px) and (orientation:portrait)').matches) {
     $('width').value=21; $('height').value=31;
   }
-  let mode = 'titleScreen', core, level = 1, count = 5, config;
+  let mode = 'setup', core, level = 1, config;
   let held = null, last = 0, remainder = 0, raf = 0, steps = 0, muted = false, audio;
   const text = (id, value) => { if ($(id).textContent !== value) $(id).textContent = value; };
 
@@ -66,61 +65,28 @@
     $(id).replaceChildren(copy);
   }
   portrait('hero',0); portrait('door',11); portrait('villain',1,1);
-  for (let i = 0;i < 34;i++) {
-    const spark = document.createElement('i');
-    spark.style.cssText = 'left:' + Math.random()*99 + '%;top:' + (18+Math.random()*90) +
-      '%;--offset:-' + Math.random()*12 + 's;--duration:' + (4+7*Math.random())+'s';
-    $('sparks').append(spark);
-  }
-
   function show(screen) {
     release();
     cancelAnimationFrame(raf);
     mode = screen;
     if ($('result').open) $('result').close();
-    for (const id of ['titleScreen','setup','game']) $(id).hidden = id !== mode;
-    $('tools').hidden = $('night').hidden = $('sparks').hidden = mode === 'game';
-    if (mode==='setup') $('setup').scrollTop = 0;
+    $('setup').hidden = mode !== 'setup';
+    $('game').hidden = mode !== 'game';
+    if (mode==='setup') {
+      $('setup').scrollTop = 0;
+      setup.refresh();
+      $('enter').focus({preventScroll:true});
+    }
   }
-  $('new').onclick = () => show('setup');
-  $('back').onclick = () => show('titleScreen');
-  $('how').onclick = () => $('instructions').showModal();
-  $('closeGuide').onclick = $('gotIt').onclick = () => $('instructions').close();
-  $('quit').onclick = () => show('titleScreen');
-  $('change').onclick = () => show('setup');
-  $('reload').onclick = () => location.reload();
-  function select(group,index) {
-    list('#'+group+' button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
-  }
-  list('#levels button').forEach((el,i)=>el.onclick = () => { level=i; select('levels',level); });
-  list('#sizes button').forEach((el,i)=>el.onclick = () => {
-    $('width').value = $('height').value = sizes[i];
-    select('sizes',i);
-  });
-  function updateSize() {
-    select('sizes',$('width').value===$('height').value?sizes.indexOf(+$('width').value):-1);
-  }
-  $('width').oninput = $('height').oninput = updateSize;
-  function roster(delta) {
-    count = Math.max(0,Math.min(10,count+delta));
-    $('count').value = count;
-    $('less').disabled = count===0;
-    $('more').disabled = count===10;
-    $('roster').replaceChildren();
-    for (let i=1;i<=count;i++) $('roster').append(spriteCanvas(i));
-    if (!count) text('roster','Free roam');
-  }
-  $('less').onclick = () => roster(-1);
-  $('more').onclick = () => roster(1);
-  roster(0);
-  $('config').onsubmit = e => {
-    e.preventDefault();
-    const w = +$('width').value | 1, h = +$('height').value | 1;
-    $('width').value = w; $('height').value = h; updateSize();
+  const setup = setupMenu($, (w,h,count,difficulty) => {
+    level = difficulty;
     const seed = $('seed').value === '' ? crypto.getRandomValues(new Uint32Array(1))[0] : +$('seed').value;
     config = { w,h,count,level,seed };
     start();
-  };
+  });
+  $('quit').onclick = () => show('setup');
+  $('change').onclick = () => { $('seed').value = ''; show('setup'); };
+  $('reload').onclick = () => location.reload();
   function start() {
     show('game');
     try {
@@ -138,7 +104,7 @@
       raf = requestAnimationFrame(step);
     } catch (err) {
       console.error(err);
-      show('titleScreen');
+      show('setup');
       text('failure','The maze could not start. The file needs a current browser with WebAssembly and JavaScript enabled. A smaller maze uses less memory.');
       $('error').showModal();
     }
@@ -250,10 +216,6 @@
   window.addEventListener('keydown',e=>{
     if (e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')) return;
     const k=e.code;
-    if (mode==='titleScreen' && k==='Enter' && e.target===document.body) {
-      e.preventDefault(); if(!e.repeat) show('setup'); return;
-    }
-    if (mode==='setup' && k==='Escape') { show('titleScreen'); return; }
     if (mode!=='game') return;
     const action = {KeyG:auto,Escape:()=>stop(),Home:()=>zoom(0),Equal:()=>zoom(1),
       NumpadAdd:()=>zoom(1),Minus:()=>zoom(-1),NumpadSubtract:()=>zoom(-1)}[k];
