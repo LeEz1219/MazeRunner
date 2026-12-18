@@ -5,14 +5,14 @@ html,body,main,.screen{position:absolute;inset:0;margin:0;overflow:hidden}
 body{background:#050709;color:var(--paper);font-family:system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 button,input{font:inherit;color:inherit;touch-action:manipulation}
-button{display:inline-flex;align-items:center;justify-content:center;gap:.65em;background:#1a2a4c;border:2px solid var(--line);padding:0 .75em;min-height:44px;cursor:pointer;font:1.02rem var(--pixel);text-transform:uppercase;color:var(--paper);box-shadow:inset 0 -4px #0a1126}
+button{display:inline-flex;align-items:center;justify-content:center;gap:.65em;background:var(--panel);border:1px solid var(--line);padding:0 .75em;min-height:44px;cursor:pointer;font:1.02rem var(--pixel);text-transform:uppercase;color:var(--paper)}
 button:hover{filter:brightness(1.17);border-color:var(--gold)}
-button:focus-visible,input:focus-visible{outline:3px solid #8ff6ff;outline-offset:3px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 button:active,button.pressed{transform:translateY(2px);filter:brightness(.87)}
 button:disabled{opacity:.43;cursor:default;transform:none}
-button[aria-pressed="true"]{background:#42301e;color:#ffdb78;border-color:var(--gold);box-shadow:inset 0 -4px #271815}
+button[aria-pressed="true"]{background:#2b302b;border-color:var(--gold)}
 button svg,.timer svg{width:1.3em;height:1.3em;fill:currentColor;pointer-events:none}
-.square{width:46px;height:46px;padding:0;background:rgba(7,14,39,.9);border:2px solid #7288af;box-shadow:inset 0 -4px #060d23,0 0 0 3px #05091c;color:#f7edcf}
+.square{width:46px;height:46px;padding:0;background:var(--panel)}
 .square svg{width:24px;height:24px}
 #setup{overflow:auto;background:#050709}
 #config{position:relative;margin:auto;isolation:isolate}
@@ -34,40 +34,50 @@ small{color:var(--dim);font-size:.875rem}
 canvas{image-rendering:pixelated}
 .panel .action{font-size:1.2rem;min-height:56px}
 dialog.panel{max-height:92%;max-width:94%;overflow:auto}
-dialog::backdrop{background:#000521ad;backdrop-filter:blur(5px)}
+dialog::backdrop{background:#0009}
 .lesson{display:flex;gap:15px;align-items:center;margin:15px 0}
-.lesson p{font-size:1rem;line-height:1.45;color:#e0ebff;margin:0}
+.lesson p{font-size:1rem;line-height:1.45;color:var(--paper);margin:0}
 .lesson canvas{width:48px;display:block}
-.keys{padding:15px 0;border-top:2px solid #34476b;display:grid;grid-template-columns:auto auto;gap:8px 12px}
+.keys{padding:15px 0;border-top:2px solid var(--line);display:grid;grid-template-columns:auto auto;gap:8px 12px}
 .keys span{color:var(--dim)}
 .keys b{font:1rem ui-monospace,monospace;text-align:right}
+#game{background:#000;touch-action:none}
+#field{position:absolute;inset:0}
+#board{display:block;width:100%;height:100%}
 #result{text-align:center;width:min(410px,90vw)}
 #result .action{margin:6px auto}
-#portrait canvas{width:80px}
-#record{font:1.1rem ui-monospace,monospace}
-#replaySeed{color:var(--dim);font-size:1rem;user-select:text;-webkit-user-select:text}
-.plain{border:none;background:none;box-shadow:none;color:var(--dim);margin-top:6px}
-.plain:hover{color:var(--gold)}
-#game{background:radial-gradient(ellipse at center,#162444,#050a1a 84%);display:grid;grid-template-rows:auto minmax(0,1fr) auto;touch-action:none}
-#hud,#lower{display:flex;gap:clamp(12px,2vw,28px);align-items:center;background:#0c1730;padding:12px clamp(14px,2.5vw,40px)}
-#hud{border-bottom:2px solid #273a5e}
-#hud button{font-size:.95rem}
-#steps,#clockText{font:1.05rem var(--pixel);text-transform:uppercase}
-.timer{color:var(--gold);display:flex;gap:9px;align-items:center;min-width:92px}
-kbd{font:14px monospace;border:1px solid;padding:0 4px}
-#pressure{display:flex;align-items:center;gap:10px}
-#pressure span{font:.88rem var(--pixel);text-transform:uppercase}
+#result::backdrop{background:transparent}
+#record{color:var(--dim);font:1rem var(--pixel);text-transform:uppercase}
+#lower,#hud{display:none}
+#game.loading #field{position:absolute;inset:0}
+#game.loading :is(#hud,#lower){display:none}
+
+/* Native quads supply all visible desktop UI. The transparent controls
+   follow UiState's hit boxes for pointer, keyboard and assistive access. */
+body:not(.touch) #hud,body:not(.touch) #lower{display:block;position:absolute;inset:0;opacity:0;pointer-events:none}
+body:not(.touch) #lower button{display:none}
+body:not(.touch) #hud{z-index:1}
+body:not(.touch) #result{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;opacity:0}
+body:not(.touch) :is(#hud,#result) button{position:absolute;min-height:0;padding:0;margin:0;pointer-events:auto;transform:none}
+
+/* Touch controls stay outside the native playfield. */
+.touch #game{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.touch #field{position:relative;min-height:0}
+.touch #hud,.touch #lower{display:flex;align-items:center;gap:12px;background:var(--ink);padding:8px 12px}
+.touch #hud{border-bottom:1px solid var(--line)}
+.touch #hud button{font-size:.95rem}
+#steps,#clockText,#pressure{font:1rem var(--pixel);text-transform:uppercase}
+.timer,#pressure{display:flex;align-items:center;gap:6px}
+.timer,#hint{color:var(--gold)}
+#pressure span{font-size:.86rem}
 meter{width:clamp(50px,10vw,160px);height:18px}
 #auto{margin-left:auto}
-#field{min-height:0;overflow:hidden;position:relative;margin:4px}
-#board{display:block;width:100%;height:100%}
-#lower{border-top:2px solid #273a5e;justify-content:space-between}
-#info{display:flex;align-items:center;flex-wrap:wrap;gap:12px 22px}
-#hint{color:#ffdf83;font-size:1rem}
-#detail{font-family:monospace}
-.zoom{gap:6px}
-#fit{font:1rem var(--pixel);width:56px}
-#dpad{display:none;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,46px);gap:3px}
+.touch #lower{border-top:1px solid var(--line);justify-content:space-between;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+#info{display:flex;align-items:center;justify-content:center;text-align:center}
+#hint{font-size:.9rem}
+.zoom{gap:4px}
+#fit{font:1rem var(--pixel);width:50px}
+#dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,46px);gap:3px}
 #dpad button{padding:0;touch-action:none}
 [data-dir="Up"]{grid-area:1/2}
 [data-dir="Left"]{grid-area:2/1}
@@ -76,25 +86,21 @@ meter{width:clamp(50px,10vw,160px);height:18px}
 [data-dir="Left"] svg{transform:rotate(-90deg)}
 [data-dir="Right"] svg{transform:rotate(90deg)}
 [data-dir="Down"] svg{transform:rotate(180deg)}
-@media(pointer:coarse),(max-width:850px){
-  #dpad{display:grid} #lower{gap:6px;padding:8px 12px max(10px,env(safe-area-inset-bottom))}
-  #detail,#steps,kbd{display:none}#info{flex:1}
-  #hint{font-size:.9rem}#hud{gap:12px;padding:8px 14px}
-}
-@media(max-width:600px){
+@media(max-width:700px){
   .panel{padding:16px}.panel header{padding-bottom:12px}
   .square{width:42px;height:42px}
   #pressure{flex-direction:column;gap:2px}#pressure span{font-size:.72rem}
-  .timer{gap:5px;min-width:auto}#clockText,#hud button{font-size:.85rem}
-  #hud{gap:5px;padding:8px}#auto{padding:0 6px}
-  #lower{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:8px}
-  #info{grid-area:1/1/2/3;justify-content:center;text-align:center}
+  #clockText,.touch #hud button{font-size:.85rem}
+  .touch #hud{gap:5px;padding:8px}#auto{padding:0 6px}
+  .touch #steps{position:absolute;clip-path:inset(50%)}
+  .touch #lower{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:8px}
+  #info{grid-area:1/1/2/3}
   .zoom{gap:2px}#fit{width:46px}
   #dpad{grid-template-columns:repeat(3,min(14vw,58px))}
   .lesson p{font-size:.94rem}.keys b{font-size:.9rem}
 }
 @media(max-height:530px) and (orientation:landscape){
-  #hud,#lower{padding:4px 10px}#lower{min-height:48px}
+  .touch #hud,.touch #lower{padding:4px 10px}
   #dpad{grid-template-columns:repeat(3,43px);grid-template-rows:repeat(2,37px)}
   #dpad button{min-height:36px}
 }
