@@ -11,8 +11,6 @@
 <body>
 <svg width="0" height="0" class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
-  <symbol id="sound" viewBox="0 0 24 24"><path d="M1 9h4V7h2V5h2V3h3v18H9v-2H7v-2H5v-2H1zM14 8h2v2h2v4h-2v2h-2zM17 4h2v2h2v3h2v6h-2v3h-2v2h-2v-3h2v-3h1v-4h-1V7h-2z"/></symbol>
-  <symbol id="muted" viewBox="0 0 24 24"><path d="M1 9h4V7h2V5h2V3h3v18H9v-2H7v-2H5v-2H1zM14 8h3v2h3V8h3v3h-2v2h2v3h-3v-2h-3v2h-3v-3h2v-2h-2z"/></symbol>
   <symbol id="expand" viewBox="0 0 24 24"><path d="M2 2h8v3H5v5H2zM22 2v8h-3V5h-5V2zM2 22v-8h3v5h5v3zM22 22h-8v-3h5v-5h3z"/></symbol>
   <symbol id="shrink" viewBox="0 0 24 24"><path d="M10 10H2V7h5V2h3zM14 10V2h3v5h5v3zM10 14v8H7v-5H2v-3zM14 14h8v3h-5v5h-3z"/></symbol>
   <symbol id="cross" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20" fill="none" stroke="currentColor" stroke-width="4"/></symbol>
@@ -46,7 +44,7 @@
       <button id="more" type="button" aria-label="More monsters">+</button>
       <button id="enter" type="submit">Enter the maze</button>
       <button id="exit" type="button">Quit</button>
-      <button id="how" title="How to play, seed, sound and fullscreen" type="button">How to play and browser settings</button>
+      <button id="how" title="How to play, seed and fullscreen" type="button">How to play and browser settings</button>
       <output id="summary" class="visuallyHidden" aria-live="polite"></output>
     </form>
   </section>
@@ -55,12 +53,12 @@
       <div class="timer"><svg><use href="#clock"/></svg><span id="clockText">00:00</span></div>
       <div id="pressure"><span>Menace</span><meter min="0" max="100" value="0" low="26" high="76" optimum="0" id="meter" aria-label="Menace"></meter></div>
       <div id="steps">0 steps</div>
-      <button id="auto" aria-pressed="false">Auto-solve <kbd>G</kbd></button>
+      <button id="auto" aria-pressed="false">Auto-solve: Off</button>
       <button id="pauseBtn" class="square" aria-label="Pause game"><svg><use href="#pause"/></svg></button>
     </div>
-    <div id="field"><canvas id="board" aria-label="Maze with knight, monsters and glowing green exit"></canvas></div>
+    <div id="field"><canvas id="board" aria-label="Maze with knight, monsters and green exit"></canvas></div>
     <div id="lower">
-      <div id="info"><span id="hint" role="status"></span><small id="detail"></small></div>
+      <div id="info"><span id="hint" role="status"></span></div>
       <div id="dpad" aria-label="Movement pad">
         <button data-dir="Up" aria-label="Move up"><svg><use href="#direction"/></svg></button>
         <button data-dir="Left" aria-label="Move left"><svg><use href="#direction"/></svg></button>
@@ -81,8 +79,7 @@
     <form id="options">
       <div class="settings">
         <label>Seed <input type="number" id="seed" placeholder="Random" inputmode="numeric" min="0" max="4294967295"></label>
-  <nav aria-label="Display and audio" id="tools">
-    <button type="button" id="volume" aria-label="Mute sound" title="Mute sound" class="square"><svg><use href="#sound"/></svg></button>
+  <nav aria-label="Display" id="tools">
     <button type="button" id="full" aria-label="Enter fullscreen" title="Enter fullscreen" class="square"><svg><use href="#expand"/></svg></button>
   </nav>
       </div>
@@ -95,16 +92,15 @@
     <button id="return" class="action gold">Return to menu</button>
   </dialog>
   <dialog class="panel" id="result" aria-labelledby="outcome">
-    <div id="portrait"></div>
     <h2 id="outcome"></h2>
-    <p id="record"></p><p id="replaySeed"></p>
+    <p id="record"></p>
     <button id="resume" class="gold action">Resume</button>
-    <button id="again" class="action">Retry maze</button>
-    <button id="change" class="action">New maze</button>
-    <button id="quit" class="plain">Main menu</button>
+    <button id="again" class="gold action">Play again</button>
+    <button id="change" class="action">New game</button>
+    <button id="quit" class="action">Quit</button>
   </dialog>
   <dialog class="panel" id="error"><h2>Game unavailable</h2><p id="failure"></p><button class="action" id="reload">Reload</button></dialog>
-  <noscript>This game needs JavaScript and WebAssembly. The HTML file runs directly in a modern browser.</noscript>
+  <noscript>This game needs JavaScript, WebAssembly and WebGL 2. The HTML file runs directly in a modern browser.</noscript>
 </main>
 <script>/*CORE*/</script>
 <script>
