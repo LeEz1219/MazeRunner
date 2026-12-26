@@ -18,49 +18,70 @@ void append_floor_rect(std::vector<Vertex>& vertices, float x0, float y0, float 
     append_quad(vertices, {x0,y0,height}, {x1,y0,height}, {x1,y1,height}, {x0,y1,height}, color);
 }
 
-/// Build raised gray masonry once. Exposed vertical faces and beveled caps have
-/// directional shading; hidden interior faces are omitted. Large maps omit small
-/// cap bevels to bound mesh memory while retaining real three-dimensional walls.
-std::vector<Vertex> build_wall_mesh(const Maze& maze) {
-    std::vector<Vertex> vertices;
-    const bool detailed = maze.terrain.grid.size() <= 15000;
-    // Count exposed faces first so the reservation matches the mesh instead of
-    // over-allocating by a third on maximum-size maps.
-    std::size_t quads = 0;
-    for (int u = 0; u < static_cast<int>(maze.terrain.grid.size()); ++u) {
-        if (maze.terrain.grid[u] != WALL) continue;
-        Point p = maze.terrain.point(u);
-        quads += detailed ? 5 : 1;
-        for (Point q : {Point{p.r-1,p.c}, Point{p.r+1,p.c}, Point{p.r,p.c-1}, Point{p.r,p.c+1}}) {
-            int v = maze.terrain.id(q);
-            quads += v < 0 || maze.terrain.walkable(v);
+/// Encode one RGBA texel per cell. The shader indexes the original 24x40 frames
+/// directly, so even a 501x501 maze needs less than 1 MiB of per-map GPU storage.
+std::vector<unsigned char> build_tile_map(const Maze& maze, bool themed_gate) {
+    const auto& map=maze.terrain;
+    const int count=static_cast<int>(map.grid.size());
+    std::vector<unsigned char> cells(4*count,0);
+    const auto object=[&](int u)->unsigned char& { return cells[4*u+2]; };
+    // Bits in the art pack are clockwise, unlike the simulation's adjacency array.
+    constexpr std::array<Point,4> edges{{{-1,0},{0,1},{1,0},{0,-1}}};
+    const auto variation=[](int u) {
+        std::uint32_t v=std::uint32_t(u+1)*0x9e3779b1u;
+        v=(v^(v>>16))*0x85ebca6bu;
+        return v^(v>>13);
+    };
+    for (int u=0;u<count;++u) {
+        const Point p=map.point(u);
+        const bool wall=map.grid[u]==WALL;
+        int mask=0;
+        for (int d=0;d<4;++d) {
+            const int neighbor=map.id({p.r+edges[d].r,p.c+edges[d].c});
+            const bool solid=neighbor>=0 && map.grid[neighbor]==WALL;
+            if (wall!=solid) mask|=1<<d;
+        }
+        cells[4*u]=static_cast<unsigned char>(mask);
+        cells[4*u+1]=static_cast<unsigned char>((wall?0:8)+(variation(u)&7));
+    }
+    // Object zero is unoccupied. The other indices are one plus the column
+    // in the last atlas row. Reserve space for the doorway and for each light.
+    if (themed_gate) object(map.exit_cell)=7;
+    const auto vacant=[&](int u, int radius) {
+        const Point p=map.point(u);
+        for (int r=p.r-radius;r<=p.r+radius;++r)
+            for (int c=p.c-radius;c<=p.c+radius;++c) {
+                const int v=map.id({r,c});
+                if (v>=0 && (object(v) || v==map.exit_cell || v==map.entrance)) return false;
+            }
+        return true;
+    };
+    for (int u=0;u<count;++u) {
+        const auto grain=variation(u);
+        if (map.grid[u]==WALL && (cells[4*u]&4) && (grain>>8)%5==0 && vacant(u,3))
+            object(u)=static_cast<unsigned char>(1+((grain>>4)&1));
+    }
+    for (int u=0;u<count;++u) {
+        const auto grain=variation(u);
+        if (map.grid[u]==WALL && !object(u) && (grain>>16)%8==0 && vacant(u,1))
+            object(u)=static_cast<unsigned char>(3+((grain>>5)&3));
+        // Keep the sheet's ornamental masonry sparse. A lamp or plant gets
+        // a plain stone behind it instead of a second overlapping ornament.
+        auto& row=cells[4*u+1];
+        if (row>=6 && row<8 && (object(u) || (grain>>24)%3))
+            row=static_cast<unsigned char>((grain>>12)%6);
+    }
+    // Bake a 5x5 relative light-source offset once, not a search per fragment.
+    // A 36-pixel glow reaches two rows down. Bit 5 selects the green gate glow.
+    for (int u=0;u<count;++u) {
+        if (object(u)!=1 && object(u)!=2 && object(u)!=7) continue;
+        const Point p=map.point(u);
+        for (int dr=-1;dr<=2;++dr) for (int dc=-1;dc<=1;++dc) {
+            const int v=map.id({p.r+dr,p.c+dc});
+            if (v>=0) cells[4*v+3]=static_cast<unsigned char>(1+(2-dr)*5+(2-dc)+(object(u)==7?32:0));
         }
     }
-    vertices.reserve(quads * 6);
-    for (int u = 0; u < static_cast<int>(maze.terrain.grid.size()); ++u) {
-        if (maze.terrain.grid[u] != WALL) continue;
-        Point p = maze.terrain.point(u);
-        float x = static_cast<float>(p.c), y = static_cast<float>(p.r);
-        // Coordinate hashing changes only stone coloration, never gameplay RNG.
-        std::uint32_t grain = std::uint32_t(u) * 2654435761u;
-        float value = 0.36f + float((grain >> 24) & 15u) * 0.004f;
-        RGB stone{value, value, value};
-        float bevel = detailed ? 0.035f : 0.0f;
-        float shoulder = WALL_HEIGHT - (detailed ? 0.045f : 0.0f);
-        append_floor_rect(vertices, x+bevel, y+bevel, x+1-bevel, y+1-bevel, WALL_HEIGHT, shade(stone,1.18f));
-        if (detailed) {
-            append_quad(vertices,{x,y,shoulder},{x+1,y,shoulder},{x+1-bevel,y+bevel,WALL_HEIGHT},{x+bevel,y+bevel,WALL_HEIGHT},shade(stone,1.42f));
-            append_quad(vertices,{x+1,y,shoulder},{x+1,y+1,shoulder},{x+1-bevel,y+1-bevel,WALL_HEIGHT},{x+1-bevel,y+bevel,WALL_HEIGHT},shade(stone,0.85f));
-            append_quad(vertices,{x+1,y+1,shoulder},{x,y+1,shoulder},{x+bevel,y+1-bevel,WALL_HEIGHT},{x+1-bevel,y+1-bevel,WALL_HEIGHT},shade(stone,0.78f));
-            append_quad(vertices,{x,y+1,shoulder},{x,y,shoulder},{x+bevel,y+bevel,WALL_HEIGHT},{x+bevel,y+1-bevel,WALL_HEIGHT},shade(stone,1.25f));
-        }
-        const auto exposed = [&](Point q) { int v=maze.terrain.id(q); return v<0 || maze.terrain.walkable(v); };
-        if (exposed({p.r-1,p.c})) append_quad(vertices,{x,y,0},{x+1,y,0},{x+1,y,shoulder},{x,y,shoulder},shade(stone,0.85f));
-        if (exposed({p.r+1,p.c})) append_quad(vertices,{x+1,y+1,0},{x,y+1,0},{x,y+1,shoulder},{x+1,y+1,shoulder},shade(stone,0.57f));
-        if (exposed({p.r,p.c-1})) append_quad(vertices,{x,y+1,0},{x,y,0},{x,y,shoulder},{x,y+1,shoulder},shade(stone,0.76f));
-        if (exposed({p.r,p.c+1})) append_quad(vertices,{x+1,y,0},{x+1,y+1,0},{x+1,y+1,shoulder},{x+1,y,shoulder},shade(stone,0.52f));
-    }
-    return vertices;
+    return cells;
 }
 
 /// Resolve a pixel's material. Hunting changes monster eyes from gold to red;
@@ -89,7 +110,7 @@ RGB sprite_color(char pixel, bool hunting, bool searching) {
 }
 
 /// Place a crisp, camera-facing sprite within its grid cell. Transparent pixels
-/// emit no geometry, so depth testing preserves proper gaps and wall occlusion.
+/// emit no geometry, so depth testing preserves proper gaps between overlapping sprites.
 void append_sprite(std::vector<Vertex>& vertices, Point cell, const PixelSprite& sprite,
                    bool mirror, bool hunting, float lift, bool searching) {
     constexpr float pixel_size = 0.044f;
@@ -141,28 +162,22 @@ std::array<float,16> scene_projection(const Maze& maze, int width, int height, f
              -center_x*sx,-center_y*sy,maze.terrain.rows*0.5f*VIEW_SIN*depth,1}};
 }
 
-/// Convert a wrapped hue to a fully saturated RGB color for the complete route.
-RGB hue_color(float hue) {
-    hue-=std::floor(hue);
-    float sector=hue*6.0f, f=sector-std::floor(sector);
-    switch (static_cast<int>(sector)) {
-        case 0:return {1,f,0}; case 1:return {1-f,1,0}; case 2:return {0,1,f};
-        case 3:return {0,1-f,1}; case 4:return {f,0,1}; default:return {1,0,1-f};
-    }
-}
-
-/// Render every segment of the current-to-exit route as a narrow luminous trail.
-/// An amber trail retains the existing warning that all snapshot routes are blocked.
-void append_route(std::vector<Vertex>& vertices, const Maze& maze) {
+/// Draw a luminous themed route, retaining amber for a blocked route. The
+/// final segment stops at the gate threshold so the doorway stays legible.
+void append_route(std::vector<Vertex>& vertices, const Maze& maze, RGB color, float pitch) {
     if (!maze.auto_solve) return;
-    RGB color=maze.overlay_avoids_monsters ? hue_color(float(maze.now%100000)/1000.0f*0.3f) : RGB{1,0.65f,0};
+    if (!maze.overlay_avoids_monsters) color={1,0.65f,0};
+    const float core=std::clamp(0.6f/pitch,0.07f,0.20f);
     for (std::size_t i=1;i<maze.solution_overlay.size();++i) {
         Point a=maze.solution_overlay[i-1], b=maze.solution_overlay[i];
+        const float length=maze.terrain.id(b)==maze.terrain.exit_cell ? 0.5f : 1.0f;
+        const float x=a.c+0.5f, y=a.r+0.5f;
+        const float end_x=x+length*(b.c-a.c),end_y=y+length*(b.r-a.r);
         for (int layer=0;layer<2;++layer) {
-            float half=layer ? 0.055f : 0.135f;
-            append_floor_rect(vertices,std::min(a.c,b.c)+0.5f-half,std::min(a.r,b.r)+0.5f-half,
-                              std::max(a.c,b.c)+0.5f+half,std::max(a.r,b.r)+0.5f+half,
-                              layer ? 0.014f : 0.008f,layer ? color : shade(color,0.22f));
+            const float half=layer ? core : core+0.07f;
+            append_floor_rect(vertices,std::min(x,end_x)-half,std::min(y,end_y)-half,
+                              std::max(x,end_x)+half,std::max(y,end_y)+half,
+                              layer ? 0.014f : 0.008f,layer ? color : shade(color,0.28f));
         }
     }
 }

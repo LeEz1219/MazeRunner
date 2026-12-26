@@ -2,32 +2,41 @@
 
 [Download MazeRunner.html](https://github.com/LeEz1219/MazeRunner/raw/refs/heads/main/web/MazeRunner.html)
 
-The player saves the HTML file, opens it in a current browser with JavaScript, WebAssembly and WebGL 2 enabled, and selects **Enter the Maze** or presses Enter. The file opens directly on the same setup menu as the Ubuntu game. Only this file is needed. A mail attachment preview or a GitHub source preview may display text instead of running the game. In that case the player downloads the file first and opens it in a browser.
+Save the file and open it in a browser with JavaScript, WebAssembly and WebGL 2 enabled. The game runs offline from that single file. If GitHub or a mail preview shows source code, open the saved file directly in the browser.
 
-The first successful move starts the clock and releases the monsters. The knight enters at the left edge and escapes through the green gate near the bottom right. The maze has raised gray walls and black corridors. A blue ring identifies the knight. An amber bar marks a searching monster and a red chevron marks a hunting monster. Moving around a corner can break line of sight. Standing still lets scent decay, although nearby monsters can still find the knight.
+## Start a run
+
+Press Enter on the opening screen to play **Moonkeep** on Medium with a **33 × 33** maze and **six monsters**. For a quiet practice run, set Monsters to zero. Move right from the entrance on the left. The first successful step or enabling auto-solve starts the clock and releases the monsters. Reach the green gate near the bottom right without touching a monster.
+
+Version 5.5.0 includes **Moonkeep**, **Neon Eclipse**, **Sakura Moon**, **Frostwatch**, **Ember Crown** and **Sunken Keep**. Choose a theme below the menu. On smaller screens, tap the theme name to open the list or use the adjacent arrows. Each theme has its own setup artwork, maze, lighting and controls. Switching themes preserves the difficulty, maze size, monster count and seed. The browser remembers the theme when local storage is available. If storage is blocked, you can still switch themes until you close or reload the page.
+
+Choose **33 × 33**, **63 × 63** or **101 × 101**, or select **Custom** for a rectangle. Each side accepts 5 to 501 cells. Even numbers round up. Set the count from 0 to 10 monsters. Small custom mazes can have fewer available spawn cells. Very large mazes can take longer to generate and solve.
 
 | Action | Keyboard and mouse | On-screen control |
 | --- | --- | --- |
 | Move one cell or hold to repeat | WASD or arrow keys | Direction pad on touch and narrow screens |
 | Toggle automatic movement | G | Auto-solve |
 | Pause or resume | Esc | Pause or Resume |
-| Zoom around the knight | Wheel or + and − | + and − on touch screens |
-| Fit the whole maze | Home | Fit on touch screens |
-| Start another run with the same settings | Enter on the results screen | Play Again |
+| Zoom around the knight | Wheel or + and − | + and − on compact screens |
+| Fit the whole maze | Home | Fit on compact screens |
+| Start another run with the same settings | Enter on the results screen | Play again |
+| Return to setup | Select a button with Tab and Enter | New game while paused or Change setup after a run |
 
-The initial maze has 31 columns and 21 rows on all devices, with five monsters on Medium. Small, Standard and Large select 33 × 33, 63 × 63 and 101 × 101. Custom dimensions run from 5 to 501 cells per side and even numbers round up. Large maps benefit from zoom. The browser may take longer to generate or solve the largest custom mazes. Zero monsters allows practice. A very small maze may have fewer free spawn cells than the selected count.
+Hold a second direction before a corner. Your knight keeps moving along the open corridor and turns when the new direction becomes available. Release a key to return control to a direction you still hold. Losing focus pauses the run and clears held input. Resume explicitly when you return.
 
-**How to Play** in the setup summary opens the browser controls for fullscreen and a custom seed. The F1 key opens the same panel. **Quit** leaves the game inactive until the player closes the tab or selects **Return to Menu**.
+An amber bar marks a search and a chevron marks a hunt. Breaking line of sight and pausing in a safe spot can help you lose a pursuer. Nearby monsters may still find you. The solver can wait or backtrack. A route highlighted in amber may lead through a monster.
 
-The optional seed accepts an integer from 0 to 4294967295. A blank field draws a fresh seed for each new game. An explicit seed stays in effect for Play Again until the player clears the field. Matching dimensions, difficulty, count, seed and browser build reproduce the same layout and spawns. Different C++ standard libraries can shuffle differently, so a desktop run may differ.
+Select **How to play** or press F1 on the setup screen to choose a seed or toggle fullscreen where supported. **Q** outside an edit field or **Quit** stops play. Close the tab or choose **Return to menu**.
+
+The optional seed accepts an integer from 0 to 4294967295. Leave it blank for a fresh seed on every run. A fixed seed stays active for Play again until cleared. Matching dimensions, difficulty, count, seed and browser build reproduce the same layout and spawns across themes. A native build with a different C++ standard library can shuffle differently.
 
 ## Implementation
 
-The browser build compiles the existing C++17 generator, simulation, Director, individual monster decisions and solver to WebAssembly. The input adapter in [bridge.cpp](bridge.cpp) calls the same Maze methods as the desktop application. Elapsed foreground milliseconds advance the simulation. Switching tabs or losing focus pauses play, and resuming discards time spent away. The solver can wait or backtrack. Its colored route changes as the knight moves. Amber indicates that every current route is occupied.
+[bridge.cpp](bridge.cpp) connects the browser to the C++17 maze generator, simulation, Director, individual monster decisions and solver compiled to WebAssembly. [game.js](game.js) tracks physical keys and pointers and forwards foreground time in increments of at most 250 ms per animation frame. Resuming discards the time spent away.
 
-The browser draws the maze with the original [Renderer](../src/graphics/Renderer.cpp) and [geometry](../src/graphics/Geometry.cpp). The same C++ code sets wall shading, the black background, camera projection, route colors, sprites and monster cues. The desktop browser layout also uses [UiRenderer](../src/ui/UiRenderer.cpp) for the HUD, pause and results. [board.js](board.js) places accessible controls over the native widget rectangles. Touch and narrow screens keep the same playfield renderer with controls outside the maze.
+The browser shares the native [Renderer](../src/graphics/Renderer.cpp), [geometry](../src/graphics/Geometry.cpp) and [themes](../src/graphics/Themes.cpp). The build adapts shader version and precision declarations for WebGL 2. In a desktop browser, [UiRenderer](../src/ui/UiRenderer.cpp) paints the HUD, pause and results, with [board.js](board.js) placing accessible controls over native widget rectangles. Touch and narrow screens use compact controls around the same playfield.
 
-The [setup screen](setup.js) uses the native pixel font, control positions and sprite artwork from the desktop sources. Narrow screens stack the same controls vertically. The build adapts the GLSL version and precision declarations for WebGL 2. The desktop shader bodies and game sources stay unchanged. The CLI, terminal logging and runtime art imports remain desktop features. To change the monsters, the developer regenerates the desktop sprite header through the [art pipeline](../art/README.md) and rebuilds the HTML.
+The [setup screen](setup.js) uses HTML controls and the menu artwork in [tilesets.json](../art/Themes/tilesets.json). The order of the themes matches the C++ theme index. The CLI, terminal logging and runtime art imports remain desktop features. Follow the [art pipeline](../art/README.md) to regenerate the embedded sprites after changing the monsters, then rebuild the HTML.
 
 ## Building and testing
 
@@ -46,6 +55,6 @@ npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56
 node web/test-browser.cjs build/web/MazeRunner.html
 ```
 
-The tests run the file directly in Chromium with networking disabled, using keyboard and emulated touch input. They compare the 1280 × 960 [setup screen](../artifacts/screenshots/setup.png), fixed [HUD and wall regions](../artifacts/screenshots/hud.png) and the [pause](../artifacts/screenshots/pause.png) and [results](../artifacts/screenshots/result.png) panels against Ubuntu screenshots. Separate checks verify neutral stone and black corridors on desktop and touch screens without assuming a particular maze layout. The default executable is `/usr/bin/google-chrome`. The environment variable `CHROME_BIN` selects a different Chromium executable.
+The [core tests](test-core.cjs) check all presets and difficulties, verify that a fixed seed produces identical terrain, spawns and early solver decisions under all six themes, and exercise held input. The [browser tests](test-browser.cjs) run the local file in offline Chromium with keyboard and emulated touch input. They check setup, theme switching, storage fallback, rendered maze pixels, held movement, zoom, pause, auto-solve, replay, capture and escape. Screenshots go to `build/web/screens/`. Set `CHROME_BIN` to use a Chromium executable other than `/usr/bin/google-chrome`.
 
 After validation, the maintainer copies the rebuilt file to `web/MazeRunner.html` and commits it with the source changes. [The browser workflow](../.github/workflows/browser.yml) independently exercises the committed download and a fresh build. The bundled font comes from the native UI glyphs. The optional `python3 web/lettering.py` command regenerates it with FontTools after a glyph change.

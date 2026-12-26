@@ -39,22 +39,22 @@ struct Offscreen {
     ~Offscreen(){eglMakeCurrent(display,nullptr,nullptr,nullptr);eglDestroyContext(display,context);eglDestroySurface(display,surface);eglTerminate(display);}
 };
 inline Maze showcase(){
-    Maze m(13,19,42,nullptr);m.terrain.grid[m.terrain.entrance]=PATH;m.terrain.grid[m.terrain.exit_cell]=EXIT;
-    for(int r:{1,5,9,11})for(int c=1;c<=17;++c)m.terrain.grid[m.terrain.id({r,c})]=PATH;
-    for(int c:{1,5,9,13,17})for(int r=1;r<=11;++r)m.terrain.grid[m.terrain.id({r,c})]=PATH;
-    for(int c=5;c<=9;++c)m.terrain.grid[m.terrain.id({3,c})]=PATH;
-    for(int c=9;c<=17;++c)m.terrain.grid[m.terrain.id({7,c})]=PATH;
-    m.rebuild_graph();m.player=m.terrain.id({5,5});
-    for(Point p:std::vector<Point>{{5,9},{5,13},{9,13}}){Monster x;x.id=int(m.monsters.size());x.cell=m.terrain.id(p);x.next_move=NEVER;x.state=MonsterState::Hunting;m.monsters.push_back(x);}
+    Maze m(31,33,42,nullptr);m.terrain.grid[m.terrain.entrance]=PATH;m.terrain.grid[m.terrain.exit_cell]=EXIT;
+    for(int r=1;r<30;r+=4)for(int c=1;c<=31;++c)m.terrain.grid[m.terrain.id({r,c})]=PATH;
+    for(int c=1;c<=31;c+=4)for(int r=1;r<=29;++r)m.terrain.grid[m.terrain.id({r,c})]=PATH;
+    for(int c=13;c<=17;++c)m.terrain.grid[m.terrain.id({11,c})]=PATH;
+    for(int c=17;c<=25;++c)m.terrain.grid[m.terrain.id({15,c})]=PATH;
+    m.rebuild_graph();m.player=m.terrain.id({13,13});
+    for(Point p:std::vector<Point>{{13,17},{13,21},{17,21}}){Monster x;x.id=int(m.monsters.size());x.cell=m.terrain.id(p);x.next_move=NEVER;x.state=MonsterState::Hunting;m.monsters.push_back(x);}
     m.set_auto_solve(true);m.now=250;return m;
 }
 inline Maze monster_gallery(){
-    Maze m(9,15,42,nullptr);m.terrain.grid[m.terrain.entrance]=PATH;m.terrain.grid[m.terrain.exit_cell]=EXIT;
-    for(int r:{1,3,5,7})for(int c=1;c<=13;++c)m.terrain.grid[m.terrain.id({r,c})]=PATH;
-    for(int c:{1,3,5,7,9,11,13})for(int r=1;r<=7;++r)m.terrain.grid[m.terrain.id({r,c})]=PATH;
-    m.rebuild_graph();m.player=m.terrain.id({7,7});
+    Maze m(31,31,42,nullptr);m.terrain.grid[m.terrain.entrance]=PATH;m.terrain.grid[m.terrain.exit_cell]=EXIT;
+    for(int r=1;r<=29;r+=2)for(int c=1;c<=29;++c)m.terrain.grid[m.terrain.id({r,c})]=PATH;
+    for(int c=1;c<=29;c+=2)for(int r=1;r<=29;++r)m.terrain.grid[m.terrain.id({r,c})]=PATH;
+    m.rebuild_graph();m.player=m.terrain.id({15,15});
     for(int i=0;i<MAX_MONSTERS;++i){
-        Monster x;x.id=i;x.cell=m.terrain.id({i<5?3:5,3+2*(i%5)});x.next_move=NEVER;
+        Monster x;x.id=i;x.cell=m.terrain.id({i<5?11:17,7+4*(i%5)});
         x.state=MonsterState::Hunting;m.monsters.push_back(x);
     }
     m.now=250;return m;

@@ -114,7 +114,9 @@ void Maze::update_director() {
     }
     bool escaped_area = (*terrain.exit_distances)[player] <= director.relief_exit_distance - 6 ||
                         terrain.manhattan(player, director.relief_anchor) >= 6;
-    bool exit_route_open = !auto_solve || (!guide_distances.empty() && guide_distances[player] != INF_DISTANCE);
+    // Use the most recent solver observation. A frame may have refreshed the display
+    // between the last automatic action and this director tick.
+    const bool exit_route_open = !auto_solve || route_open_at_action;
     if (!confined && escaped_area && exit_route_open) {
         if (director.recovered_since == NEVER) director.recovered_since = now;
     } else director.recovered_since = NEVER;

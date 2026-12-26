@@ -21,8 +21,16 @@ Millis earliest_arrival(const Forecast& forecast, std::size_t monster, int cell)
 double visit_heat(const VisitMemory& visit, Millis now);
 
 struct RoutePlanner {
+    // A plan touches a few hundred cells. The grid-sized arrays map each one to a dense
+    // memo, so parents that reach the same cell share its safety check and revisit cost.
+    struct CellMemo {
+        int action_depth = -1, candidate_depth = -1, candidate = 0;
+        bool allowed = false;
+        double danger = 0, repeat_cost = 0, heat_cost = 0;
+    };
     std::vector<int> beam_index;
     std::vector<std::uint32_t> beam_seen;
+    std::vector<CellMemo> beam_cells;
     std::uint32_t beam_epoch = 0;
     bool evaluate_action(const MazeGraph& terrain, const Forecast& forecast, int cell, int depth, bool conservative,
                          double& risk) const;

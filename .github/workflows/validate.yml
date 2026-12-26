@@ -4,6 +4,8 @@ on:
     paths:
       - 'CMakeLists.txt'
       - 'src/**'
+      - 'web/**'
+      - '.github/workflows/browser.yml'
       - 'art/**'
       - 'design/**'
       - 'assets/**'
@@ -34,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Verify the committed developer kit
-        run: python3 scripts/verify_package.py
+        run: python3 scripts/package_devkit.py --check
       - name: Install graphics development packages
         run: sudo apt-get update && sudo apt-get install -y ninja-build libglfw3-dev libglew-dev libgl-dev libegl1-mesa-dev libpng-dev libexpat1-dev libgl1-mesa-dri
       - name: Build desktop and headless targets and run CTest

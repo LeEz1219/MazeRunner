@@ -1,10 +1,11 @@
 #include "Tests.hpp"
 
 void test_bounded_wait_and_committed_retreat(){
-    std::ostringstream log;Maze m(9,31,0,&log);
+    std::ostringstream log;Maze m(31,31,0,&log);
     for(int c=1;c<=29;++c)m.terrain.grid[m.terrain.id({1,c})]=PATH;
     for(int r=1;r<=7;++r){m.terrain.grid[m.terrain.id({r,5})]=PATH;m.terrain.grid[m.terrain.id({r,29})]=PATH;}
     for(int c=1;c<=9;++c)m.terrain.grid[m.terrain.id({7,c})]=PATH;
+    for(int r=8;r<=29;++r)m.terrain.grid[m.terrain.id({r,29})]=PATH;
     m.terrain.grid[m.terrain.entrance]=PATH;m.terrain.grid[m.terrain.exit_cell]=EXIT;m.rebuild_graph();m.reset_game();
     m.player=m.terrain.id({1,20});m.monsters={monster(0,m.terrain.id({1,23}),NEVER)};
     m.move_player(0,-1);int start=m.player;m.set_auto_solve(true);m.advance_to(560);
@@ -21,9 +22,10 @@ void test_bounded_wait_and_committed_retreat(){
 }
 
 void test_alternate_branch_backtracking(){
-    Maze m(9,31,0,nullptr);
+    Maze m(31,31,0,nullptr);
     for(int c=1;c<=29;++c){m.terrain.grid[m.terrain.id({1,c})]=PATH;m.terrain.grid[m.terrain.id({7,c})]=PATH;}
     for(int r=1;r<=7;++r){m.terrain.grid[m.terrain.id({r,1})]=PATH;m.terrain.grid[m.terrain.id({r,29})]=PATH;}
+    for(int r=8;r<=29;++r)m.terrain.grid[m.terrain.id({r,29})]=PATH;
     m.terrain.grid[m.terrain.entrance]=PATH;m.terrain.grid[m.terrain.exit_cell]=EXIT;m.rebuild_graph();m.player=m.terrain.id({1,15});
     m.monsters={monster(0,m.terrain.id({1,20}),NEVER)};m.set_auto_solve(true);
     m.advance_to(40);require(m.player==m.terrain.id({1,14}),"solver immediately backtracks to an available alternate branch");
@@ -79,16 +81,16 @@ void test_director_recovers_without_flicker(){
     for(int i=0;i<14;++i){m.advance_to(7800+i*200);m.move_player(1,0);}
     require(m.director_hint_width()==5,"sustained escape restores normal precision after minimum hold");
     for(const auto&x:m.monsters)require(x.hint.max_col-x.hint.min_col+1==5,"new movement uses restored normal hints");
-    auto tiny=open_maze(7,7);tiny.player=tiny.terrain.id({3,3});tiny.monsters={monster(0,tiny.terrain.id({1,1}),NEVER)};
-    tiny.move_player(0,1);oscillate(tiny,3900);tiny.advance_to(4000);tiny.move_player(0,-1);
-    const auto& h=tiny.monsters[0].hint;
-    require(h.min_row>=0&&h.min_col>=0&&h.max_row<tiny.terrain.rows&&h.max_col<tiny.terrain.cols,"expanded hints clip safely on small mazes");
-    require(h.contains(tiny.terrain.point(tiny.player)),"clipped broad hint includes player");
+    auto corner=open_maze(31,31);corner.player=corner.terrain.id({3,3});corner.monsters={monster(0,corner.terrain.id({1,1}),NEVER)};
+    corner.move_player(0,1);oscillate(corner,3900);corner.advance_to(4000);corner.move_player(0,-1);
+    const auto& h=corner.monsters[0].hint;
+    require(h.min_row>=0&&h.min_col>=0&&h.max_row<corner.terrain.rows&&h.max_col<corner.terrain.cols,"expanded hints clip safely near edges");
+    require(h.contains(corner.terrain.point(corner.player)),"clipped broad hint includes player");
 }
 
 void test_director_event_partition_and_stall_regressions(){
     for(unsigned seed:{2u,10u,12u,27u,58u,60u,78u,93u}){
-        Maze a(21,21,seed,nullptr),b(21,21,seed,nullptr);a.generate(5);b.generate(5);a.set_auto_solve(true);b.set_auto_solve(true);
+        Maze a(31,31,seed,nullptr),b(31,31,seed,nullptr);a.generate(5);b.generate(5);a.set_auto_solve(true);b.set_auto_solve(true);
         int last=a.player;Millis stationary=0,longest=0;
         for(Millis t=40;t<=60000&&a.outcome==Outcome::Playing;t+=40){
             a.advance_to(t);stationary=a.player==last?stationary+40:0;longest=std::max(longest,stationary);last=a.player;
@@ -120,5 +122,18 @@ void run_director() {
     test_director_precision_and_privacy();
     test_director_recovers_without_flicker();
     test_director_event_partition_and_stall_regressions();
+    // At 16 ms per frame, a frame can end between a monster turn and a director update.
+    auto replay = [](Millis frame) {
+        Maze m(31, 31, 242, nullptr, Difficulty::Medium);
+        m.generate(5);
+        m.set_auto_solve(true);
+        const Millis limit = 60000;
+        while (m.now < limit && m.outcome == Outcome::Playing)
+            m.advance_to(std::min(m.now + frame, limit));
+        return std::make_pair(snapshot(m), m.director_hint_width());
+    };
+    const auto reference = replay(60000);
+    for (Millis frame : {40, 16, 8, 1})
+        require(replay(frame) == reference, "render frequency must not change a seeded outcome");
     test_idle_player_gets_no_relief();
 }

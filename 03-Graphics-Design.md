@@ -1,20 +1,56 @@
-# MazeRunner v5.4.6 graphics design
+# MazeRunner V5.5.0 graphics design
 
-The [Figma brief](#figma-brief-for-a-complete-redraw) covers the screens, character drawings, export settings and final checklist.
+[Choose a theme](#choose-a-theme) · [Figma brief](#figma-brief-for-a-complete-redraw) · [Rendering](#1-existing-graphics-implementation) · [UI and HUD](#2-ui-structure-and-redesign-boundaries) · [Preview artwork](#preview-and-approve-artwork) · [Rebuild themes](#rebuild-the-theme-artwork)
 
-The [rendering reference](#1-existing-graphics-implementation) covers integration and testing. Section 8 distinguishes current features from proposed work.
+## Choose a theme
+
+MazeRunner V5.5.0 includes six sets of pixel art. **Moonkeep** is the default. Changing the theme updates the menu painting, walls, paths, lights, exit, route and HUD. It preserves the difficulty, dimensions and monster count. With the same seed, settings and build, switching themes leaves the maze and monster behavior unchanged.
+
+- **Desktop** — Use the arrows beside the theme name at the bottom of Setup, or press Left or Right when a number field is inactive. The selector wraps in both directions. Use Tab or Shift+Tab to focus controls and Enter or Space to activate them.
+- **Browser** — Use the theme buttons or the compact selector with previous and next arrows. When local storage is available, the browser remembers the theme under `mazerunner.theme`. The game also works with storage disabled. Choose **Custom** for separate width and height fields. **How to play** includes the seed setting.
+
+Start with **33 × 33, Medium, six monsters**. The 33, 63 and 101 square presets change only the dimensions. Custom sides accept 5–501 cells and round even values up. The monster count accepts 0–10. To switch themes after starting, pause and choose **New Game** or use **Change Setup** on the result screen.
+
+![Moonkeep setup showing the theme selector and run settings](artifacts/screenshots/setup.png)
+
+The first column opens each menu painting. The second opens its full tile sheet.
+
+| Theme and menu artwork | Walls and paths | Light and decoration | Exit | Clear route |
+|---|---|---|---|---|
+| [Moonkeep](art/Themes/moonkeep/menu.png) | [Violet stone · Slate floor](art/Themes/moonkeep/tiles.png) | Wall torch · Wild ivy | Castle gate | `#68C9FF` |
+| [Neon Eclipse](art/Themes/neon-eclipse/menu.png) | [Neon alloy · Light grid](art/Themes/neon-eclipse/tiles.png) | Power core · Circuitry | Warp gate | `#55FCFF` |
+| [Sakura Moon](art/Themes/sakura-moon/menu.png) | [Clay tiles · Cedar path](art/Themes/sakura-moon/tiles.png) | Lantern · Blossoms | Torii gate | `#FBDD95` |
+| [Frostwatch](art/Themes/frostwatch/menu.png) | [Glacial ice · Frozen lake](art/Themes/frostwatch/tiles.png) | Ice lamp · Crystals | Frost gate | `#FFDA80` |
+| [Ember Crown](art/Themes/ember-crown/menu.png) | [Basalt · Cinder path](art/Themes/ember-crown/tiles.png) | Brazier · Obsidian | Forge gate | `#FFCC5F` |
+| [Sunken Keep](art/Themes/sunken-keep/menu.png) | [Sea stone · Tidal floor](art/Themes/sunken-keep/tiles.png) | Moon pearl · Coral | Reef gate | `#63F9F1` |
+
+## Read the maze
+
+The knight has a ring in the theme’s accent color. Follow the green-lit gate to escape. Auto-solve draws the route in the color listed above when it avoids monsters. **Amber** signals a route that may cross an occupied cell. The line ends at the gate threshold so the doorway stays visible.
+
+| State | Eyes | Marker above the monster |
+|---|---|---|
+| Patrol | Gold | None |
+| Searching | Orange | Amber bar |
+| Hunting | Red | Upward chevron in the theme’s hunt color |
+
+The small amber **diamond** shows where a monster looked during a search. On High, it also marks a first sighting. The diamond ends at the scan deadline. A hunter keeps its chevron while the hunt continues.
+
+![State markers in the gameplay viewport](artifacts/screenshots/states.png)
 
 ## Figma brief for a complete redraw
 
 The designer creates the menus, controls, player, exit and ten monsters in Figma. A separate review board shows how walls, routes and markers look together. The developer implements the interface, movement and rendering.
 
-[Download the Figma starter pack](design/MazeRunner-v5.4.6-Figma-starter.zip) · [See the current setup](artifacts/screenshots/setup.png) · [See a chase](artifacts/screenshots/hud.png) · [Meet the cast](artifacts/screenshots/monsters.png)
+[Download the archived V5.4.6 Figma starter pack](design/MazeRunner-v5.4.6-Figma-starter.zip) · [See the current setup](artifacts/screenshots/setup.png) · [See a chase](artifacts/screenshots/hud.png) · [Meet the cast](artifacts/screenshots/monsters.png)
 
-### First export in V5.4.6
+The archive preserves the V5.4.6 layouts, captures and examples. Its character grids still apply. For V5.5.0 menus and terrain, use the [current screens](artifacts/screenshots/), [theme artwork](art/Themes/) and the measurements below. The archive’s menu copy and screen positions belong to the earlier release.
+
+### First character export
 
 **A single character change requires one transparent PNG and a link to its editable frame.** For a quick test, the designer drags `editable/goblin.svg` into Figma, changes the tunic to **#3066DE** and exports the outer frame as `goblin.png` at **1×**. The file should measure **20 × 20 pixels**. The developer can preview that goblin alongside the other eleven built-in drawings without rebuilding.
 
-The game loads local artwork at startup. The Figma link lets the developer inspect the design. The exported files supply the artwork that appears in play.
+The desktop game loads local character artwork at startup. The Figma link lets the developer inspect the design. The exported files supply the artwork that appears in play.
 
 | Scope | Designer deliverables | Developer preview |
 |---|---|---|
@@ -45,8 +81,8 @@ The full set contains **26 PNGs**. The developer loads only the twelve character
 1. The designer extracts the starter pack and opens **OPEN-FIRST.html** in a browser. The folders stay together so the guide can display its SVGs and game captures.
 2. The Figma file has six sections or pages named **Start**, **Components**, **Screens**, **Characters**, **World** and **Review**. Start lists the revision date, approvals and open questions.
 3. The color profile is **sRGB**. Locked references sit below the editable artwork. Layer names describe their purpose, such as **Start button**, **Difficulty selected** or **Eyes**.
-4. On Screens, the designer creates a **1000 × 760** frame and places `layouts/01-setup.svg` at X 0, Y 0 with the same dimensions. The guide stays locked underneath the components. Its letters are shapes, so editable text comes from `Screen-copy.txt`. Hiding the guide reveals any missing details.
-5. The ten layouts provide size and spacing references. The designer replaces **MAZE PREVIEW** with a playfield crop from `captures/hud.png` or an original maze drawing. The crop excludes the controls to prevent duplicates.
+4. On Screens, create a **1000 × 760** frame. Place a current desktop capture in it with its proportions locked. Crop any outer margins. Keep the reference on a locked layer below editable components.
+5. Where a playfield is needed, take the maze area from the [HUD capture](artifacts/screenshots/hud.png). Exclude its buttons and labels so they appear only once.
 
 ### A. Draw ten screen previews
 
@@ -54,59 +90,45 @@ The ten frames show different moments in one game. The designer duplicates frame
 
 | Frame and export name | What the player must be able to see |
 |---|---|
-| `01-setup` | Title and version, three difficulty cards with two short descriptions each, Small / Standard / Large presets, Width, Height and Monsters fields with minus and plus buttons, ten monster slots, run summary, knight, instructions, **Enter the Maze** and **Quit**. The defaults are Medium, width 31, height 21 and five monsters. None of the square presets is selected. |
-| `02-error` | A copy of Setup with **999** in Width, **WIDTH MUST BE BETWEEN 5 AND 501.** beside the field, **CHECK SETTINGS** in the summary and a disabled start button. |
-| `03-loading` | The knight centered above the two loading lines in `Screen-copy.txt`. No buttons or percentage appear during this brief wait. |
-| `04-ready` | Maze, knight, exit, **MOVE OR PRESS G TO START**, **AUTO-SOLVE: OFF**, **PAUSE** and bottom keyboard hints. The clock is still stopped. |
-| `05-playing` | Elapsed time, difficulty, steps, **NORMAL**, the M number, RADIO count and search area. Auto-solve is on, the normal route is visible and the alert area is empty. |
-| `06-search` | **5 SEARCH** in amber, a horizontal bar above each investigator and a separate amber diamond beside the creature looking down a passage. |
-| `07-hunt` | The [busy HUD](artifacts/screenshots/hud.png) shows **BACKSTAGE M57**, **RADIO 2**, **21X25**, **MEDIUM**, **12.4 S**, **114 STEPS**, **3 HUNT** and an amber route. A red chevron appears above each hunter. The controls board also shows **2 SEARCH** beside **3 HUNT**. |
-| `08-paused` | An opaque panel over the maze with **PAUSED**, **TAKE A BREATHER.**, **RESUME**, **NEW GAME** and **QUIT**. Resume has keyboard focus. The status remains visible and the two live play buttons disappear. |
-| `09-escaped` | The victory heading from `Screen-copy.txt`, elapsed seconds, steps, **PLAY AGAIN**, **CHANGE SETUP** and **QUIT**. Play Again has the strongest emphasis and keyboard focus. |
-| `10-caught` | The result layout with **CAUGHT!**, a different time and step count, and a heading that remains distinct in grayscale. |
-
-![Current Setup screen with difficulty cards, numeric fields, monster slots and summary](artifacts/screenshots/setup.png)
+| `01-setup` | Selected theme and landscape, difficulty, three presets, custom dimensions, monster count and roster, start and quit. Show the default 33 × 33 Medium run with six monsters. |
+| `02-error` | Enter 999 in Width. Show the field warning and disabled start control. See the [invalid form](artifacts/screenshots/setup-invalid.png). |
+| `03-loading` | Knight and the two loading lines. See [loading](artifacts/screenshots/loading.png). |
+| `04-ready` | Maze, knight, gate, MOVE OR PRESS G TO START, Auto-solve off, Pause and controls. The clock is stopped. |
+| `05-playing` | Time, steps, difficulty, director phase, menace, radio count and report area. Include the ordinary route. |
+| `06-search` | Search count, amber bars and a separate diamond beside an investigator looking down a passage. |
+| `07-hunt` | Hunt count, chevrons and an amber risk route. Show a mixed search and hunt example on the controls board. |
+| `08-paused` | [Paused panel](artifacts/screenshots/pause.png) with Resume focused, New Game and Quit. Remove the live buttons. |
+| `09-escaped` | YOU ESCAPED!, elapsed seconds, steps, Play Again focused, Change Setup and Quit. |
+| `10-caught` | CAUGHT! and the same result controls. Make the outcome clear in grayscale. |
 
 ### B. Build reusable controls and show how they change
 
-On **Components**, the designer creates each control once and reuses linked instances. The **controls** board on **Review** shows one example of each shared style per state, arranged in labeled rows.
+For each control show normal, hover, pressed, keyboard focus and disabled states where applicable. Keep the selected difficulty and preset distinct from keyboard focus. Include an empty field, selected digits, a validation error and monster counts of 0, 6 and 10. Check that **Neon Eclipse** fits the wide panel and **Frostwatch** fits the centered panel.
 
-| Row | What to draw side by side |
-|---|---|
-| Main and secondary buttons | **ENTER THE MAZE** and **QUIT** at rest, on hover, with keyboard focus and when pressed. The start button also has a disabled variant. All variants retain the same bounds. |
-| Difficulty cards and presets | Selected, unselected, hover and focus states. In one example **Medium is selected while High has keyboard focus**. An underline indicates selection and an outline indicates focus. |
-| Number fields and steppers | Normal, selected for replacement, typing, empty and invalid states, with separate minus and plus buttons. Test values include 5, 31, 501 and 999. Width 20 appears as 21 in the summary. |
-| Monster slots and messages | Examples with 0, 5 and 10 occupied slots. One shared area fits **HEIGHT MUST BE BETWEEN 5 AND 501.**, **MONSTERS MUST BE BETWEEN 0 AND 10.** and **COULD NOT CREATE MAZE. TRY A SMALLER SIZE.** individually. |
-| In-game controls and status | Auto-solve on and off, Pause, start prompt, NORMAL / RELIEF / BACKSTAGE and quiet, searching, hunting and mixed states. **M100**, **RADIO 123** and **10 SEARCH** test label width. Text accompanies each color. |
-| Color and type | Named swatches for surface, panel, text, muted text, focus, selection, success, warning and error. Heading, button, field, helper and HUD examples include font family, weight, size, line spacing, letter spacing and color. A long label appears at actual size. |
-
-**Start button.** The Setup button measures **500 × 56** at **X 50, Y 658**. The designer centers **ENTER THE MAZE** inside the component and creates variants for the other states. The full rectangle is clickable. A contrasting outline on the review board shows the click area, with a note that Enter starts loading when all three numbers are valid. The final screen omits the annotation. A moved button needs an updated click area.
-
-The table gives the current positions in Figma pixels. X starts at the left edge of the outer frame and Y starts at the top.
+The table uses desktop design pixels from the top left. The complete control definitions live in [SetupLayout](src/ui/UiState.hpp) and [UiState::widgets](src/ui/UiState.cpp).
 
 | Element | X, Y | Width × height |
 |---|---|---|
-| Low, Medium, High | 50, 158 · 272, 158 · 494, 158 | 206 × 116 each |
-| Run summary | 730, 158 | 220 × 556 |
-| Enter the Maze / Quit | 50, 658 · 568, 658 | 500 × 56 · 132 × 56 |
+| Right-hand panel for Moonkeep, Sakura Moon, Ember Crown and Sunken Keep | 510, 22 | 478 × 622 |
+| Neon Eclipse lower panel | 0, 332 | 1000 × 428 |
+| Frostwatch centered panel | 262, 219 | 476 × 535 |
+| Theme selector | 296, 688 | 408 × 48 |
 | Top status strip | 18, 16 | 964 × 62 |
 | Auto-solve / Pause | 560, 22 · 836, 22 | 260 × 48 · 130 × 48 |
 | Maze area at the design size | 0, 94 | 1000 × 608 |
 | Bottom hints | 18, 711 | 964 × 35 |
 | Pause / result panels | 284, 224 | 440 × 332 · 440 × 396 |
 
-During play, text and controls stay outside the maze. Pause and result panels intentionally cover part of it. The current font uses a small block alphabet. A proposed replacement includes the family name and a source link. Individual glyph drawings are necessary only for a custom pixel alphabet.
-
 ### C. Draw the knight, exit and ten creatures
 
-The characters in this version are small flat drawings that face the player. Each **master** is the one drawing the game uses. The designer paints the shading, shine, cloth, fur or stone markings directly into that drawing. One facing per character is enough. The game handles turning and hovering, and draws the blue player ring.
+The characters in this version are small flat drawings that face the player. Each **master** is the one drawing the game uses. The designer paints the shading, shine, cloth, fur or stone markings directly into that drawing. One facing per character is enough. The game handles turning and hovering, and draws the player ring in the theme’s accent color.
 
-![The knight, exit and ten monsters together in the game](artifacts/screenshots/monsters.png)
+![The knight and ten monsters in the arranged gallery](artifacts/screenshots/monsters.png)
 
 | Exact filename | What should still read at a tiny size |
 |---|---|
-| `knight.png` | A clear helmet and plume, with a distinct shield side. The game adds the blue ring. |
-| `exit.png` | A green doorway with an open center. The opening stays visible beside a gray wall. |
+| `knight.png` | A clear helmet and plume, with a distinct shield side. The game adds the ring in the theme’s accent color. |
+| `exit.png` | A green doorway with an open center. The opening stays visible beside each theme’s wall. |
 | `goblin.png` | Wide pointed ears and a compact body. |
 | `demon.png` | Two high horns and broad shoulders. The horn tips stand clear of the head. |
 | `wraith.png` | A hood and tapering, floating hem. Gaps separate the hanging edges. |
@@ -147,7 +169,7 @@ The characters in this version are small flat drawings that face the player. Eac
 | Red, dark red, green, dark green | `#F53036` · `#8C0F1F` · `#66C745` · `#2B6321` |
 | Purple, dark purple, cyan, dark cyan | `#B54AC4` · `#5C1C6E` · `#52BAD6` · `#245782` |
 
-The **cast** board places the knight and exit above ten monster rows. Columns show roaming, searching and hunting. The designer shows each drawing at **actual size** and **8×** on light and near-black backgrounds. A flipped copy reveals any sideways jump. Setup uses the same drawings in its monster slots.
+The **cast** board places the knight and exit above ten monster rows. Columns show roaming, searching and hunting. The designer shows each drawing at **actual size** and **8×** on light and near-black backgrounds. A flipped copy reveals any sideways jump. The monster previews on Setup use the same cast.
 
 ### SVG and local Figma handoffs
 
@@ -162,15 +184,9 @@ The **cast** board places the knight and exit above ten monster rows. Columns sh
 
 ### D. Show the maze, textures and markers
 
-![The game showing the different monster state cues](artifacts/screenshots/states.png)
+On the **world** board, place a straight corridor, a corner and a junction from one [tile sheet](art/Themes/). Show the north edge, raised wall lip and a wall light that extends into the passage. Use the [game view](artifacts/screenshots/game.png) to check the camera angle. Show both a full-board view and a zoomed detail.
 
-The **world** board shows the status symbols on separate layers. **Roaming** has no mark, **searching** has an amber bar and **hunting** has a red upward chevron. The bottom strip pairs the shapes with SEARCH and HUNT. The directional diamond sits beside the monster. The game draws these marks and eye changes, so the master PNG excludes the overlays. The [HUD capture](artifacts/screenshots/hud.png) illustrates spacing.
-
-The designer draws a short L-shaped wall beside a black passage in plan view and at the tilt in the [game screenshot](artifacts/screenshots/game.png). Swatches identify the top, bright rim and darker sides. The north edge is labeled. A smaller copy with simplified shading shows whether cracks could be mistaken for walkable passages.
-
-A second scene contains the knight, one monster and the exit. The blue player ring, normal route, amber risk route and scan diamond occupy independent layers. Four examples place the diamond above, below, left and right of the same creature.
-
-**If the assignment says “textures” or “models.”** In this version, character surface detail lives inside each 20 × 20 picture and walls use colored faces. The character files and world board cover that work. A proposed painted wall includes a **32 × 32** top tile, a side tile and a **3 × 3** repeat preview so seams are visible. A proposed 3D character includes front, side and back views at the same height on a common foot line, plus a three-quarter color view and material swatches. The designer should label these **Concept only**. A modeler can use the drawings to build the 3D object later. Neither extra is part of the 26-file handoff.
+Keep the ring, route, state marks and directional diamond on separate layers. Check that the knight remains distinct from the gate and that highlights on the terrain cannot be mistaken for an open route. For new terrain, deliver the [two source PNGs](#rebuild-the-theme-artwork) separately from the character handoff.
 
 ### E. Check sizes and deliver
 
@@ -198,21 +214,33 @@ The designer reviews the exported images with guides hidden.
 
 ## 1. Existing graphics implementation
 
-### Actual 3D walls and a fixed orthographic camera
+### Terrain artwork and camera
 
-Wall cells generate real three-dimensional triangles with height **0.38 grid units**. Exposed vertical faces and top caps use different gray brightness factors. Detailed maps add 0.035-cell inset bevels with a 0.045-cell shoulder drop. Faces between adjacent solid wall cells are omitted. Base stone color varies deterministically by cell-index hashing, so this cosmetic variation cannot alter maze generation or AI randomness. `build_wall_mesh` first counts the exposed faces so its vertex reservation matches the mesh exactly. V5.4.1 reserved by cell count, which over-allocated by about a third at 501×501.
+The desktop OpenGL 3.3 and browser WebGL 2 builds use the same [renderer](src/graphics/Renderer.cpp), [geometry](src/graphics/Geometry.cpp) and [shader bodies](src/graphics/Shaders.cpp). The compiler selects the GLSL version and precision declarations for the target. The game draws a single rectangle for the terrain. Two textures supply the selected sheet and the map of cell properties.
 
-The view is a fixed **25-degree orthographic tilt**. It exposes height while preserving familiar row/column directional controls. This is not a freely rotating perspective camera. The projection fits the complete map at 1×, preserves scale under aspect changes, and follows/clamps around the knight while zoomed. Zoom ranges from 1× to 64×. The world clears to black; there is no separate textured floor covering every corridor.
+[tilesets.json](art/Themes/tilesets.json) describes a **384 × 680** RGBA sheet per theme. Frames are **24 × 40**, arranged in 16 columns and 17 rows. The 24 × 24 playable cell starts at (0, 10) within each frame. The extra space accommodates raised walls and decorations that cross an edge.
 
-For grids above 15,000 total cells, the renderer omits small cap bevels while retaining top faces and exposed vertical walls. All three square presets are below that threshold; the maximum 501×501 case is not. This is a mesh-detail policy based on total area, not camera distance. There are no normal maps, shadow maps, physical lights, or physically based materials. The apparent illumination is authored RGB brightness on each face.
+| Zero-based row | Contents | Column |
+|---|---|---|
+| 0–7 | Eight wall variations | Exposed sides |
+| 8–15 | Eight floor variations | Adjacent walls |
+| 16 | Lights, wall details and exit | 0–1 lights, 2–5 details, 6 gate |
 
-### Pixel actors are billboards, not 3D character models
+For each cell, `build_tile_map` adds **1 north, 2 east, 4 south, 8 west** when the neighbor has a different material. Outside the map counts as floor. A wall open on the north and east uses column 3. Its six-pixel raised edge can overlap the floor immediately to its north. Cell indices select stable variations. Lights require a south-facing wall and space around them. Smaller details also keep clear of the entrance, gate and nearby fixtures.
 
-The knight, exit, and ten monsters use **20×20** material grids. [MonsterArt](src/graphics/MonsterArt.hpp) exposes [compiled defaults](src/graphics/EmbeddedSprites.hpp) or validated replacements. [Sprites.hpp](src/graphics/Sprites.hpp) keeps spawn order and hover flags stable. Every opaque pixel becomes one quad, or six triangle vertices. Dots emit no geometry. A camera-facing plane keeps the pixel image legible in the tilted world. This construction supports depth occlusion against walls without loading a texture or using alpha blending.
+The four bytes per cell encode column, row, object and a relative light offset. Object 0 means empty. Other values are one plus the object column. The light offset distinguishes a gate’s green glow from the local lamp color. The shader applies a radial glow over 36 artwork pixels before placing the object. This avoids a new light search at every pixel. At **501 × 501**, the per-maze texture occupies **1,004,004 bytes**. The selected atlas adds **1,044,480 bytes**, independent of board size.
 
-One pixel is 0.044 cells wide, giving a sprite a nominal 0.88-cell width. Sprites are horizontally mirrored after left/right movement. The knight has a brief step bob and a blue octagonal ground ring. Wraith, Bat, and Evil eye receive a small sinusoidal hover. **Eye pixels show monster state: gold while roaming, red while hunting, orange while searching.** These animations are visual offsets based on simulation time; they do not interpolate actor collision positions or introduce animated sprite frames.
+The camera uses a **25° orthographic tilt**. Fit shows the whole maze. Zoom follows the knight and clamps at the perimeter up to 64×. When the horizontal spacing falls below four framebuffer pixels per cell, the renderer uses average wall and floor colors and a bright exit. This keeps isolated highlights from breaking up a distant corridor. Zoom in to restore full tile detail.
 
-After the world pass the renderer projects a searching or hunting actor to screen space and draws an amber bar or red chevron with a dark edge. Its width is 5, 7 or 11 physical pixels according to projected cell size. Patrolling has no overhead mark. A searching investigator briefly draws an amber diamond 0.45 cells toward the inspected corridor arm. East and west scans also turn the sprite. The diamond disappears at the scan deadline. Its direction shows where the investigator looked. The amber route overlay separately indicates a potentially obstructed player route.
+### Actors and route
+
+[MonsterArt](src/graphics/MonsterArt.hpp) selects [compiled sprites](src/graphics/EmbeddedSprites.hpp) or validated replacements. [Sprites.hpp](src/graphics/Sprites.hpp) fixes spawn order and hover flags. The knight and monsters use camera-facing 20 × 20 grids. Opaque pixels each form a quad. A desktop exit override that differs from `EXIT_SPRITE` replaces the themed gate and its glow with one custom sprite. Loading a custom goblin alone leaves the themed gate in place.
+
+One actor pixel measures 0.044 cells. Horizontal movement can mirror the sprite. The knight bobs during a step, while the wraith, bat and evil eye hover. These offsets affect only the picture. The simulation still locates each actor in a grid cell.
+
+The route uses a dark strip under a narrower, brighter line. Its width adjusts to projected cell size and the final segment stops halfway into the last step. Actors and the route share a depth-tested batch over the terrain. The knight’s octagonal ring uses the theme’s action color.
+
+After the world pass the renderer projects a searching or hunting actor to screen space and draws an amber bar or hunt-colored chevron with a dark edge. Its width is 5, 7 or 11 physical pixels according to projected cell size. Patrolling has no overhead mark. A search scan or a first sighting on High draws an amber diamond 0.45 cells toward the selected direction. The screen-space pass keeps its radius between 2.5 and 6.5 physical pixels, including when the whole maze fits on screen. East and west scans also turn the sprite. The diamond disappears at the scan deadline. Its direction shows where the investigator looked. The amber route overlay separately indicates a potentially obstructed player route.
 
 | Spawn ID | Appearance | Sprite constant | Cosmetic hover |
 |---:|---|---|---|
@@ -227,13 +255,13 @@ After the world pass the renderer projects a searching or hunting actor to scree
 | 8 | Evil eye | `EVIL_EYE_SPRITE` | Yes |
 | 9 | Mushroom | `MUSHROOM_SPRITE` | No |
 
-![Arranged rendering fixture displaying all ten monsters, knight, and exit](artifacts/screenshots/monsters.png)
+![All ten monsters in an arranged rendering fixture](artifacts/screenshots/monsters.png)
 
-The arranged gallery places every appearance where it can be inspected; it is not a naturally generated gameplay encounter. The render test also removes each monster in turn and checks that its absence changes visible pixels, helping detect hidden or missing variants.
+The gallery places all ten appearances together for inspection. A render test removes each monster in turn and verifies that its absence changes visible pixels.
 
 ### Palette and batching
 
-The exact shared palette is below. Values are normalized RGB, not hexadecimal byte values. `E` is state-dependent; `.` is transparent. The same symbols are used in world art and setup illustrations.
+The table shows normalized RGB for character materials. `E` changes with state and `.` leaves the background visible. Theme-specific UI and world colors live in [Themes.cpp](src/graphics/Themes.cpp).
 
 | Symbol | RGB / behavior | Intended visual role |
 |---|---|---|
@@ -254,21 +282,19 @@ The exact shared palette is below. Values are normalized RGB, not hexadecimal by
 | `p` | 0.360, 0.110, 0.430 | Dark purple |
 | `C` | 0.320, 0.730, 0.840 | Cyan |
 | `D` | 0.140, 0.340, 0.510 | Dark cyan |
-| `E` | Roaming: 1.000, 0.830, 0.230; hunting: 1.000, 0.120, 0.080; searching: 1.000, 0.520, 0.100 | Monster eyes |
+| `E` | Roaming (1.000, 0.830, 0.230) · Hunting (1.000, 0.120, 0.080) · Searching (1.000, 0.520, 0.100) | Monster eyes |
 
-`Vertex` holds six floats: three position components and three color components. A static VAO/VBO contains maze walls. A second batch is regenerated for the route, exit, monsters, and knight. The UI has its own streaming batch. A normal gameplay frame therefore uses two world triangle draws plus one UI draw; setup needs only its UI batch. Buffer capacity can grow when a long full-map overlay requires more vertices than the initial reservation.
-
-The shared GLSL 3.30 shader multiplies a vertex by `viewProjection` and forwards RGB. The fragment shader writes opaque alpha. Depth testing is enabled for the world and disabled for UI. Blending, multisampling, and dithering are disabled for crisp opaque rendering. The route's “glow” consists of a broad dark strip and narrow bright strip at slightly different heights, not bloom or a lighting effect.
+The shader uses mode 0 for colored geometry, 1 for detailed terrain, 2 for native menu paintings and 3 for distant terrain. A separate screen-space batch draws state marks after the actor pass. This keeps the marks visible at fit zoom. Native Setup draws the painting before the text and controls. All texture sampling uses nearest neighbors.
 
 ## 2. UI structure and redesign boundaries
 
-The UI is custom immediate geometry over a **1000×760 logical canvas**. `UiTransform` uniformly fits and centers that canvas in the framebuffer. Cursor conversion first accounts for window-to-framebuffer DPI scaling, then reverses the same letterbox transform. This is why widget rectangles must remain shared between drawing and hit testing.
+### Desktop
 
-`UiState::widgets` defines control IDs, rectangles, labels, selected flags, and enabled flags. Pointer presses store the hit control; release activates only the same enabled control. Tab/Shift+Tab traverse enabled widgets. Numeric fields hold strings while being edited, validate independently, and support replacement, deletion, and bounded stepping. Invalid input disables Start. Pressing Enter in a numeric field first focuses Start; confirming again starts the game. Control+A marks a numeric value for replacement; the current code does not map macOS Command+A.
+[UiState](src/ui/UiState.cpp) lists controls in navigation order. A control’s rectangle drives both its painting and hit testing. [UiRenderer](src/ui/UiRenderer.cpp) draws the panels, character previews, icons, text and gameplay overlays. [UiTransform](src/ui/UiState.hpp) centers the 1000 × 760 logical canvas and converts pointer coordinates through the actual framebuffer scale. The playfield uses the available width between the status and hint strips.
 
-**Esc never quits.** It pauses and resumes play, and on the result screen it returns to setup. On the setup screen it leaves a numeric field (focusing Start) and otherwise does nothing; during loading it is ignored. Quitting is explicit, through Q or the QUIT button. V5.4.1 quit immediately on Esc from setup, even while a field was being edited.
+[InputHandler](src/app/InputHandler.cpp) routes Left and Right to the theme selector only on Setup outside a numeric field. In a field, Up and Down adjust the value, Enter or Esc returns focus to Start, and Q cannot accidentally quit. In play, WASD or the arrow keys move, G toggles auto-solve, Esc pauses, the wheel zooms and Home restores fit. Pausing, losing focus and toggling auto-solve clear held movement. Test the on-screen button as well as G so an old held key cannot move the knight after a toggle.
 
-The HUD shows difficulty, elapsed time and steps, plus the Director phase, menace (`M0`–`M100`), cumulative radio count and radio footprint in rows × columns. During withdrawal, `BACKSTAGE` takes the place of the normal or relief label. A widened footprint can remain visible during backstage. Nonzero SEARCH and HUNT counts can appear together. The bottom strip pairs the words with their two shapes. Before the first input it shows “MOVE OR PRESS G TO START”. The developer should keep the phase and radio labels legible at the smallest supported viewport.
+Desktop screen transitions follow this sequence.
 
 ```mermaid
 stateDiagram-v2
@@ -285,21 +311,25 @@ stateDiagram-v2
     Result --> Loading: Play again
 ```
 
-Generation runs on a worker that owns its captured configuration and creates only the CPU-side Maze. The loading screen is presented before that work starts. Once the future is ready, the main thread constructs the OpenGL renderer and installs both objects. Every GL object must be created and destroyed while its context remains current. A future designer change that loads GPU assets on the generation worker would violate the present threading model unless a deliberate shared-context strategy were added.
+Maze generation runs on a worker. The main thread presents Loading and creates the renderer with its GL context current when the maze is ready. Release textures, buffers and programs before destroying that context.
 
-The embedded bitmap font stores seven five-bit rows per glyph. Most labels uppercase their input. The version passes a case-preserving option and supplies lowercase `a`, `b` and `c` glyphs, for historical suffixes. The current version string is `V5.4.6`. An unsupported character renders as a question mark. Advance is six pixels times scale and text positions are manually chosen. Test new labels at narrow and high-DPI sizes and keep them clear of the HUD controls.
+### Browser
+
+The [HTML setup](web/shell.html), [setup behavior](web/setup.js) and [responsive styles](web/style.css) use the same theme order as the desktop. [Packaging](web/package.py) embeds the menu PNGs for offline use. [The game controller](web/game.js) passes the selection through [the WebAssembly bridge](web/bridge.cpp) before starting the run.
+
+[Board layout](web/board.js) scales the WebGL canvas by device pixel ratio. In a wide, fine-pointer browser the C++ UI draws the gameplay controls. HTML buttons follow their rectangles for pointer and keyboard input. On a coarse pointer or a window up to 699 CSS pixels wide, the compact layout puts visible HTML controls and a directional pad outside the playfield.
+
+### HUD during play
+
+![Status strip, gameplay area, auto-solve and pause buttons, and state legend](artifacts/screenshots/hud.png)
+
+Before movement, the full-size status strip shows the theme, difficulty and **MOVE OR PRESS G TO START**. During play it adds elapsed seconds, combined manual and automatic steps, the director phase or **BACKSTAGE**, menace (M), report count (RADIO) and the current area dimensions. Nonzero SEARCH and HUNT counts can appear together. Keep both labels clear of the Auto-solve and Pause buttons.
+
+The bottom strip pairs key reminders with the bar and chevron. Pause and result panels take over the live buttons while keeping the scene visible. The desktop [bitmap font](src/ui/Font.cpp) uses five columns, seven rows and a six-pixel advance before scaling. An unsupported character displays a question mark.
 
 ## 3. Technical reference for the full art pipeline
 
-The developer converts the approved Figma frames and PNGs into the values used by the game. These tables, masks and source edits are engineering tasks. The artist supplies the editable file and the exports listed in the brief.
-
-| Asset | Full integration materials (developer prepares numeric formats) | Developer integration point |
-|---|---|---|
-| Knight, exit and ten monsters | Transparent PNGs or supported SVGs. Optional offline .fig for all ten monsters. | Check the set with `--check-art`, preview locally with `--art` and regenerate the embedded defaults after approval. |
-| Stone cap, bevels and sides | Annotated tile drawing, neutral-color swatches and numeric material recipe in JSON or CSV | Apply the numbers in `build_wall_mesh` and `WALL_HEIGHT`. The mesh bakes colors into vertices. |
-| Setup, HUD and dialogs | Editable logical-size frames, button/field state variants and a table of bounds, colors, text scale and alignment | Translate bounds to `UiState::widgets`, text/panels to `UiRenderer`, then replay input and render tests. |
-| Bitmap font | 5×7 masters and seven row masks per character in a text or JSON table | Update `ui_glyph`; preserve the metrics used by the text measurement and drawing functions. |
-| Proposed painted textures, animation sheets or models | Dimensions, pivots, sampling and target states | The importer creates material cells. Texture atlases, font files and 3D models still require new rendering features. |
+The character importer reads individual masters. Menu and terrain images follow a separate build step. The screen previews describe layout and controls for the developer.
 
 ### Build the character masters
 
@@ -326,10 +356,10 @@ In Figma the designer selects each master frame, adds a **PNG / 1×** export set
 
 ### Preview and approve artwork
 
-The following examples assume a completed [Ubuntu desktop build](04-Build-Test-and-Reproduce.md#2-cmake-build-on-all-three-platforms). The developer runs them from the folder containing `CMakeLists.txt`. CMake places the executable under `build/cmake/bin` and direct GCC places it under `build`.
+The following examples assume a completed [Ubuntu desktop build](04-Build-Test-and-Reproduce.md). The developer runs them from the folder containing `CMakeLists.txt`. CMake places the executable under `build/cmake/bin` and direct GCC places it under `build`.
 
 ```bash
-game=./build/cmake/bin/mazerunnerV5.4.6
+game=./build/cmake/bin/mazerunnerV5.5.0
 "$game" --check-art art/PNG/goblin.png
 "$game" --art art/PNG/goblin.png --seed 42
 "$game" --check-art design/masters --strict
@@ -368,91 +398,71 @@ ctest --test-dir build/cmake --output-on-failure
 
 The developer can review the changed grids and compare screenshots using the same seed. A runtime override leaves the executable and approved masters untouched.
 
-### Specify stone and floor materials
+### Rebuild the theme artwork
 
-The world board includes one annotated orthographic cap, four exposed sides and a three-tile corner viewed with the game camera. A second frame shows the simplified large-map version at fit zoom. The base gray follows a repeatable formula. In the shipping recipe the unsigned hash of the cell index contributes a four-bit value $h$ and base gray is $0.36+0.004h$. The top cap uses 1.18 times that gray. Small-map bevels use directional multipliers. Hidden shared sides emit no quads. A recommendation to change the north bevel should therefore identify the correct face and numeric value; a single baked lighting bitmap cannot describe that edit.
+Edit the appropriate `menu.png` and `tiles.png` under [art/Themes](art/Themes/). Preserve the tile coordinates, transparent margins and hard edges. Each tile sheet supports up to 256 distinct RGBA values. Preserve the dimensions of the menu painting or update its width and height in [Themes.cpp](src/graphics/Themes.cpp). The native build quantizes the menu to 256 RGB colors. The browser embeds the original painting.
 
-```json
-{
-  "height_cells": 0.38, "bevel_inset_cells": 0.035, "shoulder_drop_cells": 0.045,
-  "detailed_max_board_cells": 15000,
-  "gray_base": 0.36, "grain_step": 0.004, "cap_multiplier": 1.18,
-  "bevel": {"north": 1.42, "east": 0.85, "south": 0.78, "west": 1.25},
-  "side": {"north": 0.85, "east": 0.52, "south": 0.57, "west": 0.76}
-}
+[embed_themes.py](scripts/embed_themes.py) stores repeated horizontal strips once in [ThemeData.hpp](src/graphics/ThemeData.hpp). Only the selected sheet is unpacked at runtime. The manifest controls the source file order. Keep it aligned with [Theme](src/graphics/Themes.hpp), the C++ palettes and browser selectors. When changing a color, check the runtime palette and CSS as well as the manifest.
+
+From the repository root, with Pillow installed, a configured CMake build and the [web build prerequisites](web/README.md) available, run the following commands.
+
+```bash
+python3 scripts/embed_themes.py
+python3 scripts/embed_themes.py --check
+cmake --build build/cmake --parallel 2
+bash web/build.sh
 ```
-
-This example records the current material. The developer can record proposed changes in `stone-style.json` using the annotated faces on the World board. The developer applies them in C++. For a future texture-loader proposal, a useful proof asset is a seamless 32×32 opaque sRGB PNG for the top, with separate side family, a 3×3 repeat preview and orientation labels. Those dimensions are a proposed design contract. Paint the tile edges to match, specify nearest-neighbor sampling, and decide with the renderer developer whether face tint multiplies the painted color. UVs, texture storage and sampler state are prerequisites for displaying it.
 
 ### Translate the interface and font into game data
 
 The developer derives the control table from the approved 1000 × 760 frames and the Controls board. Each row records the widget ID, parent screen, logical bounds, text scale, alignment and focus order. Drawn and clickable bounds must match in every state. Test cases cover the pre-move prompt, both outcomes, invalid input, the longest radio footprint, counters and version label.
 
-The developer should test the composition in an 800×600 minimum-size frame, a wide frame and a portrait frame. For a framebuffer of size $W,H$, UI scale is $s=\min(W/1000,H/760)$ and the content offset is $((W-1000s)/2,(H-760s)/2)$. The preview frames use centered, uniform scaling. At 1600×900, $s=900/760$ and the side margins are about 208 pixels each. The review also includes a 2× framebuffer preview of one button with the same logical hit target, plus a zoomed-out HUD over a 101×101 map. A HUD label that passes on a blank canvas may disappear over bright wall tops. [Setup](artifacts/screenshots/setup.png) · [Portrait](artifacts/screenshots/setup-portrait.png) · [High-zoom view](artifacts/screenshots/zoom.png)
+Test the composition in an 800×600 frame, a wide frame and a portrait frame. For a framebuffer of size $W,H$, UI scale is $s=\min(W/1000,H/760)$ and the content offset is $((W-1000s)/2,(H-760s)/2)$. The preview frames use centered, uniform scaling. At 1600×900, $s=900/760$ and the side margins are about 208 pixels each. The review also includes a 2× framebuffer preview of one button with the same logical hit target, plus a zoomed-out HUD over a 101×101 map. A HUD label that passes on a blank canvas may disappear over bright wall tops. [Setup](artifacts/screenshots/setup.png) · [Portrait](artifacts/screenshots/setup-portrait.png) · [High-zoom view](artifacts/screenshots/zoom.png)
 
-If a font change is approved, the developer converts each glyph to five columns by seven rows. The sixth column stays empty for spacing. Each glyph occupies seven integers 0–31, top first, with the leftmost pixel as bit 4. For example the current capital A is `[14,17,17,31,17,17,17]`; its crossbar 31 fills all five columns. The required glyphs include A–Z, digits, the punctuation handled by `ui_glyph`, space, the question-mark fallback and the supported lowercase suffix letters. The proof shows `BACKSTAGE M100`, `V5.4.6` and `21X25`, at actual text scale. A TTF can accompany a concept board, but replacing the runtime font needs these masks or a separate font rasterization feature.
+A bitmap glyph occupies seven integers in the range 0–31, top first, with the leftmost pixel as bit 4. Capital A uses `[14,17,17,31,17,17,17]`. Check long strings such as BACKSTAGE M100 alongside the radio area, time, step total and both threat counts. The browser setup also has its own [lettering](web/lettering.py).
 
-Before sign-off, the developer runs the build and offscreen render/app suites. The developer can compare the monster roster, zoom, setup-wide, setup-small and HUD captures. The developer can look for a mismatched eye role, trimmed pivot, white seam, invisible scan direction, clipped glyph, or control whose click area disagrees with its visible frame. For a purely visual edit, repeat a fixed headless run and compare its simulation outcome and counters. [Build, reproduction and screenshot catalogue](04-Build-Test-and-Reproduce.md)
+## 4. Where to make a change
 
-## 4. Redesign path A: keep the embedded art pipeline
-
-The registry order, palette and dimensions stay fixed. The developer can change the approved masters, regenerate the header and run the checks in section 3. The generated rows still pass `valid_sprite` at compile time. Never edit generated rows by hand.
-
-At small sizes, wings, horns, eye shape, body mass, leg count and cap outlines distinguish the monsters. Transparent gaps between limbs help preserve the silhouette. The `E` material is reserved for eyes that change between roaming, searching and hunting. A change to `W` affects every drawing that uses it, including UI illustrations. A new color requires updates to `sprite_color` and the whitelist, plus a review of the palette tests.
-
-The developer should edit theme colors in `UiRenderer` and stone brightness in `build_wall_mesh`. The developer should maintain contrast between black corridors, gray raised walls, the player's blue ring, exit art, and route overlay. At 101×101 fitted into one window, individual sprite pixels become very small; judge navigation readability at whole-map scale as well as at zoom. The existing ring is a useful player locator. A future exit beacon or an icon outline could improve readability, but neither is currently implemented.
-
-For UI rearrangement, the developer changes rectangles in `UiState::widgets` and matching descriptive panel/text positions in `UiRenderer::setup`, `hud`, and `draw`. Background labels and panels are not generated automatically from the widget list, so moving only a button rectangle can create overlaps even though clicks remain correctly aligned to that button. Focus outlines, disabled states and pressed states must remain distinct. The developer should test the minimum 800×600 window, wide and tall windows, and a high-DPI transform. A portrait offscreen screenshot is a robustness check, not a promise the native minimum-size limits permit that exact window.
-
-| Desired edit | Primary source location | Related constraints |
+| Change | Source | Check |
 |---|---|---|
-| Knight or exit drawing | [Knight](design/masters/knight.svg), [exit](design/masters/exit.svg) | Both are required for embedded generation |
-| Ten monster drawings | [Approved masters](design/masters/) and [generator](scripts/import_art.py) | Keep registry references and stable IDs |
-| Registry names/hover flags | [Appearance registry](src/graphics/Sprites.hpp#L13) | Hover is cosmetic; registry size must cover max count |
-| Sprite validation | [Sprite validation](src/graphics/Sprites.hpp#L34) | Add new palette symbols here as well as color mapping |
-| Wall style | [Wall mesh](src/graphics/Geometry.cpp#L24) | Static upload, exposed faces, large-map policy |
-| Sprite and eye colors | [Palette](src/graphics/Geometry.cpp#L68) | Global effect across all art using a symbol |
-| World sprite size/anchor | [Sprite placement](src/graphics/Geometry.cpp#L93) | Camera-facing construction and wall occlusion |
-| Camera fit/tilt/zoom | [Projection](src/graphics/Geometry.cpp#L125) | Projection and sprite orientation must agree |
-| Route colors/thickness | [Route overlay](src/graphics/Geometry.cpp#L156) | Preserve monster-free/amber semantics |
-| Widget rectangles and labels | [Widgets](src/ui/UiState.cpp#L26) | Shared hit testing and keyboard order |
-| Font shapes | [Bitmap glyphs](src/ui/Font.cpp#L4) | Seven rows, five bits; text metrics elsewhere |
-| Menu palette and layout | [UI geometry](src/ui/UiRenderer.cpp#L14) | Labels, panels, and widgets need coordinated spacing |
-| HUD text and counters | [HUD](src/ui/UiRenderer.cpp#L102) | Keep start prompt and counters clear of the HUD buttons |
-| Junction scan diamond | [World drawing](src/graphics/Renderer.cpp#L112) | Keep its direction legible and let the scan deadline control visibility. |
-| Difficulty balance | [Difficulty profiles](src/core/Difficulty.hpp#L26) | Re-run the calibration script after any change |
+| Walls, floors, lights and gates | [Theme artwork](art/Themes/) and [generator](scripts/embed_themes.py) | Seams at corners, nearest-neighbor edges and distant overview |
+| Decoration placement and route width | [Geometry.cpp](src/graphics/Geometry.cpp) | Preserve clearance around gates and lamps, and the amber risk route |
+| Projected state marks and exit override | [Renderer.cpp](src/graphics/Renderer.cpp) | Four directions at fit zoom and a single visible gate |
+| Texture sampling and glow | [Shaders.cpp](src/graphics/Shaders.cpp) | Desktop GLSL and WebGL 2 compilation |
+| Roster and eye material | [Sprites.hpp](src/graphics/Sprites.hpp) and [masters](design/masters/) | Spawn order, distinct silhouettes and eye-only color changes |
+| Native menu, HUD and focus | [UiState.hpp](src/ui/UiState.hpp), [UiState.cpp](src/ui/UiState.cpp) and [UiRenderer.cpp](src/ui/UiRenderer.cpp) | Match visible bounds and hit targets in every layout |
+| Web setup and compact controls | [setup.js](web/setup.js), [style.css](web/style.css) and [board.js](web/board.js) | Keyboard, touch, resize, storage disabled and offline launch |
 
-## 5. Redesign path B: external texture sprites and richer animation
+## 5. Future option for animated sprites
 
-V5.4.6 reads individual drawings into material grids. An atlas of textured animation frames would require a separate loader and sampling support. A concrete initial asset contract could preserve 20×20 logical frames, transparent RGBA backgrounds, a documented foot pivot, and named clips for idle, walk, hunting, and searching. A separate manifest would map the ten stable appearance IDs to sheet regions and frame timings. Larger source art is also possible, but the logical world footprint must be chosen explicitly rather than inferred from image dimensions.
+An animation handoff would include the canvas size, foot pivot, transparent margin, facing direction, frame durations and loop rules. Select frames from simulation events or timestamps. A short sequence of 20 × 20 grids could reuse the present actor path. Larger frames would need a sprite atlas reader and a sampling path separate from the terrain frames.
 
-Engineering work would include image decoding, texture lifetime ownership, UV coordinates in the vertex format, a texture sampler in the shader, atlas rectangles, and an asset-location policy. Nearest-neighbor sampling would preserve crisp pixel edges. Atlas gutters and careful UV boundaries would avoid neighboring-frame bleed. Transparent texels could be discarded for hard-edged pixel art while retaining depth writes; translucent effects would require an intentional blend/depth-order policy. Color-space handling should be consistent across images and vertex colors rather than relying on incidental driver defaults.
+## 6. Future option for 3D actors
 
-Animation should live in render state and be keyed to simulation events or timestamps. The developer should keep collision and AI on the existing grid unless the gameplay redesign explicitly changes them. Render interpolation can make movement smoother, but it should not determine whether capture occurs. Aesthetic random variations should use deterministic hashes or a separate visual PRNG, preserving the simulation RNG stream and its seeded tests. Asset failures should produce useful diagnostics and a visible fallback, and asset paths should work when launching from a different current directory.
-
-A designer handoff should specify canvas/frame size, foot pivot, intended world size, transparent margin, palette/color-space policy, direction conventions, animation durations, and the three monster-state cues (roaming, hunting, searching). Deliver an overview sheet plus isolated frames and preview both at actual small in-game scale. Those deliverables are recommendations for a future art pass; the current package supplies the existing embedded-art screenshots and source, not a new texture pipeline.
-
-## 6. Redesign path C: true 3D characters or a broader renderer change
-
-Replacing billboard actors with real models is a larger change. It requires mesh/asset import, normals, material definitions, model transforms, animation data, and lighting if the models should appear shaded. A rigged knight also needs bone transforms or another explicit animation scheme. Merely extruding current pixel quads does not create articulated character animation.
-
-The developer should preserve the tile-centered simulation as the authoritative gameplay representation while adding a render transform for each entity. Define a shared world scale, actor origin, feet-on-floor convention, and maximum silhouette footprint. Retain a readable player marker and distinct monster silhouettes under the fixed camera. If the camera becomes rotatable or perspective, update billboard handling, projection bounds, zoom behavior, and the relationship between input directions and screen directions together.
-
-The current portable renderer targets OpenGL 3.3 core and uses GLSL 3.30. Any new shader or asset technique must fit the chosen supported platform baseline or introduce an explicitly documented alternative renderer. macOS's existing OpenGL route should be treated as a compatibility target when evaluating new effects. A backend migration would be a separate engineering project; there is no existing abstraction here that automatically converts GL draw calls to another graphics API.
+A model-based design would require model import, normals, materials, animation and transforms. Agree on scale and a foot-centered origin before authoring models. Keep the authoritative collision position in the simulation grid and check readability against every theme at fit zoom.
 
 ## 7. Validation workflow for visual changes
 
-A controlled comparison starts with a reproducible seed and unchanged dimensions, count, difficulty, compiler, and standard library. The developer can compare headless simulation outputs before and after edits, excluding measured host compute time. An art-only edit should not change the simulation state or consume additional simulation randomness. The portable regression suite checks sprite validity, geometry/camera invariants, all profiles, pack coordination, clue privacy, learned search choices, the release-label glyphs, and UI state. The EGL suite compares the horizontal positions of the scan diamond for left and right gazes and checks that the pixels disappear at expiry. On Linux with EGL, CTest runs the real-GL render and injected-application suites. The tester inspects the resulting PNGs. A gameplay or balance change should also re-run `scripts/run_calibration.py`.
+### Regressions to watch
 
-The gallery lets the developer check that all ten appearances are distinct and visible, then inspect a naturally generated crowded map. The developer can review whole-map and zoomed views, amber and cycling routes, player overlap/occlusion, the green exit, the start prompt and hunting/searching counters, invalid setup fields, keyboard focus, pause, and results. The developer should rerun native-window checks on each intended release platform: offscreen rendering cannot establish native DPI behavior, compositor behavior, actual keyboard mappings, or macOS/Windows driver compatibility.
+- **Missing notice on High.** A monster already hunting by sound could spot the player without the first-sighting diamond appearing. The renderer now checks for a pending sighting independently of the search state. A plain hunt without a fresh sighting gets only its chevron.
+- **Stale movement.** Pressing an alias such as W and Up together used to make key release ambiguous. Release Up while holding W and check that movement continues. Then pause or switch to auto-solve and check that no held input carries across the change.
+- **Frame timing.** A slow frame could change the order of moves. Simulation events now resolve at scheduled times. During interactive play a long stall advances the game clock by at most 250 ms per frame. Pausing freezes the clock, so resuming should never replay the time spent on the pause panel.
 
-For new assets or shader effects, the developer extends tests around the changed contract rather than weakening old assertions until everything passes. A deliberate palette redesign may require updating pixel-color expectations, but depth ordering, missing actors, map aspect, input hit areas, source gameplay behavior, and GPU cleanup should remain verifiable. The developer should store the chosen screenshots with seed/configuration and capture method so they remain useful references rather than undocumented pictures.
+### Review steps
+
+1. Compare the same seed, difficulty, monster count and board on the same build. Use **33 × 33**, **63 × 63** and **101 × 101** for review, with both dimensions at least 30 in additional scenarios. Switch through all six themes and verify the settings survive.
+2. Inspect the [small](artifacts/screenshots/setup-small.png), [wide](artifacts/screenshots/setup-wide.png) and [portrait](artifacts/screenshots/setup-portrait.png) layouts, then exercise the keyboard, pointer, pause and result controls. Check the compact browser layout separately.
+3. At fit and high zoom, check the doorway, knight, route and a mixed search/hunt scene. Eye color alone can disappear at fit zoom. A first sighting on High should show a directional diamond even before Searching and clear it at the scan deadline. Confirm that the persistent state mark still reports the correct state afterward.
+4. Run the [build and test workflow](04-Build-Test-and-Reproduce.md). [Geometry tests](tests/visual_tests.cpp) check edge masks, projection and random-state isolation. [EGL tests](tests/render_tests.cpp) sample the rendered tiles and route colors in all six themes and exercise the 501 × 501 overview. [Visibility tests](tests/visibility.cpp) compare search and hunt pixels around each monster. [Browser tests](web/test-browser.cjs) cover the packaged game.
+
+The screenshot fixtures include deliberately arranged scenes. Use them to spot graphic regressions. Compare naturally generated mazes separately when evaluating gameplay.
 
 ## 8. Figma collaboration roadmap
 
-### 8.1 Shipped in V5.4.6 · approved sources and generation
+### 8.1 Approved character sources
 
-Twelve [masters](design/masters/), a [palette reference](design/palette.json) and [generator](scripts/import_art.py) make changes reviewable. CI runs `check-art` and checks for an obsolete header. The [designer pack](design/MazeRunner-v5.4.6-Figma-starter.zip) includes the ten layout guides, editable defaults, captured views and two local Figma examples.
+Twelve [masters](design/masters/), a [palette reference](design/palette.json) and [generator](scripts/import_art.py) make changes reviewable. CI runs `check-art` and checks for an obsolete header. The [archived V5.4.6 designer pack](design/MazeRunner-v5.4.6-Figma-starter.zip) includes the ten layout guides, editable defaults, captured views and two local Figma examples.
 
 ### 8.2 Shipped · layer names and paint
 
@@ -460,33 +470,12 @@ The [SVG parser](src/art/Svg.cpp) reads material IDs and inherited paint. A mism
 
 ### 8.3 Shipped · rendered review
 
-[Artwork CI](.github/workflows/art.yml) builds both configurations. With the direct reader enabled, [the comparison](scripts/check_art.py) renders the built-ins, approved SVGs, reference .fig, PNG and SVG sets, alternate drawings and edited goblin. A useful future addition would be a downloadable before-and-after contact sheet for each design review.
+[Artwork CI](.github/workflows/art.yml) builds both configurations. With the direct reader enabled, [the comparison](scripts/check_art.py) renders the built-ins, approved SVGs, reference .fig, PNG and SVG sets, alternate drawings and edited goblin.
 
-### 8.4 Shipped · state shapes
+### 8.4 State shapes
 
-The [visibility test](tests/visibility.cpp) compares Searching with Hunting in a region around each projected monster. Across 100 seeds per size and resolution, [all 6,000 placements](validation/vision.log) produced changed pixels at 1280 × 960 and 1920 × 1080 on the three standard presets. This measures pixel differences. A designer should still check whether a player can identify the meaning of each mark at a glance.
+[Visibility tests](tests/visibility.cpp) use ten monsters on each square preset and compare search and hunt pixels at 1280 × 960 and 1920 × 1080. The separate notice test checks the amber diamond in four directions. Keeping the two checks separate catches a missing transient notice even when persistent markers remain visible.
 
-### 8.5 Put the interface layout in one table
+### 8.5 Proposed handoff improvements
 
-Before Figma can drive the menus, the developer would need to move the setup and HUD coordinates into a single layout table read by both `UiState::widgets` and `UiRenderer`. A 1000×760 Figma frame with layers named `widget/Start`, `label/Difficulty` and so on can then generate that table, and the existing pointer, keyboard and render tests protect the result. The minimum-size, wide and portrait frames from section 3 remain useful variants.
-
-### 8.6 Optional: pull approved frames automatically
-
-A manually triggered GitHub Action, with a Figma access token stored as a repository secret, could:
-
-- read the **Handoff** page through the Figma REST API, taking each grid from node geometry rather than from a rasterized export;
-- run the importer;
-- record the Figma version ID in the generated region;
-- open a pull request with the rendered screenshots attached.
-
-Designers would not need git, and developers review an ordinary pull request.
-
-### 8.7 Animation and models
-
-- **Animation without a texture loader.** Allow several 20×20 frames per appearance and choose one at render time from simulation time. This stays deterministic and adds no dependency. In Figma, use component variants such as `goblin/walk/0` to `goblin/walk/3`.
-- **Art larger than 20×20** needs path B (section 5). The same importer can validate an atlas and its manifest.
-- **3D models.** Figma is not a 3D tool. For path C (section 6), model in Blender and export glTF with an agreed scale, a feet-centred origin and a fixed up axis. Keep Figma for concept sheets, turnarounds and the interface.
-
-### 8.8 Optional: AI-assisted handoff
-
-A future assistant could read approved frame names and compare exported geometry with the specification. The developer should keep the strict checker and human review before promoting any generated drawings. The current local workflow needs no Figma API token or remote access.
+A future export could include named component bounds for the desktop layout, plus browser breakpoints and focus order. A generated comparison sheet could place each proposed character and theme beside the current version. Review the resulting screenshots before promoting artwork to compiled defaults. The current build reads local files and requires no Figma service credentials.

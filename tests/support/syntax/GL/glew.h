@@ -17,3 +17,14 @@ void glViewport(GLint,GLint,GLsizei,GLsizei);void glClearColor(float,float,float
 constexpr unsigned GL_DEPTH_TEST=20,GL_LEQUAL=21,GL_BLEND=22,GL_CULL_FACE=23,GL_MULTISAMPLE=24,GL_DITHER=25,GL_DEPTH_BUFFER_BIT=256;
 void glEnable(GLenum);void glDisable(GLenum);void glClearDepth(double);void glDepthFunc(GLenum);void glDepthMask(GLboolean);
 GLint glGetUniformLocation(GLuint,const char*);void glUniformMatrix4fv(GLint,GLsizei,GLboolean,const float*);
+
+// RGBA atlas, cell index and menu artwork shared by the renderers.
+constexpr GLenum GL_TEXTURE0=0x84C0,GL_TEXTURE1=0x84C1,GL_TEXTURE_2D=0x0DE1,GL_RGBA=0x1908,GL_RGBA8=0x8058;
+constexpr GLenum GL_TEXTURE_MIN_FILTER=0x2801,GL_TEXTURE_MAG_FILTER=0x2800,GL_NEAREST=0x2600;
+constexpr GLenum GL_TEXTURE_WRAP_S=0x2802,GL_TEXTURE_WRAP_T=0x2803,GL_CLAMP_TO_EDGE=0x812F;
+constexpr GLenum GL_SRC_ALPHA=0x0302,GL_ONE_MINUS_SRC_ALPHA=0x0303;
+constexpr GLenum GL_UNSIGNED_BYTE=0x1401;
+void glUniform1i(GLint,GLint);void glUniform3f(GLint,float,float,float);void glUniform4f(GLint,float,float,float,float);
+void glActiveTexture(GLenum);void glGenTextures(GLsizei,GLuint*);void glDeleteTextures(GLsizei,const GLuint*);
+void glBindTexture(GLenum,GLuint);void glTexParameteri(GLenum,GLenum,GLint);void glBlendFunc(GLenum,GLenum);
+void glTexImage2D(GLenum,GLint,GLint,GLsizei,GLsizei,GLint,GLenum,GLenum,const void*);

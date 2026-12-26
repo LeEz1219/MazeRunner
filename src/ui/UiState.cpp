@@ -26,24 +26,37 @@ void UiState::show(Screen next) {
 std::vector<UiWidget> UiState::widgets(const Maze* maze) const {
     if(screen==Screen::Setup) {
         int r=0,c=0,n=0; bool valid=form.values(r,c,n);
+        const SetupLayout layout(form.theme);
+        const auto bar=layout.selector;
+        const bool wide=layout.wide;
+        float x=layout.x,y=layout.y;
+        const float pitch=wide?101:139, h=form.theme==Theme::Frostwatch?40:46;
+        const float sizes=wide?x+320:x, sy=wide?y:y+layout.gap;
+        const float custom=wide?491:sy+layout.gap;
+        const float count=wide?x+640:x, cy=wide?y:custom+layout.gap;
+        const float start=wide?579:form.theme==Theme::Frostwatch?584:554;
+        const float launch=wide?302:x;
+        const bool sunken=form.theme==Theme::SunkenKeep;
         return {
-            {Control::Low,{50,158,206,116},"LOW",form.difficulty==Difficulty::Low},
-            {Control::Medium,{272,158,206,116},"MEDIUM",form.difficulty==Difficulty::Medium},
-            {Control::High,{494,158,206,116},"HIGH",form.difficulty==Difficulty::High},
-            {Control::Small,{70,342,142,42},"SMALL",r==33&&c==33},
-            {Control::Standard,{224,342,142,42},"STANDARD",r==63&&c==63},
-            {Control::Large,{378,342,142,42},"LARGE",r==101&&c==101},
-            {Control::WidthMinus,{70,422,42,44},"-"},
-            {Control::Width,{118,422,116,44},form.width},
-            {Control::WidthPlus,{240,422,42,44},"+"},
-            {Control::HeightMinus,{370,422,42,44},"-"},
-            {Control::Height,{418,422,116,44},form.height},
-            {Control::HeightPlus,{540,422,42,44},"+"},
-            {Control::CountMinus,{70,554,44,46},"-"},
-            {Control::Count,{122,554,90,46},form.count},
-            {Control::CountPlus,{220,554,44,46},"+"},
-            {Control::Start,{50,658,500,56},"ENTER THE MAZE",false,valid},
-            {Control::Quit,{568,658,132,56},"QUIT"}
+            {Control::ThemePrev,{bar.x,bar.y,bar.h,bar.h},"<"},
+            {Control::ThemeNext,{bar.x+bar.w-bar.h,bar.y,bar.h,bar.h},">"},
+            {Control::Low,{x,y,pitch-10,h},"LOW",form.difficulty==Difficulty::Low},
+            {Control::Medium,{x+pitch,y,pitch-10,h},"MEDIUM",form.difficulty==Difficulty::Medium},
+            {Control::High,{x+2*pitch,y,pitch-10,h},"HIGH",form.difficulty==Difficulty::High},
+            {Control::Small,{sizes,sy,pitch-10,h},"33 X 33",r==33&&c==33},
+            {Control::Standard,{sizes+pitch,sy,pitch-10,h},"63 X 63",r==63&&c==63},
+            {Control::Large,{sizes+2*pitch,sy,pitch-10,h},"101 X 101",r==101&&c==101},
+            {Control::WidthMinus,{x,custom,44,h},"-"},
+            {Control::Width,{x+49,custom,92,h},form.width},
+            {Control::WidthPlus,{x+146,custom,44,h},"+"},
+            {Control::HeightMinus,{x+218,custom,44,h},"-"},
+            {Control::Height,{x+267,custom,92,h},form.height},
+            {Control::HeightPlus,{x+364,custom,44,h},"+"},
+            {Control::CountMinus,{count,cy,44,h},"-"},
+            {Control::Count,{count+49,cy,68,h},form.count},
+            {Control::CountPlus,{count+122,cy,44,h},"+"},
+            {Control::Start,{launch,start,296,56},sunken?"DIVE IN":wide?"START RUN":"ENTER THE MAZE",false,valid},
+            {Control::Quit,{launch+308,start,100,56},"QUIT"}
         };
     }
     if(screen==Screen::Playing) return {
@@ -118,6 +131,13 @@ void UiState::activate(Control id,Maze* maze) {
     if(found==all.end()) return;
     select(id);
     switch(id) {
+        case Control::ThemePrev:
+        case Control::ThemeNext: {
+            constexpr int count=int(Theme::Count);
+            const int step=id==Control::ThemeNext?1:-1;
+            form.theme=Theme((int(form.theme)+step+count)%count);
+            break;
+        }
         case Control::Low:form.difficulty=Difficulty::Low;break;
         case Control::Medium:form.difficulty=Difficulty::Medium;break;
         case Control::High:form.difficulty=Difficulty::High;break;

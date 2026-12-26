@@ -6,7 +6,7 @@
 // One version string for logs, the window title, the setup screen, and --help.
 // CMake supplies the release label. Direct builds use the same default.
 #ifndef MAZERUNNER_VERSION
-#define MAZERUNNER_VERSION "5.4.6"
+#define MAZERUNNER_VERSION "5.5.0"
 #endif
 #define MAZERUNNER_TITLE "Maze Runner V" MAZERUNNER_VERSION
 
@@ -14,6 +14,7 @@
 inline constexpr int AUTO_SOLVE_SPEED_MS = 40;
 inline constexpr int MANUAL_HOLD_DELAY_MS = 220;
 inline constexpr int MANUAL_HOLD_REPEAT_MS = 120;
+inline constexpr int MAX_FRAME_MS = 250;  // Longest real-time gap one desktop frame may simulate.
 inline constexpr int MAX_MONSTERS = 10;
 inline constexpr int MAX_MAZE_DIMENSION = 501;
 inline constexpr int MONSTER_REPLAN_MS = 700;

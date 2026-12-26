@@ -41,67 +41,109 @@ void UiRenderer::icon(float x,float y,const PixelSprite& sprite,float size,bool 
         rect({x+c*size,y+r*size,size,size},sprite_color(sprite[r][c],hunting));
 }
 
-/// Draw a button or editable field with selection, hover, and keyboard focus.
+/// Use the same outlines and active edge in setup, the HUD and dialogs.
 void UiRenderer::widget(const UiWidget& w,const UiState& ui) {
-    bool primary=w.id==Control::Start||w.id==Control::Resume||w.id==Control::Again;
-    RGB fill=primary?gold:w.selected?RGB{0.17f,0.19f,0.17f}:panel;
-    RGB label=primary?ink:white;
-    if(!w.enabled) {fill={0.15f,0.16f,0.16f};label=muted;}
-    else if(ui.pressed==w.id) fill=shade(fill,0.72f);
-    else if(ui.hover==w.id) fill=shade(fill,1.25f);
-    rect(w.box,fill);
-    border(w.box,w.selected||ui.focus==w.id?gold:RGB{0.22f,0.25f,0.27f},ui.focus==w.id?3:1);
-    if(UiState::is_field(w.id)&&ui.focus==w.id&&ui.replace_field)
-        rect({w.box.x+12,w.box.y+8,w.box.w-24,w.box.h-16},{0.23f,0.29f,0.35f});
-    if(w.id==Control::Low||w.id==Control::Medium||w.id==Control::High) {
-        text(w.box.x+18,w.box.y+19,w.label,3,w.selected?gold:white);
-        const bool low=w.id==Control::Low,medium=w.id==Control::Medium;
-        text(w.box.x+18,w.box.y+62,low?"MORE ROUTES":medium?"BALANCED CHASE":"FAST PURSUIT",1.7f,muted);
-        text(w.box.x+18,w.box.y+84,low?"ROOM TO BREATHE":medium?"STAY ALERT":"LESS FORGIVING",1.6f,muted);
-        if(w.selected)rect({w.box.x+18,w.box.y+w.box.h-7,w.box.w-36,3},gold);
-    } else centered(w.box,w.label,w.id==Control::Start?3.0f:2.0f,label);
+    const bool primary=w.id==Control::Start||w.id==Control::Resume||w.id==Control::Again;
+    const bool arrow=w.id==Control::ThemePrev||w.id==Control::ThemeNext;
+    const bool focused=ui.focus==w.id;
+    RGB fill=primary?gold:w.selected?shade(panel,1.45f):ink;
+    RGB label=primary?ink:w.selected||arrow?gold:white;
+    if(!w.enabled) {fill=ink;label=muted;}
+    else if(ui.pressed==w.id) fill=shade(fill,0.78f);
+    else if(ui.hover==w.id||focused) fill=shade(fill,1.18f);
+    const auto b=w.box;
+    rect(b,fill);
+    border(b,focused?white:w.selected||ui.hover==w.id||primary?gold:edge,focused?2:1);
+    if(w.selected||primary)rect({b.x+2,b.y+b.h-5,b.w-4,4},primary?shade(gold,0.62f):gold);
+    if(UiState::is_field(w.id)&&focused&&ui.replace_field)
+        rect({b.x+9,b.y+6,b.w-18,b.h-12},edge);
+    const float font=primary?2.6f:arrow?2.8f:std::min(2.1f,(b.w-10)/(6*w.label.size()));
+    centered(b,w.label,font,label);
 }
 
-/// Render the setup's descriptive labels, settings summary, and character art.
-void UiRenderer::setup(const UiState& ui) {
-    text(50,38,"MAZE RUNNER",5,white);text(52,91,"CHOOSE YOUR NEXT ESCAPE.",2,muted);
-    text(850,51,"V" MAZERUNNER_VERSION,2,gold,true);rect({50,118,900,1},{0.22f,0.25f,0.27f});
-    text(50,134,"01  DIFFICULTY",2,gold);
-    text(50,302,"02  MAZE SIZE",2,gold);rect({50,328,650,171},panel);
-    text(542,356,"PRESETS",1.6f,muted);
-    text(70,402,"WIDTH",1.6f,muted);text(370,402,"HEIGHT",1.6f,muted);
-    text(70,481,"5-501 CELLS. EVEN VALUES ROUND UP. CLICK VALUES TO TYPE.",1.6f,muted);
-    text(50,522,"03  MONSTERS",2,gold);rect({50,546,650,76},panel);
-    int monster_count=0;bool count_valid=SetupForm::number(ui.form.count,0,10,monster_count);
-    for(int i=0;i<MAX_MONSTERS;++i) {
-        float x=300+37.0f*i;
-        if(count_valid&&i<monster_count)icon(x,565,art.sprite(i),1.3f);
-        else border({x+4,569,18,20},{0.20f,0.23f,0.26f},1);
+/// Upload the selected landscape once. Its program and buffer also draw flat widgets.
+void UiRenderer::draw_landscape(Theme theme,UiTransform t,int height) {
+#ifndef __EMSCRIPTEN__
+    if(loaded!=theme) {
+        const auto& info=theme_info(theme);
+        GLuint next=upload_texture(info.width,info.height,theme_menu(theme));
+        if(landscape)glDeleteTextures(1,&landscape);
+        landscape=next;loaded=theme;
     }
-    std::string error=ui.form.error();
-    if(!error.empty())text(50,634,error,1.8f,{0.99f,0.47f,0.39f});
-    else if(!ui.message.empty())text(50,634,ui.message,1.6f,{0.99f,0.47f,0.39f});
-    else text(50,634,"0 MONSTERS FOR A QUIET EXPLORE. 10 FOR A FULL HUNT.",1.7f,muted);
-    rect({730,158,220,556},panel);border({730,158,220,556},{0.22f,0.25f,0.27f},1);
-    icon(805,187,art.knight(),3.5f);text(760,288,"YOUR RUN",2,gold);
-    text(760,327,difficulty_settings(ui.form.difficulty).name,2.5f,white);
-    int r=0,c=0,n=0;
-    if(ui.form.values(r,c,n)) {
-        text(760,366,std::to_string(c)+" X "+std::to_string(r)+" CELLS",1.7f,white);
-        text(760,397,std::to_string(n)+" MONSTERS",1.7f,white);
-    } else text(760,366,"CHECK SETTINGS",1.6f,muted);
-    rect({760,440,160,1},{0.22f,0.25f,0.27f});
-    text(760,467,"HOW TO PLAY",1.7f,gold);
-    text(760,503,"WASD OR ARROWS",1.6f,white);text(760,530,"G   AUTO-SOLVE",1.6f,white);
-    text(760,557,"ESC PAUSE",1.6f,white);text(760,584,"WHEEL ZOOM",1.6f,white);
-    text(760,641,"REACH THE GREEN",1.5f,muted);text(760,664,"EXIT TO ESCAPE.",1.5f,muted);
-    text(50,734,"MOUSE TO SELECT  /  TAB TO FOCUS  /  ENTER TO CONFIRM",1.7f,muted);
+    const auto b=SetupLayout(theme).landscape;
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D,landscape);
+    glUniform1i(glGetUniformLocation(program,"artwork"),0);
+    glUniform4f(glGetUniformLocation(program,"artRect"),t.x+b.x*t.scale,
+                height-t.y-(b.y+b.h)*t.scale,b.w*t.scale,b.h*t.scale);
+    const auto mode=glGetUniformLocation(program,"renderMode");
+    glUniform1i(mode,2);
+    rect(b,white);
+    flush();
+    glUniform1i(mode,0);
+#else
+    (void)theme;(void)t;(void)height;
+#endif
 }
 
-/// Place persistent controls and status outside the maze's reserved viewport.
-void UiRenderer::hud(const Maze& maze) {
-    rect({18,16,964,62},ink);border({18,16,964,62},{0.22f,0.25f,0.27f},1);
-    text(34,27,"MAZE RUNNER",2,gold);
+/// Frame the selected menu art and label the controls from the shared layout.
+void UiRenderer::setup(const UiState& ui) {
+    const auto theme=ui.form.theme;
+    const auto& colors=theme_info(theme);
+    const SetupLayout layout(theme);
+    const auto b=layout.panel,bar=layout.selector;
+    const bool wide=layout.wide, frost=theme==Theme::Frostwatch;
+    const float x=layout.x,y=layout.y;
+    rect(b,panel);
+    if(!wide) {
+        border(b,edge,2);
+        for(float dx:{0.0f,b.w-8})for(float dy:{0.0f,b.h-8})rect({b.x+dx,b.y+dy,8,8},gold);
+    } else rect({0,b.y,b.w,3},gold);
+    if(!wide&&!frost) {
+        centered({x,43,408,30},"NEW RUN",2.6f,gold);
+        rect({x,57,120,2},edge);rect({x+288,57,120,2},edge);
+        centered({0,552,510,32},"WASD / ARROWS MOVE    G AUTO-SOLVE",1.9f,white);
+        centered({0,584,510,32},"ESC PAUSE   WHEEL ZOOM   HOME FIT",1.8f,muted);
+    }
+    const float sy=wide?y:y+layout.gap;
+    const float custom=wide?491:sy+layout.gap;
+    const float count=wide?x+640:x,cy=wide?y:custom+layout.gap;
+    text(x,y-25,"DIFFICULTY",1.9f,muted);
+    text(wide?x+320:x,sy-25,"MAZE SIZE",1.9f,muted);
+    text(x,custom-25,"WIDTH",1.9f,muted);
+    text(x+218,custom-25,"HEIGHT",1.9f,muted);
+    text(count,cy-25,"MONSTERS",1.9f,muted);
+    const std::string difficulty=ui.form.difficulty==Difficulty::Low?"MORE ROUTES":
+        ui.form.difficulty==Difficulty::High?"FAST PURSUIT":"BALANCED CHASE";
+    if(!wide) text(x+408-9*difficulty.size(),y-24,difficulty,1.5f,gold);
+    int n=0;
+    if(SetupForm::number(ui.form.count,0,10,n)) {
+        const float start=wide?646:count+186;
+        const float step=std::min(wide?32.0f:35.0f,(wide?315.0f:222.0f)/std::max(1,n));
+        for(int i=0;i<n;++i)icon(start+i*step,cy+(wide?66:5),art.sprite(i),step/20);
+        if(!n)text(start,cy+(wide?76:15),"QUIET EXPLORATION",1.8f,muted);
+    }
+    const auto error=ui.form.error();
+    const auto message=error.empty()?ui.message:error;
+    if(!message.empty()) {
+        const float fs=std::min(1.65f,400.0f/(6*message.size()));
+        centered({wide?300:x,wide?545.0f:frost?543.0f:485.0f,408,30},message,fs,alert);
+    } else if(!frost)centered({wide?300:x,wide?545.0f:481.0f,408,32},"5-501 CELLS / EVEN SIZES ROUND UP",1.65f,muted);
+    if(wide)centered({0,638,1000,30},"WASD OR ARROWS MOVE   /   G AUTO-SOLVE   /   ESC PAUSE",1.7f,muted);
+    if(!frost)rect({0,666,1000,94},ink);
+    rect(bar,panel);border(bar,edge);
+    centered(bar,colors.name,2.45f,gold);
+    if(frost)centered({bar.x,648,bar.w,30},"THEME",1.7f,muted);
+    else {
+        text(197,705,"THEME",2,muted);
+        text(755,705,"V" MAZERUNNER_VERSION,1.85f,muted,true);
+    }
+}
+
+/// Keep controls and status outside the maze's reserved viewport.
+void UiRenderer::hud(const Maze& maze,Theme theme) {
+    rect({18,16,964,62},panel);border({18,16,964,62},edge,1);
+    text(34,27,theme_info(theme).name,1.9f,gold);
     std::ostringstream time;time<<std::fixed<<std::setprecision(1)<<maze.elapsed_ms/1000.0;
     if(!maze.timer_started&&maze.outcome==Outcome::Playing)
         text(34,53,std::string(maze.settings.name)+"  |  MOVE OR PRESS G TO START",1.6f,gold);
@@ -113,11 +155,11 @@ void UiRenderer::hud(const Maze& maze) {
         text(34,53,std::string(maze.settings.name)+"  |  "+time.str()+" S  |  "+
              std::to_string(maze.manual_steps+maze.automatic_steps)+" STEPS",1.6f,white);
         if(searching)text(387,53,std::to_string(searching)+" SEARCH",1.45f,{1,0.79f,0.22f});
-        if(hunting)text(478,53,std::to_string(hunting)+" HUNT",1.45f,{1,0.43f,0.36f});
+        if(hunting)text(478,53,std::to_string(hunting)+" HUNT",1.45f,alert);
     }
-    rect({18,711,964,35},ink);
+    rect({18,711,964,35},panel);
     text(34,723,"WASD / ARROWS MOVE   G AUTO-SOLVE   ESC PAUSE   WHEEL ZOOM   HOME FIT",1.55f,muted);
-    const RGB amber{1,0.79f,0.22f}, alert{1,0.27f,0.23f};
+    const RGB amber{1,0.79f,0.22f};
     rect({730,726,15,3},amber);
     text(753,723,"SEARCH",1.55f,amber);
     for (int i=0;i<5;++i) rect({837.0f+3*i,723.0f+3*std::abs(i-2),3,3},alert);
@@ -126,10 +168,11 @@ void UiRenderer::hud(const Maze& maze) {
 
 /// Release partially allocated GPU objects while their context is still current.
 void UiRenderer::release() {
+    if(landscape)glDeleteTextures(1,&landscape);
     if(buffer)glDeleteBuffers(1,&buffer);
     if(vao)glDeleteVertexArrays(1,&vao);
     if(program)glDeleteProgram(program);
-    buffer=vao=program=0;
+    landscape=buffer=vao=program=0;
 }
 
 /// Allocate a reusable overlay batch using the existing OpenGL 3.3 shader.
@@ -152,18 +195,25 @@ UiRenderer::~UiRenderer() {release();}
 void UiRenderer::draw(int width,int height,const UiState& ui,const Maze* maze) {
     if(width<=0||height<=0)return;
     glViewport(0,0,width,height);glDisable(GL_DEPTH_TEST);glDisable(GL_BLEND);glDisable(GL_CULL_FACE);
+    UiTransform t(width,height);
+    std::array<float,16> matrix{{2*t.scale/width,0,0,0,0,-2*t.scale/height,0,0,0,0,1,0,
+                               -1+2*t.x/width,1-2*t.y/height,0,1}};
+    glUseProgram(program);glUniformMatrix4fv(projection,1,GL_FALSE,matrix.data());
+    glBindVertexArray(vao);glBindBuffer(GL_ARRAY_BUFFER,buffer);
+    const auto& colors=theme_info(ui.form.theme);
+    ink=colors.background;panel=colors.panel;white=colors.text;muted=colors.muted;
+    gold=colors.action;edge=colors.edge;alert=colors.hunt;
     vertices.clear();
     if(ui.screen==Screen::Setup||ui.screen==Screen::Loading) {
-        glClearColor(0.02f,0.028f,0.035f,1);glClear(GL_COLOR_BUFFER_BIT);
-        rect({0,0,UI_WIDTH,UI_HEIGHT},ink);
-        if(ui.screen==Screen::Setup)setup(ui);
+        glClearColor(ink.r,ink.g,ink.b,1);glClear(GL_COLOR_BUFFER_BIT);
+        if(ui.screen==Screen::Setup) {draw_landscape(ui.form.theme,t,height);setup(ui);}
         else {
             icon(470,235,art.knight(),3);
             centered({100,345,800,50},"CARVING YOUR MAZE...",3,gold);
             centered({100,408,800,30},"PREPARING PATHS AND MONSTERS",1.8f,muted);
         }
     } else if(maze) {
-        hud(*maze);
+        hud(*maze,ui.form.theme);
         if(ui.screen==Screen::Paused||ui.screen==Screen::Result) {
             const bool paused=ui.screen==Screen::Paused;
             rect({284,224,440,paused?332.0f:396.0f},ink);border({284,224,440,paused?332.0f:396.0f},gold);
@@ -178,11 +228,13 @@ void UiRenderer::draw(int width,int height,const UiState& ui,const Maze* maze) {
         }
     }
     for(const auto& w:ui.widgets(maze))widget(w,ui);
-    UiTransform t(width,height);
-    std::array<float,16> matrix{{2*t.scale/width,0,0,0,0,-2*t.scale/height,0,0,0,0,1,0,
-                               -1+2*t.x/width,1-2*t.y/height,0,1}};
-    glUseProgram(program);glUniformMatrix4fv(projection,1,GL_FALSE,matrix.data());
-    glBindVertexArray(vao);glBindBuffer(GL_ARRAY_BUFFER,buffer);
+    flush();
+    glBindVertexArray(0);
+}
+
+/// Submit a single batch and reuse its CPU allocation on the next frame.
+void UiRenderer::flush() {
     glBufferData(GL_ARRAY_BUFFER,static_cast<GLsizeiptr>(vertices.size()*sizeof(Vertex)),vertices.data(),GL_STREAM_DRAW);
-    glDrawArrays(GL_TRIANGLES,0,static_cast<GLsizei>(vertices.size()));glBindVertexArray(0);
+    glDrawArrays(GL_TRIANGLES,0,static_cast<GLsizei>(vertices.size()));
+    vertices.clear();
 }

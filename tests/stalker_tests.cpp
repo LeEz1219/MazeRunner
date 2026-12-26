@@ -126,10 +126,13 @@ void test_observed_habits() {
 
 void test_learned_search_choices() {
     auto fixture = []() {
-        Maze game(11,17,42,nullptr,Difficulty::Medium);
+        Maze game(31,31,42,nullptr,Difficulty::Medium);
         for (int c=1;c<=15;++c) game.terrain.grid[game.terrain.id({5,c})]=PATH;
         for (int r=1;r<=5;++r) game.terrain.grid[game.terrain.id({r,1})]=PATH;
-        for (int r=5;r<=9;++r) game.terrain.grid[game.terrain.id({r,15})]=PATH;
+        // Connect the junction to the actual exit so the searcher's sweep
+        // can distinguish an on-route junction from its two dead-end tips.
+        for (int r=5;r<=29;++r) game.terrain.grid[game.terrain.id({r,15})]=PATH;
+        for (int c=16;c<=29;++c) game.terrain.grid[game.terrain.id({29,c})]=PATH;
         game.terrain.grid[game.terrain.id({4,5})]=game.terrain.grid[game.terrain.id({6,7})]=PATH;
         game.terrain.grid[game.terrain.entrance]=PATH;game.terrain.grid[game.terrain.exit_cell]=EXIT;
         game.rebuild_graph();game.reset_game();
@@ -225,7 +228,7 @@ void test_sector_circuit_evidence() {
 
 void test_stalker_replay() {
     for (auto diff : {Difficulty::Medium,Difficulty::High}) {
-        Maze a(21,31,2,nullptr,diff), b(21,31,2,nullptr,diff);
+        Maze a(31,31,2,nullptr,diff), b(31,31,2,nullptr,diff);
         a.generate(5); b.generate(5); a.set_auto_solve(true); b.set_auto_solve(true);
         for (Millis t=13;t<28000 && a.outcome==Outcome::Playing;t+=13) a.advance_to(t);
         a.advance_to(28000); b.advance_to(28000);

@@ -36,6 +36,7 @@ const std::vector<int>& Maze::route_guidance() {
         if (cost[terrain.exit_cell]) {
             guide_distances[terrain.exit_cell] = 0; buckets[0].push_back(terrain.exit_cell); pending = 1;
         }
+        const auto step = terrain.offsets();
         for (int current = 0; pending > 0; ++current) {
             auto& bucket = buckets[static_cast<std::size_t>(current) % buckets.size()];
             while (!bucket.empty()) {
@@ -43,8 +44,9 @@ const std::vector<int>& Maze::route_guidance() {
                 if (guide_distances[u] != current) continue;
                 // Reverse traversal charges the destination u, independent of v.
                 const int candidate = current + cost[u];
-                for (int v : terrain.adjacency[u]) if (v >= 0 && cost[v]) {
-                    if (candidate < guide_distances[v]) {
+                for (int d = 0; d < 4; ++d) if (terrain.open_sides[u] >> d & 1) {
+                    const int v = u + step[d];
+                    if (cost[v] && candidate < guide_distances[v]) {
                         guide_distances[v] = candidate;
                         guide_next[v] = u;  // The cost of entering u is already in candidate.
                         buckets[static_cast<std::size_t>(candidate) % buckets.size()].push_back(v);

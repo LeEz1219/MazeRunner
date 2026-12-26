@@ -61,10 +61,10 @@ void test_hearing_and_per_monster_scent(){
 void test_interceptor_assignment(){
     // Open room (rows 1-13, cols 1-9) whose only way out is a corridor to the exit.
     auto build=[](int player_col){
-        Maze m(15,31,3,nullptr,Difficulty::Medium);
+        Maze m(31,31,3,nullptr,Difficulty::Medium);
         for(int r=1;r<=13;++r)for(int c=1;c<=9;++c)m.terrain.grid[m.terrain.id({r,c})]=PATH;
         for(int c=10;c<=29;++c)m.terrain.grid[m.terrain.id({7,c})]=PATH;
-        for(int r=7;r<=13;++r)m.terrain.grid[m.terrain.id({r,29})]=PATH;
+        for(int r=7;r<=29;++r)m.terrain.grid[m.terrain.id({r,29})]=PATH;
         m.terrain.grid[m.terrain.entrance]=PATH;m.terrain.grid[m.terrain.exit_cell]=EXIT;m.rebuild_graph();m.reset_game();
         m.player=m.terrain.id({7,player_col});m.monsters={monster(0,m.terrain.id({7,20}),NEVER),monster(1,m.terrain.id({11,6}),NEVER)};
         m.move_player(0,1);return m;
@@ -78,13 +78,13 @@ void test_interceptor_assignment(){
     require(!cutter.hint.contains(t),"interception point lies outside the clue area");
     require(a.monsters[1].role==MonsterRole::Chaser,"Medium sends at most one interceptor");
     require(a.monsters[0].target==b.monsters[0].target,"interception uses the clue area, not the exact player cell");
-    Maze low(15,31,3,nullptr,Difficulty::Low);
+    Maze low(31,31,3,nullptr,Difficulty::Low);
     require(low.settings.cutters==0,"Low never intercepts");
 }
 
 void test_corridor_sight(){
     auto setup=[](Difficulty d,int monster_col,bool wall){
-        Maze s(21,21,123,nullptr,d);
+        Maze s(31,31,123,nullptr,d);
         for(int r=1;r<s.terrain.rows-1;++r)for(int c=1;c<s.terrain.cols-1;++c)s.terrain.grid[s.terrain.id({r,c})]=PATH;
         s.terrain.grid[s.terrain.entrance]=PATH;s.terrain.grid[s.terrain.exit_cell]=EXIT;
         if(wall)s.terrain.grid[s.terrain.id({10,12})]=WALL;
@@ -104,7 +104,7 @@ void test_corridor_sight(){
     require(!setup(Difficulty::High,14,true).monsters[0].sighted,"walls block sight");
     require(!setup(Difficulty::Medium,14,false).monsters[0].sighted,"Medium has no corridor sight");
     // A hunter following clues can also see the player, after the same notice beat.
-    Maze h(21,21,123,nullptr,Difficulty::High);
+    Maze h(31,31,123,nullptr,Difficulty::High);
     for(int r=1;r<h.terrain.rows-1;++r)for(int c=1;c<h.terrain.cols-1;++c)h.terrain.grid[h.terrain.id({r,c})]=PATH;
     h.terrain.grid[h.terrain.entrance]=PATH;h.terrain.grid[h.terrain.exit_cell]=EXIT;h.rebuild_graph();h.reset_game();
     h.player=h.terrain.id({10,9});h.monsters={monster(0,h.terrain.id({10,14}),NEVER)};h.move_player(0,1);
@@ -114,7 +114,7 @@ void test_corridor_sight(){
     h.advance_to(h.now+h.settings.monster_move_ms);
     require(h.monsters[0].sighted&&h.monsters[0].target==h.player,"a hunter that keeps seeing the player charges");
     // A charge keeps tracking inside SIGHT_MIN_CELLS instead of heading for a stale cell.
-    Maze c(21,21,123,nullptr,Difficulty::High);
+    Maze c(31,31,123,nullptr,Difficulty::High);
     for(int r=1;r<c.terrain.rows-1;++r)for(int k=1;k<c.terrain.cols-1;++k)c.terrain.grid[c.terrain.id({r,k})]=PATH;
     c.terrain.grid[c.terrain.entrance]=PATH;c.terrain.grid[c.terrain.exit_cell]=EXIT;c.rebuild_graph();c.reset_game();
     c.player=c.terrain.id({10,12});auto chaser=monster(0,c.terrain.id({10,10}),NEVER);
@@ -144,9 +144,9 @@ void test_timing_aware_blocking(){
 }
 
 void test_generation_fallback_and_guards(){
-    Maze single(9,9,0,nullptr,Difficulty::Low);
-    for(int r=1;r<=7;++r)single.terrain.grid[single.terrain.id({r,1})]=PATH;
-    for(int c=1;c<=7;++c)single.terrain.grid[single.terrain.id({7,c})]=PATH;
+    Maze single(31,31,0,nullptr,Difficulty::Low);
+    for(int r=1;r<=29;++r)single.terrain.grid[single.terrain.id({r,1})]=PATH;
+    for(int c=1;c<=29;++c)single.terrain.grid[single.terrain.id({29,c})]=PATH;
     single.terrain.grid[single.terrain.entrance]=PATH;single.terrain.grid[single.terrain.exit_cell]=EXIT;single.rebuild_graph();
     require(!single.route_diversity_met(),"fixture fails the Low requirement");
     single.add_connections_until_diverse();

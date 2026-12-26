@@ -1,5 +1,27 @@
 {
   "status": "passed",
+  "native_sha256": "1a8a23d6a1034d0860a4a897b3ef84e731686fe9dc4ae41e4838fc14b8f2b00f",
+  "captures": {
+    "game.png": "afc27abf68054a2fdb3a0bcc12e0cc0fa54afeb789ac8554ea04abbc47d9f0d1",
+    "hud.png": "9b98fcf9efccd4feeced7a93fc7ea4dcaa89092f6dda304b2302a28d5e25ac49",
+    "loading.png": "a1a078d6a02154db87c3bb1afd1d3c876ce730879782dd843c6b4d6169244f3d",
+    "monsters.png": "6245d03d319b40647737de1e3041e9a7ef824b1e4f487f5ade82a941005691cc",
+    "pause.png": "a591772ea51938c3c040b078c69f11885714c0cdbed6ed7407a52f698ca7e327",
+    "portrait.png": "9791683180c7f0e456452787ef92472b21aedd5dd8b1f3a84df87c880ec9b144",
+    "preset-101.png": "5635580c6113d3108b1ac2fdb1d1dfaea9d4932b6d11208fe272d95534911be6",
+    "preset-33.png": "e18bea21610a9a253acee01d3a74992a94afbb7613e519918357f570f0f98b4a",
+    "preset-63.png": "fe1b705aa11fefda912dbd6840028b9702f9b14c74d0008206285ee0ae95294e",
+    "result.png": "a607cb0db6d24e686b5ab15c01b6b650ac8a58ca0e7bc376aec8699ea33b8f40",
+    "setup-invalid.png": "22a20408ded1c229f2dea43b752fa7c791ebacd995eeedd4247adfc668800a21",
+    "setup-portrait.png": "aacbe13e686e47a1a231dc2a1d062f7809a606babf339889a4e35d0c4d8afa92",
+    "setup-small.png": "25e3328e04a1fb1cb070c7b830e0ace6d3d23300908aec2833b137debcf7fec4",
+    "setup-wide.png": "73fac10eba36e53ba15d7ef0b1d547ae82f5fea623c046adf3738f99e6039f7c",
+    "setup.png": "6d792fef4e3f7299ba17347707fa29862c7d638862ef53d3eae19694c6f9a65d",
+    "showcase.png": "5f9d1c6d177f8c7ba0cf105179b6542528ce7144c267da6787e419bb53d620a3",
+    "states.png": "7db7046f5f8c8cc39cba9a1aa8ca2aa33a8454b794aa9b6929f9f5da1869990c",
+    "wide.png": "437df16d9d4a19bfbe421d8f7c3610709fddf112b614d1d0e6999f5db4f65863",
+    "zoom.png": "cb1058d16e5db25d2887edf5446f4f3ebe510bd507d04c2f8b70a6a85b9eaeaa"
+  },
   "checks": [
     {
       "name": "compiler",
@@ -8,20 +30,22 @@
         "--version"
       ],
       "exit_code": 0,
-      "seconds": 0.009,
+      "seconds": 0.003,
       "status": "passed"
     },
     {
       "name": "build-headless",
       "command": [
-        "python3",
+        "/usr/bin/python3",
         "scripts/build_direct.py",
         "headless",
         "--compiler",
-        "g++"
+        "g++",
+        "--jobs",
+        "10"
       ],
       "exit_code": 0,
-      "seconds": 56.783,
+      "seconds": 3.765,
       "status": "passed"
     },
     {
@@ -31,7 +55,7 @@
         "--help"
       ],
       "exit_code": 0,
-      "seconds": 0.015,
+      "seconds": 0.003,
       "status": "passed"
     },
     {
@@ -48,7 +72,7 @@
         "medium"
       ],
       "exit_code": 0,
-      "seconds": 0.022,
+      "seconds": 0.004,
       "status": "passed"
     },
     {
@@ -56,29 +80,31 @@
       "command": [
         "./build/maze-headless",
         "--simulate",
-        "21",
-        "31",
-        "5",
-        "26",
-        "32000",
+        "33",
+        "33",
+        "6",
+        "15",
+        "60000",
         "--difficulty",
         "medium"
       ],
       "exit_code": 0,
-      "seconds": 0.203,
+      "seconds": 0.05,
       "status": "passed"
     },
     {
       "name": "build-regressions",
       "command": [
-        "python3",
+        "/usr/bin/python3",
         "scripts/build_direct.py",
         "regressions",
         "--compiler",
-        "g++"
+        "g++",
+        "--jobs",
+        "10"
       ],
       "exit_code": 0,
-      "seconds": 46.135,
+      "seconds": 4.108,
       "status": "passed"
     },
     {
@@ -87,20 +113,22 @@
         "./build/regressions"
       ],
       "exit_code": 0,
-      "seconds": 4.174,
+      "seconds": 2.573,
       "status": "passed"
     },
     {
       "name": "build-sanitizers",
       "command": [
-        "python3",
+        "/usr/bin/python3",
         "scripts/build_direct.py",
         "sanitizers",
         "--compiler",
-        "g++"
+        "g++",
+        "--jobs",
+        "10"
       ],
       "exit_code": 0,
-      "seconds": 124.297,
+      "seconds": 11.694,
       "status": "passed"
     },
     {
@@ -109,7 +137,7 @@
         "./build/regressions-asan"
       ],
       "exit_code": 0,
-      "seconds": 102.061,
+      "seconds": 18.777,
       "status": "passed"
     },
     {
@@ -127,7 +155,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.037,
+      "seconds": 0.005,
       "status": "passed"
     },
     {
@@ -145,7 +173,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.019,
+      "seconds": 0.004,
       "status": "passed"
     },
     {
@@ -163,7 +191,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.026,
+      "seconds": 0.008,
       "status": "passed"
     },
     {
@@ -181,7 +209,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.025,
+      "seconds": 0.009,
       "status": "passed"
     },
     {
@@ -199,7 +227,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.022,
+      "seconds": 0.006,
       "status": "passed"
     },
     {
@@ -217,7 +245,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.017,
+      "seconds": 0.005,
       "status": "passed"
     },
     {
@@ -235,7 +263,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.023,
+      "seconds": 0.009,
       "status": "passed"
     },
     {
@@ -253,7 +281,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.038,
+      "seconds": 0.007,
       "status": "passed"
     },
     {
@@ -271,7 +299,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.03,
+      "seconds": 0.009,
       "status": "passed"
     },
     {
@@ -289,7 +317,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.031,
+      "seconds": 0.007,
       "status": "passed"
     },
     {
@@ -307,7 +335,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.048,
+      "seconds": 0.006,
       "status": "passed"
     },
     {
@@ -325,7 +353,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.035,
+      "seconds": 0.007,
       "status": "passed"
     },
     {
@@ -343,7 +371,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.052,
+      "seconds": 0.012,
       "status": "passed"
     },
     {
@@ -361,7 +389,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.041,
+      "seconds": 0.012,
       "status": "passed"
     },
     {
@@ -379,7 +407,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.045,
+      "seconds": 0.009,
       "status": "passed"
     },
     {
@@ -397,7 +425,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.07,
+      "seconds": 0.018,
       "status": "passed"
     },
     {
@@ -415,7 +443,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.145,
+      "seconds": 0.016,
       "status": "passed"
     },
     {
@@ -433,33 +461,37 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.066,
+      "seconds": 0.01,
       "status": "passed"
     },
     {
       "name": "graphical-syntax",
       "command": [
-        "python3",
+        "/usr/bin/python3",
         "scripts/build_direct.py",
         "syntax",
         "--compiler",
-        "g++"
+        "g++",
+        "--jobs",
+        "10"
       ],
       "exit_code": 0,
-      "seconds": 28.557,
+      "seconds": 4.492,
       "status": "passed"
     },
     {
       "name": "build-render",
       "command": [
-        "python3",
+        "/usr/bin/python3",
         "scripts/build_direct.py",
         "render",
         "--compiler",
-        "g++"
+        "g++",
+        "--jobs",
+        "10"
       ],
       "exit_code": 0,
-      "seconds": 46.884,
+      "seconds": 4.138,
       "status": "passed"
     },
     {
@@ -468,20 +500,22 @@
         "./build/render-tests"
       ],
       "exit_code": 0,
-      "seconds": 1.406,
+      "seconds": 0.403,
       "status": "passed"
     },
     {
       "name": "build-app",
       "command": [
-        "python3",
+        "/usr/bin/python3",
         "scripts/build_direct.py",
         "app",
         "--compiler",
-        "g++"
+        "g++",
+        "--jobs",
+        "10"
       ],
       "exit_code": 0,
-      "seconds": 37.335,
+      "seconds": 4.414,
       "status": "passed"
     },
     {
@@ -490,7 +524,7 @@
         "./build/app-tests"
       ],
       "exit_code": 0,
-      "seconds": 0.317,
+      "seconds": 0.163,
       "status": "passed"
     }
   ]

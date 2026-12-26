@@ -60,6 +60,8 @@ public:
     void set_auto_solve(bool enabled);
     bool move_player(int dr, int dc);
     bool begin_held_move(int dr, int dc);
+    void release_held_move(int dr, int dc);
+    void prioritize_held_move(Point step);
     void cancel_held_move();
     Forecast forecast_monsters(int horizon = AUTO_HORIZON);
     void refresh_solution_overlay();
@@ -75,10 +77,12 @@ private:
     std::uint64_t movement_revision = 0;
     Millis idle_deadline = NEVER;
     Millis next_manual_repeat = NEVER;
-    Point held_direction{0, 0};
+    std::vector<Point> held_directions;  // Directions still down, oldest first.
+    Point last_held_step{0, 0};
     Millis last_movement_hint_at = -NEVER;
     bool overlay_dirty = true, overlay_reported = false, last_auto_wait = false;
     bool planned_wait_for_idle = false;
+    bool route_open_at_action = false;  // Sampled on auto activation and after each solver action.
     std::size_t priority_rotation = 0;
     std::deque<int> player_history;
     DirectorState director;
@@ -116,6 +120,7 @@ private:
     void inspect_cell(Monster& m, int cell, Millis at) const;
     bool scan_junction(Monster& m, Millis at, bool live);
     static void remember(std::deque<int>& history, int cell, std::size_t limit);
+    void repeat_held_move();
     void start_timer();
     void update_elapsed();
     bool commit_player_move(int destination, bool automatic);

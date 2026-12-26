@@ -33,7 +33,7 @@ void Maze::reset_game() {
     cancel_held_move();
     movement_revision = 0; idle_deadline = NEVER; last_movement_hint_at = -NEVER;
     overlay_dirty = true; overlay_reported = false; overlay_avoids_monsters = true;
-    last_auto_wait = false; planned_wait_for_idle = false;
+    last_auto_wait = false; planned_wait_for_idle = false; route_open_at_action = false;
     priority_rotation = 0;
     guide_distances.clear(); guide_occupancy.clear();
     director = {};
@@ -60,6 +60,12 @@ void Maze::spawn_monsters(int count) {
     std::stable_partition(candidates.begin(), candidates.end(), [&](int u) {
         return (*from_player)[u] > preferred_distance;
     });
+    // The entrance has a single neighbor. A monster frozen on it would turn the
+    // first possible step into a capture. Filtering after the shuffle keeps every
+    // seed's layout and spawns unchanged unless that cell would have been used.
+    candidates.erase(std::remove_if(candidates.begin(), candidates.end(), [&](int u) {
+        return (*from_player)[u] <= 1;
+    }), candidates.end());
     count = std::min(std::max(0, count), std::min(MAX_MONSTERS, static_cast<int>(candidates.size())));
     for (int i = 0; i < count; ++i) {
         Monster m;
@@ -100,8 +106,7 @@ void Maze::advance_to(Millis destination) {
             auto_step();
             next_auto = auto_solve ? now + AUTO_SOLVE_SPEED_MS : NEVER;
         } else if (next_manual_repeat <= now) {
-            const bool moved = move_player(held_direction.r, held_direction.c);
-            next_manual_repeat = moved && outcome == Outcome::Playing ? now + MANUAL_HOLD_REPEAT_MS : NEVER;
+            repeat_held_move();
         }
     }
     if (outcome == Outcome::Playing) now = destination;

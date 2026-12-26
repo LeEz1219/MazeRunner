@@ -1,24 +1,29 @@
-# MazeRunner V5.4.6
+# MazeRunner V5.5.0
 
 **[Download MazeRunner.html](https://github.com/LeEz1219/MazeRunner/raw/refs/heads/main/web/MazeRunner.html)** · Players can save the single file and open it offline in a modern browser with WebAssembly support. Keyboard and touch controls work without an installation or a server. The [browser build guide](https://github.com/LeEz1219/MazeRunner/blob/main/web/README.md) covers the source and tests.
 
-MazeRunner is a C++17 maze game with an in-game setup screen, pixel-art characters, raised gray walls on a black background, and a headless simulator for repeatable AI experiments. The player can move manually or enable the automatic solver while roaming monsters and an adaptive director respond to movement.
+Lead the knight to the glowing green gate. Monsters follow footsteps, search corridors and share clues. Move with the arrow keys or WASD, or press **G** to let the solver take over.
 
-![MazeRunner setup screen](../artifacts/screenshots/setup.png)
+![Moonkeep setup](../artifacts/screenshots/setup.png)
 
-The setup screen offers Low, Medium, and High difficulty, a configurable monster count, and three maze presets: **Small 33 × 33**, **Standard 63 × 63**, and **Large 101 × 101**. The game includes ten monster sprite variants, full-route visualization, and an automatic solver that can wait, take alternate routes, and backtrack. Player and monster state logs remain available in the terminal.
+## Six new arcade themes
 
-![MazeRunner game view](../artifacts/screenshots/game.png)
+Start with **Moonkeep** or choose **Neon Eclipse**, **Sakura Moon**, **Frostwatch**, **Ember Crown** or **Sunken Keep**. [Compare the six menus and mazes](../art/Themes/README.md). Each has matching walls, paths, lights, decorations, a gate and a HUD. Switching themes keeps your run settings.
 
-## What's new in V5.4.6
+On desktop, use the arrows next to **Theme** or press Left and Right outside a number field. When Start has focus, you can press Right to preview the next theme and Enter to play it. In the browser, choose a name in the theme bar or use the phone selector. The browser remembers your choice when storage is available.
 
-V5.4.6 adds ten redesigned monsters, transparent PNG and SVG overrides, and an optional reader for local Figma copies containing ten named, rectangle-based frames. A searching monster has an amber bar, a hunter has a red chevron, and the HUD can show both counts. The [state gallery](../artifacts/screenshots/states.png) shows the marks at game scale.
+The default is **Medium, 33 × 33, six monsters**. Choose a 33 × 33, 63 × 63 or 101 × 101 preset, or enter custom dimensions. Select zero monsters for a quiet run or up to ten for pursuit. The clock starts on your first successful step or when you enable the solver.
 
-The [source deep dive](../01-SourceCode-Deepdive-and-%20Explanation.md#how-the-single-source-file-became-a-set-of-modules) maps the original 3,929-line file to the libraries introduced in V5.4.5. The game, headless simulator and tests link the same [C++17 simulation](../src/simulation/Maze.hpp). The [monster target selector](../src/ai/MonsterAI.hpp) can use clues and pack evidence without seeing the player's coordinates. The [Director](../src/ai/DirectorRadio.cpp) still sends intermittent approximate sectors. Difficulty, movement rules, seeds and encounter pacing carry forward from v5.4.4.
+![Moonkeep game and route](../artifacts/screenshots/game.png)
 
-Designers can follow the [complete Figma brief](../03-Graphics-Design.md#figma-brief-for-a-complete-redraw) and [download the starter pack](../design/MazeRunner-v5.4.6-Figma-starter.zip). It includes ten screen layouts, twelve editable drawings, nineteen game captures, two local .fig examples and an offline guide.
+## What changed in V5.5.0
 
-A [paired replay comparison](../artifacts/results/replay-comparison.json) matched v5.4.4 in 3,612 cases. The suite compares sampled positions, route choices, Director state, verbose events, terrain and final outcomes.
+- Held keys resume in the correct order after a blocked turn or a released alias. Pausing and toggling the solver cancel old input. A winning manual move reaches the result screen immediately.
+- The Director uses the last solver decision even when clients draw at different frame rates. The desktop discards stall time beyond 250 ms. Movement and route searches reuse precomputed neighbours and planning costs.
+- The [monster warnings](../artifacts/screenshots/states.png) keep their screen-space markers at fit zoom. An amber bar means search, a chevron means hunt and a diamond marks the initial sighting.
+- The browser protects numeric edits from the quit shortcut. The packaging tools reject failed or stale validation evidence.
+
+[Source architecture](../01-SourceCode-Deepdive-and-%20Explanation.md) · [AI and balance](../02-AI-Design-Deepdive.md) · [Graphics guide](../03-Graphics-Design.md) · [Archived V5.4.6 character starter](../design/MazeRunner-v5.4.6-Figma-starter.zip)
 
 ## Build and play
 
@@ -30,7 +35,7 @@ sudo apt install build-essential cmake ninja-build libglfw3-dev libglew-dev libg
 cmake -S . -B build/cmake -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build/cmake --parallel
 ctest --test-dir build/cmake --output-on-failure
-./build/cmake/bin/mazerunnerV5.4.6
+./build/cmake/bin/mazerunnerV5.5.0
 ```
 
 The optional direct reader requires a second configuration step in the same directory. The default desktop configuration already accepts PNG and SVG via `--art`. The `--builtin` flag bypasses local overrides.
@@ -39,8 +44,8 @@ The optional direct reader requires a second configuration step in the same dire
 sudo apt install libarchive-dev libzstd-dev zlib1g-dev
 cmake -S . -B build/cmake -DMAZERUNNER_FIGMA=ON
 cmake --build build/cmake --parallel 2
-./build/cmake/bin/mazerunnerV5.4.6 --check-figma art/MazeRunner-Monsters.fig
-./build/cmake/bin/mazerunnerV5.4.6 --art art/Examples/Blue-Goblin.fig --strict
+./build/cmake/bin/mazerunnerV5.5.0 --check-figma art/MazeRunner-Monsters.fig
+./build/cmake/bin/mazerunnerV5.5.0 --art art/Examples/Blue-Goblin.fig --strict
 ```
 
 [Designer instructions](../art/README.md) · [Figma wiki](https://github.com/LeEz1219/MazeRunner/wiki/Redesigning-the-game) · [Source architecture wiki](https://github.com/LeEz1219/MazeRunner/wiki/Source-architecture)
@@ -55,7 +60,7 @@ The build requires CMake 3.20 or newer. The [build and reproduction guide](../04
 | Esc | Pauses or resumes play |
 | Mouse wheel, +, − | Changes zoom |
 | Home | Fits the maze to the viewport |
-| Q | Exits the game |
+| Q | Quits on desktop or opens the browser quit dialog outside text fields |
 
 To build the simulator without graphical libraries:
 
@@ -70,15 +75,15 @@ Here `42` is the random seed, which makes the run reproducible with the same bui
 
 ## Development kit
 
-[Download the complete V5.4.6 developer kit](https://github.com/LeEz1219/MazeRunner/raw/refs/heads/main/dist/MazeRunner-V5.4.6-Documentation-and-Validation.zip). The archive includes the four guides, production source, CMake project, tests, raw results, 19 screenshots, reproduction scripts and integrity checks.
+[Download the complete V5.5.0 developer kit](https://github.com/LeEz1219/MazeRunner/raw/refs/heads/main/dist/MazeRunner-V5.5.0-Documentation-and-Validation.zip). The archive includes the four guides, production source, CMake project, tests, raw results, 19 screenshots, reproduction scripts and integrity checks.
 
 | File or directory | Contents |
 |---|---|
-| [src/](../src/) | 41 C++ implementation files and 29 headers, organized by subsystem |
+| [src/](../src/) | 42 C++ implementation files and 31 headers, organized by subsystem |
 | [CMakeLists.txt](../CMakeLists.txt) | Graphical, headless, portable regression, and EGL render/app test targets |
-| [01-SourceCode-Deepdive-and- Explanation.md](../01-SourceCode-Deepdive-and-%20Explanation.md) | Intermediate/graduate C++ guide to ownership, scheduling, invariants and all 288 indexed functions and special members |
+| [01-SourceCode-Deepdive-and- Explanation.md](../01-SourceCode-Deepdive-and-%20Explanation.md) | Intermediate/graduate C++ guide to ownership, scheduling, invariants and all 303 indexed functions and special members |
 | [02-AI-Design-Deepdive.md](../02-AI-Design-Deepdive.md) | Monster senses, pack learning, Director pacing, solver forecasts, graph proofs, runtime and measured balance |
-| [03-Graphics-Design.md](../03-Graphics-Design.md) | Procedural walls, sprites, projection, UI, bitmap type and a Figma-to-C++ asset handoff |
+| [03-Graphics-Design.md](../03-Graphics-Design.md) | Themed tile sheets, sprites, projection, UI, bitmap type and a Figma-to-C++ asset handoff |
 | [04-Build-Test-and-Reproduce.md](../04-Build-Test-and-Reproduce.md) | Platform-specific compilation, testing, screenshot reproduction and release verification |
 | [art/](../art/) and [design/](../design/) | Artwork examples, editable masters, palette and the Figma starter kit |
 | [tests/](../tests/) | Gameplay, radio privacy, cross-version replays, UI, rendering and application tests |
@@ -105,6 +110,6 @@ This command regenerates files under `artifacts/`, so a separate working copy pr
 
 ## Recorded validation
 
-The Linux validation covers the headless CLI, deterministic gameplay and UI regressions, ASan/UBSan and offscreen OpenGL. Ubuntu built both the desktop and headless targets with warnings as errors. All 26 PNG/SVG CTest cases and all 29 tests with offline Figma support passed. [Ubuntu CMake run](https://github.com/LeEz1219/MazeRunner/actions/runs/49684499861) · [Direct validation](../artifacts/results/validation-summary.json)
+The [Linux run](../artifacts/results/cmake/validation.json) passed all 29 CTest cases with the Figma reader enabled. The [direct run](../artifacts/results/validation-summary.json) covers the CLI, offscreen rendering, input and sanitizers with leak checking disabled. [Offline browser tests](../validation/browser.log) exercise all six themes with keyboard and emulated touch. The [paired replay suite](../artifacts/results/replay-comparison.json) matched v5.4.4 on all eight recorded fields across 3,606 cases.
 
-Across 2,400 five-monster calibration games, escape counts were Low 748/800 (93.50%), Medium 532/800 (66.50%), High 262/800 (32.75%). The 4,740-game dataset also includes the ten-monster presets, rectangular setup default and independent holdout seeds. [All outcomes](../artifacts/results/calibration-runs.csv) · [Cohort results](../artifacts/results/calibration.json)
+The [6,540 measured auto-solver games](../artifacts/results/calibration-runs.csv) cover mazes at least 30 cells in each dimension. On 31 × 31 with five monsters and a 60-second limit, the solver escaped in 386/400 Low runs, 290/400 Medium runs and 169/400 High runs. The [balance guide](../02-AI-Design-Deepdive.md) separates these results from the larger presets and fresh-seed tests. Human play may differ.

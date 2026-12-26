@@ -1,7 +1,7 @@
 // Run the standalone download via file:// in an offline Chromium context.
 const assert = require('node:assert/strict');
 const {pathToFileURL} = require('node:url');
-const {mkdirSync, readFileSync} = require('node:fs');
+const {mkdirSync} = require('node:fs');
 const {chromium} = require('playwright-core');
 const game = pathToFileURL(process.argv[2] || 'web/MazeRunner.html').href;
 const shots = 'build/web/screens';
@@ -38,25 +38,7 @@ async function compare(page, before, after, regions) {
   },{urls:[before,after].map(pngURL),regions});
 }
 
-// Fixed portions of the Ubuntu 1280×960 screenshots. Maze corridors vary
-// with seed, but every 31×21 maze has the same raised northern wall.
-async function checkUbuntu(page, screenshot, name) {
-  const reference = readFileSync('artifacts/screenshots/'+name+'.png');
-  const regions = {
-    setup:[[0,0,1280,960]],
-    hud:[[32,23,200,56],[32,899,1240,940],[60,140,1220,175]],
-    pause:[[370,290,915,425]],
-    result:[[370,290,915,377],[380,520,910,755]]
-  }[name];
-  const mismatch = await compare(page,reference,screenshot,regions);
-  console.log('Ubuntu '+name+' pixel differences',mismatch.map(v=>(100*v).toFixed(4)+'%'));
-  const tolerance = name==='setup' ? .0001 : .01;
-  mismatch.forEach((v,i)=>assert(v<=tolerance,name+' region '+regions[i]+' differs from Ubuntu'));
-}
-
-// Before the first move, no route is active. Only the sprites and the
-// knight's ring may introduce colored pixels. Geometry.cpp uses neutral
-// stone values 0.36–0.42 with a 1.18 multiplier on the cap, i.e. 108–126.
+// Validate the rendered maze in the center, excluding the HUD and outer margins.
 async function checkPlayfield(page, screenshot, region) {
   const stats = await page.evaluate(async ({url,region})=>{
     const image = new Image();
@@ -68,20 +50,17 @@ async function checkPlayfield(page, screenshot, region) {
     ctx.drawImage(image,0,0);
     const [x,y,right,bottom] = region;
     const {data} = ctx.getImageData(x,y,right-x,bottom-y);
-    let floor=0, caps=0, colored=0;
+    let dark=0, light=0, colored=0;
     for (let i=0;i<data.length;i+=4) {
-      const r=data[i], g=data[i+1], b=data[i+2];
-      if (r!==g || g!==b) colored++;
-      else if (r===0) floor++;
-      else if (r>=107 && r<=127) caps++;
+      const rgb=[data[i],data[i+1],data[i+2]], value=Math.max(...rgb);
+      if (value-Math.min(...rgb)>15) colored++;
+      if (value<90) dark++;
+      if (value>=100) light++;
     }
-    const pixels = data.length/4;
-    return {floor:floor/pixels,caps:caps/pixels,colored:colored/pixels};
+    const pixels=data.length/4;
+    return [dark/pixels,light/pixels,colored/pixels];
   },{url:pngURL(screenshot),region});
-  console.log('Playfield pixel fractions',stats);
-  assert(stats.floor>.25,'Expected solid black corridors');
-  assert(stats.caps>.23,'Expected the neutral gray wall caps from the Ubuntu renderer');
-  assert(stats.colored<.015,'Unexpected tint or colored glow over the maze');
+  assert(stats[0]>.12 && stats[1]>.12 && stats[2]>.5,'Missing themed walls or floor, fractions '+stats);
 }
 
 async function screen(browser, touch) {
@@ -90,7 +69,7 @@ async function screen(browser, touch) {
     hasTouch:touch,isMobile:touch,deviceScaleFactor:1,reducedMotion:'reduce'
   });
   const page = await context.newPage();
-  page.setDefaultTimeout(15000);
+  page.setDefaultTimeout(24000);
   page.on('pageerror', e=>{console.error(e); errors.push(e.message);});
   page.on('request', r=>{if (/^https?:/.test(r.url())) errors.push(r.url());});
   const shot = name=>page.screenshot({path:shots+'/'+(touch?'mobile':'desktop')+'-'+name+'.png'});
@@ -114,72 +93,102 @@ async function screen(browser, touch) {
   await page.evaluate(async()=>{await document.fonts.ready;});
   await visible('setup');
   assert.equal(await page.locator('#titleScreen').count(),0);
-  if (!touch) {
-    await checkUbuntu(page,await shot('ubuntu'),'setup');
-    await key('Enter'); await started();
-    const hud = await shot('hud');
-    await checkUbuntu(page,hud,'hud');
-    await checkPlayfield(page,hud,[0,120,1280,885]);
-    await key('Escape'); await wait('outcome','paused');
-    await checkUbuntu(page,await shot('ubuntu-pause'),'pause');
-    await click('change');
-    await page.setViewportSize({width:1440,height:900});
-  }
-  await shot('setup');
-  assert.equal(await page.inputValue('#width'),'31');
-  assert.equal(await page.inputValue('#height'),'21');
-  assert.equal(await page.inputValue('#count'),'5');
-  await click('how');
-  await visible('instructions');
-  await shot('help');
-  await click('gotIt');
-  await click('exit'); await visible('exitDialog');
-  await click('return'); await visible('setup');
-  if (touch) {
-    await click('enter'); await started();
-    const {x,y,width,height} = await page.locator('#board').boundingBox();
-    // Sample the maze center, excluding the empty margins on tall displays.
-    const half = Math.min(.2*height,.25*width);
-    const center = [x,y+height/2-half,x+width,y+height/2+half].map(Math.round);
-    await checkPlayfield(page,await shot('portrait'),center);
-    await click('pauseBtn'); await click('change');
-  }
-  await set('width',4);
-  assert(await page.isDisabled('#enter'));
-  await set('width',31);
-  assert(await page.isEnabled('#enter'));
-  await set('count',5);
-  await click('more');
+  const themes=['moonkeep','neon-eclipse','sakura-moon','frostwatch','ember-crown','sunken-keep'];
+  const selectTheme=async i=>{
+    if (touch) await page.selectOption('#theme',themes[i]);
+    else await page.locator('#themeList button').nth(i).click();
+    assert.equal(await page.getAttribute('body','data-theme'),themes[i]);
+    await page.locator('#menu').evaluate(el=>el.decode());
+  };
+  assert.equal(await page.getAttribute('body','data-theme'),'moonkeep');
+  assert.equal(await page.inputValue('#width'),'33');
+  assert.equal(await page.inputValue('#height'),'33');
   assert.equal(await page.inputValue('#count'),'6');
-  await click('less');
-  assert.equal(await page.inputValue('#count'),'5');
+  assert.equal(await page.getAttribute('#medium','aria-pressed'),'true');
+  await shot('setup');
+  if (!touch) {
+    await key('Enter');await started();
+    await key('Escape');await wait('outcome','paused');
+    await click('change');
+  }
+  await click('how'); await visible('instructions'); await shot('help'); await click('gotIt');
+  await click('exit'); await visible('exitDialog'); await click('return'); await visible('setup');
+  await set('count',5); await click('more');
+  assert.equal(await page.inputValue('#count'),'6');
+  await click('less');assert.equal(await page.inputValue('#count'),'5');
+  await set('count',11);assert(await page.isDisabled('#enter'));
+  await set('count',5);assert(await page.isEnabled('#enter'));
   for (const [i,size] of ['33','63','101'].entries()) {
     const preset = page.locator('#sizes button').nth(i);
     if (touch) await preset.tap(); else await preset.click();
     assert.equal(await page.inputValue('#width'),size);
     assert.equal(await page.inputValue('#height'),size);
   }
+  await click('custom');
   for (const field of ['width','height']) {
-    await click(field+'Minus');
-    assert.equal(await page.inputValue('#'+field),'99');
-    await click(field+'Plus');
-    assert.equal(await page.inputValue('#'+field),'101');
+    await click(field+'Minus');assert.equal(await page.inputValue('#'+field),'99');
+    await click(field+'Plus');assert.equal(await page.inputValue('#'+field),'101');
   }
-  await set('width',30); await set('height',20); await seed(42);
-  await click('enter'); await started();
-  const board = await shot('board');
+  await set('width',502);assert(await page.isDisabled('#applySize'));
+  await set('width',30);await set('height',30);
+  await click('applySize');
+  assert.equal(await page.inputValue('#width'),'31');
+  assert.equal(await page.inputValue('#height'),'31');
+  if (!touch) {
+    await click('custom');
+    for (const id of ['width','height','count']) {
+      if(id==='count') await key('Escape');
+      const value = await page.inputValue('#'+id);
+      await click(id);await key('q');
+      assert(await page.isHidden('#exitDialog'), 'Q must not quit while editing '+id);
+      assert.equal(await page.inputValue('#'+id), value, 'Q must preserve '+id);
+      assert(await page.isEnabled('#enter'));
+    }
+    await key('Escape');await key('q');await visible('exitDialog');await click('return');
+  }
+  await seed(42);
+  let previousBoard,field;
+  for(let i=0;i<themes.length;i++) {
+    await selectTheme(i);
+    assert.equal(await page.inputValue('#count'),'5');
+    assert.equal(await page.inputValue('#width'),'31');
+    assert.equal(await page.inputValue('#height'),'31');
+    assert.equal(await page.getAttribute('#medium','aria-pressed'),'true');
+    assert.equal(await page.locator('#roster canvas').count(),5);
+    if (i===1 || i===3) {
+      await click('prevLevel');assert.equal(await get('levelLabel'),'LOW');
+      await click('nextLevel');
+    }
+    await shot('menu-'+themes[i]);
+    await click('enter');await started();
+    const {x,y,width,height}=await page.locator('#board').boundingBox();
+    const half=Math.min(width,height)*.28;
+    field=[x+width/2-half,y+height/2-half,x+width/2+half,y+height/2+half].map(Math.round);
+    const image=await shot('board-'+themes[i]);
+    await checkPlayfield(page,image,field);
+    if(previousBoard) {
+      const regions=await compare(page,previousBoard,image,[field]);
+      assert(regions[0]>.3,'Changing themes must update the maze pixels');
+    }
+    previousBoard=image;
+    await click('pauseBtn');await click('change');
+  }
+  await page.reload();
+  assert.equal(await page.getAttribute('body','data-theme'),'sunken-keep','theme survives reload');
+  await selectTheme(0);
+  await seed(42);await click('enter');await started();
+  const board=await shot('board');
   if (touch) {
     await click('plus'); assert(await page.isEnabled('#minus'));
     await shot('zoom');
     await click('minus'); assert(await page.isDisabled('#minus'));
     await click('plus'); await click('fit'); assert(await page.isDisabled('#minus'));
   } else {
-    const field = [[0,120,1440,820]];
     await key('Equal');
-    const [zoomed] = await compare(page,board,await shot('zoom'),field);
+    const [zoomed]=await compare(page,board,await shot('zoom'),[field]);
     assert(zoomed>.2,'Zoom key should magnify the playfield');
     await key('Home');
-    const [reset] = await compare(page,board,await page.screenshot(),field);
+    const [reset]=await compare(page,board,await page.screenshot(),[field]);
     assert(reset<.01,'Home should restore the full maze');
   }
   if (touch) await page.tap('[data-dir="Right"]');
@@ -200,33 +209,37 @@ async function screen(browser, touch) {
   assert.equal(await page.getAttribute('#auto','aria-pressed'),'true');
   await shot('auto');
   await click('pauseBtn'); await click('change');
-  await set('width',5); await set('height',5); await seed(0);
-  await page.locator('#levels button').last().click();
-  for(let i=0;i<5;i++) await click('more');
-  await click('enter'); await started(); await key('ArrowRight');
+  // A moving hunter causes capture on this seed. No spawn overlaps the first step.
+  await click('custom');await set('width',31);await set('height',31);await click('applySize');
+  await seed(2);await click('high');await set('count',10);
+  await click('enter');await started();await key('ArrowRight');
   await wait('outcome','caught');
-  await click('again'); await started();
-  await click('pauseBtn'); await click('change');
-  for(let i=0;i<10;i++) await click('less');
-  if (!touch) await page.setViewportSize({width:1280,height:960});
-  await set('width',11); await set('height',11);
-  await click('enter'); await started(); await click('auto');
-  await wait('outcome','escaped');
-  const win = await shot('win');
-  if (!touch) await checkUbuntu(page,win,'result');
+  await click('again');await started();
+  await click('pauseBtn');await click('change');
+  await set('count',0);
+  await click('enter');await started();await click('auto');await wait('outcome','escaped');
+  await shot('win');
   if (touch) await quit(); else await click('change');
   if (!touch) {
-    await set('width',33); await set('height',33); await click('enter'); await started();
+    await seed(42);await click('enter');await started();
     await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
-    await wait('outcome','paused'); await click('resume');
-    await page.keyboard.down('ArrowRight');
-    await page.waitForTimeout(300);
-    await page.keyboard.up('ArrowRight');
-    await click('pauseBtn'); await quit();
+    await wait('outcome','paused');await click('resume');
+    await page.keyboard.down('d');await page.keyboard.down('w');await key('a');
+    await wait('steps','^[3-9]'); // D resumes after A is lifted, even with W blocked.
+    await page.keyboard.up('w');await page.keyboard.up('d');
+    await click('pauseBtn');await quit();
+    // Storage may be disabled for local files. Switching themes must still work.
+    await page.addInitScript(()=>{
+      Object.defineProperty(window,'localStorage',{get(){throw new Error('Storage disabled');}});
+    });
+    await page.reload();
+    assert.equal(await page.getAttribute('body','data-theme'),'moonkeep');
+    await selectTheme(5);
+    assert(await page.isEnabled('#enter'));
   }
   assert.deepEqual(errors,[]);
   await context.close();
-  console.log(touch?'Touch':'Keyboard','PASS: offline startup, options, movement, zoom, pause, auto-solve, play again, capture, escape');
+  console.log(touch?'Touch':'Keyboard','PASS: six offline themes, settings, movement, zoom, pause, auto-solve, play again, capture, escape');
 }
 (async()=>{
   const browser = await chromium.launch({

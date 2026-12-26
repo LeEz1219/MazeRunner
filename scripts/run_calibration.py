@@ -1,29 +1,31 @@
 #!/usr/bin/env python3
-"""Measure auto-solver escape rates with the headless simulator; write artifacts/results/calibration.json.
+"""Measure solver outcomes on maps with at least 30 cells in each dimension.
 
-The calibration cohort matches the source's balancing note: 21x21 and 31x31 maps,
-five monsters, a 60 s limit, and consecutive seeds starting at 1. A second cohort
-covers the three setup presets with ten monsters and a 120 s limit. The actual
-setup default (21 rows, 31 columns, five monsters, Medium) uses seeds 401–800.
-Holdouts start at 1201. Results include one ordered CSV row per simulation.
+The 31x31 baseline uses five monsters and 60 seconds. Preset trials use 120
+seconds. Holdouts start at seed 1201 and the Medium confirmation at 1501.
 """
 import argparse, concurrent.futures, csv, datetime, hashlib, json, math, os, pathlib, platform, re, statistics, subprocess, time
 
-from verify_package import source_digest
+from evidence import (CALIBRATION_SEEDS, PRESET_SEEDS, HOLDOUT_SEEDS, TARGETS,
+                      cohorts, simulation_digest)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--compiler', default='g++')
-p.add_argument('--seeds', type=int, default=400, help='seeds per calibration-map cell (default 400)')
-p.add_argument('--preset-seeds', type=int, default=60, help='seeds per preset cell (default 60; 0 skips presets)')
-p.add_argument('--holdout-seeds', type=int, default=200, help='fresh seeds per square map/profile and default Medium (0 skips)')
+p.add_argument('--seeds', type=int, default=CALIBRATION_SEEDS, help='seeds per calibration-map cell (default 400)')
+p.add_argument('--preset-seeds', type=int, default=PRESET_SEEDS, help='seeds per preset cell (default 60; 0 skips presets)')
+p.add_argument('--holdout-seeds', type=int, default=HOLDOUT_SEEDS, help='fresh seeds per holdout or confirmation group (0 skips)')
 p.add_argument('--jobs', type=int, default=min(8, os.cpu_count() or 2))
 args = p.parse_args()
 if args.jobs < 1 or args.seeds < 1 or min(args.holdout_seeds, args.preset_seeds) < 0:
     p.error('jobs and seeds must be positive; optional cohort sizes must be nonnegative')
 
-source = 'src/'
+try:
+    groups = list(cohorts(args.seeds, args.preset_seeds, args.holdout_seeds))
+except ValueError as error:
+    p.error(str(error))
+compiled = simulation_digest(replay=False)
 binary = ROOT / 'build/calibration/maze-headless'
 binary.parent.mkdir(parents=True, exist_ok=True)
 subprocess.run(['python3', 'scripts/build_direct.py', 'calibration', '--compiler', args.compiler], check=True)
@@ -31,7 +33,7 @@ subprocess.run(['python3', 'scripts/build_direct.py', 'calibration', '--compiler
 def simulate(job):
     cohort, height, width, monsters, limit, difficulty, seed = job
     out = subprocess.run([str(binary), '--simulate', str(height), str(width), str(monsters), str(seed), str(limit),
-                          '--difficulty', difficulty, '--quiet'], stdout=subprocess.PIPE, text=True, check=True).stdout
+                          '--difficulty', difficulty, '--quiet'], stdout=subprocess.PIPE, text=True, check=True, timeout=180).stdout
     outcome = re.search(r'\| (ESCAPED|CAUGHT|RUNNING) \|', out).group(1)
     elapsed = int(re.search(r'simulation_ms=(\d+)', out).group(1))
     steps = int(re.search(r'auto_steps=(\d+)', out).group(1))
@@ -44,15 +46,7 @@ def wilson(k, n, z=1.96):
     half = z * math.sqrt(phat * (1 - phat) / n + z * z / (4 * n * n)) / denom
     return [round(max(0.0, centre - half), 4), round(min(1.0, centre + half), 4)]
 
-profiles = ('low', 'medium', 'high')
-cohorts = [('calibration', s, s, 5, 60000, 1, args.seeds, profiles) for s in (21, 31)]
-if args.preset_seeds:
-    cohorts += [('presets', s, s, 10, 120000, 1, args.preset_seeds, profiles) for s in (33, 63, 101)]
-cohorts.append(('setup', 21, 31, 5, 60000, 401, args.seeds, ('medium',)))
-if args.holdout_seeds:
-    cohorts += [('holdout', s, s, 5, 60000, 1201, args.holdout_seeds, profiles) for s in (21, 31)]
-    cohorts.append(('setup-holdout', 21, 31, 5, 60000, 1201, args.holdout_seeds, ('medium',)))
-jobs = [(cohort, height, width, monsters, limit, d, seed) for cohort, height, width, monsters, limit, start, count, ds in cohorts
+jobs = [(cohort, height, width, monsters, limit, d, seed) for cohort, height, width, monsters, limit, start, count, ds in groups
         for d in ds for seed in range(start, start + count)]
 started = time.monotonic()
 tally = {}
@@ -70,9 +64,11 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool, tempo
         cell[outcome] += 1
         if outcome == 'ESCAPED': cell['escape_ms'].append(elapsed)
 
+if simulation_digest(replay=False) != compiled:
+    raise RuntimeError('Calibration inputs changed during the run. Rebuild and retry.')
 temporary.replace(raw_path)
 rows = []
-for cohort, height, width, monsters, limit, start, count, ds in cohorts:
+for cohort, height, width, monsters, limit, start, count, ds in groups:
     for d in ds:
         c = tally[(cohort, height, width, monsters, limit, d)]
         n = c['ESCAPED'] + c['CAUGHT'] + c['RUNNING']
@@ -86,10 +82,10 @@ for d in ('low', 'medium', 'high'):
     k = sum(r['escaped'] for r in cal); n = sum(r['games'] for r in cal)
     pooled[d] = dict(escape_rate=round(k / n, 4), escape_rate_95ci=wilson(k, n), games=n)
 report = dict(recorded_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
-              source=source, source_sha256=source_digest(),
+              simulation_sha256=compiled,
               total_games=len(jobs), raw_file=raw_path.name, platform=platform.system() + ' ' + platform.machine(),
               compiler=subprocess.run([args.compiler, '--version'], stdout=subprocess.PIPE, text=True).stdout.splitlines()[0],
-              targets={'low': 0.92, 'medium': 0.65, 'high': 0.35}, pooled_calibration=pooled,
+              targets=TARGETS, pooled_calibration=pooled,
               wall_seconds=round(time.monotonic() - started, 1), results=rows)
 out = ROOT / 'artifacts/results/calibration.json'
 out.parent.mkdir(parents=True, exist_ok=True)

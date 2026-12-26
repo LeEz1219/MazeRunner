@@ -1,0 +1,171 @@
+{
+  "cellSize": 24,
+  "frame": {
+    "width": 24,
+    "height": 40,
+    "columns": 16,
+    "rows": 17,
+    "originX": 0,
+    "originY": 10
+  },
+  "indexBase": 0,
+  "bitValues": {
+    "north": 1,
+    "east": 2,
+    "south": 4,
+    "west": 8
+  },
+  "outside": "floor",
+  "bands": [
+    {
+      "kind": "wall",
+      "rowStart": 0,
+      "variants": 8,
+      "column": "exposed sides"
+    },
+    {
+      "kind": "floor",
+      "rowStart": 8,
+      "variants": 8,
+      "column": "adjacent walls"
+    }
+  ],
+  "objects": {
+    "row": 16,
+    "light": [
+      0,
+      1
+    ],
+    "detail": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "exit": [
+      6
+    ]
+  },
+  "themes": [
+    {
+      "name": "Moonkeep",
+      "atlas": "moonkeep/tiles.png",
+      "material": {
+        "wall": "Violet stone",
+        "floor": "Slate floor",
+        "light": "Wall torch",
+        "detail": "Wild ivy",
+        "exit": "Castle gate"
+      },
+      "colors": {
+        "light": "#FFA94A",
+        "route": "#68C9FF",
+        "hunt": "#FF706D",
+        "accent": "#FFC05B",
+        "exitGlow": "#22FF9E",
+        "backdrop": "#110F26"
+      },
+      "menu": "moonkeep/menu.png"
+    },
+    {
+      "name": "Neon Eclipse",
+      "atlas": "neon-eclipse/tiles.png",
+      "material": {
+        "wall": "Neon alloy",
+        "floor": "Light grid",
+        "light": "Power core",
+        "detail": "Circuitry",
+        "exit": "Warp gate"
+      },
+      "colors": {
+        "light": "#FF3DC4",
+        "route": "#55FCFF",
+        "hunt": "#FF6E58",
+        "accent": "#FF5CBF",
+        "exitGlow": "#22FF9E",
+        "backdrop": "#0B0720"
+      },
+      "menu": "neon-eclipse/menu.png"
+    },
+    {
+      "name": "Sakura Moon",
+      "atlas": "sakura-moon/tiles.png",
+      "material": {
+        "wall": "Clay tiles",
+        "floor": "Cedar path",
+        "light": "Lantern",
+        "detail": "Blossoms",
+        "exit": "Torii gate"
+      },
+      "colors": {
+        "light": "#FF8241",
+        "route": "#FBDD95",
+        "hunt": "#FF7759",
+        "accent": "#FFA6BF",
+        "exitGlow": "#22FF9E",
+        "backdrop": "#180F23"
+      },
+      "menu": "sakura-moon/menu.png"
+    },
+    {
+      "name": "Frostwatch",
+      "atlas": "frostwatch/tiles.png",
+      "material": {
+        "wall": "Glacial ice",
+        "floor": "Frozen lake",
+        "light": "Ice lamp",
+        "detail": "Crystals",
+        "exit": "Frost gate"
+      },
+      "colors": {
+        "light": "#56FFE6",
+        "route": "#FFDA80",
+        "hunt": "#FF867A",
+        "accent": "#84FFDA",
+        "exitGlow": "#22FF9E",
+        "backdrop": "#081A36"
+      },
+      "menu": "frostwatch/menu.png"
+    },
+    {
+      "name": "Ember Crown",
+      "atlas": "ember-crown/tiles.png",
+      "material": {
+        "wall": "Basalt",
+        "floor": "Cinder path",
+        "light": "Brazier",
+        "detail": "Obsidian",
+        "exit": "Forge gate"
+      },
+      "colors": {
+        "light": "#FF6924",
+        "route": "#FFCC5F",
+        "hunt": "#FF5657",
+        "accent": "#FFB646",
+        "exitGlow": "#22FF9E",
+        "backdrop": "#100A17"
+      },
+      "menu": "ember-crown/menu.png"
+    },
+    {
+      "name": "Sunken Keep",
+      "atlas": "sunken-keep/tiles.png",
+      "material": {
+        "wall": "Sea stone",
+        "floor": "Tidal floor",
+        "light": "Moon pearl",
+        "detail": "Coral",
+        "exit": "Reef gate"
+      },
+      "colors": {
+        "light": "#4EF4F7",
+        "route": "#63F9F1",
+        "hunt": "#FF736F",
+        "accent": "#FFDA80",
+        "exitGlow": "#22FF9E",
+        "backdrop": "#031622"
+      },
+      "menu": "sunken-keep/menu.png"
+    }
+  ]
+}

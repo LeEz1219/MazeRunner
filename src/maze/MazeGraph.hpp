@@ -16,6 +16,9 @@ public:
     int entrance, exit_cell;
     static constexpr std::array<Point, 4> directions{{{-1, 0}, {1, 0}, {0, -1}, {0, 1}}};
     std::vector<std::array<int, 4>> adjacency;
+    // Bit d is set when directions[d] leads to an open cell: adjacency in one byte
+    // per cell, for whole-grid searches that would otherwise miss cache on every step.
+    std::vector<std::uint8_t> open_sides;
     std::vector<int> degrees, open_cells, dead_end_depth, branch_gate;
     std::shared_ptr<const std::vector<int>> exit_distances;
     // Exit-rooted DFS tree: exit_cut_above[u] means exit_parent[u] separates u's
@@ -41,6 +44,8 @@ public:
     }
     /// Expose cached cardinal adjacency, with -1 marking absent neighbors.
     const std::array<int, 4>& neighbors(int cell) const { return adjacency[cell]; }
+    /// Index offsets matching directions, for cells whose open_sides bit is set.
+    std::array<int, 4> offsets() const { return {-cols, cols, -1, 1}; }
     /// Return the number of open cardinal neighbors of a cell.
     int degree(int cell) const { return degrees[cell]; }
     bool has_at_least_two_solutions() const;
