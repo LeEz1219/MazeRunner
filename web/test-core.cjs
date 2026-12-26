@@ -14,7 +14,23 @@ function start(w,h,n,level,seed=42) {
   assert.equal(grid[f[3]],69);
   return grid;
 }
-assert.equal(m._mr_start(0,5,0,1,0),0);
+assert.equal(m._mr_start(502,33,0,1,0),0);
+// Changing the artwork cannot alter terrain, spawn order or a solver decision.
+let baseline;
+assert.equal(m._mr_set_theme(6),0);
+for(let theme=0;theme<6;theme++){
+  m._mr_discard();
+  assert.equal(m._mr_set_theme(theme),1);
+  const grid=start(33,33,6,1);
+  const original=state();
+  m._mr_auto();
+  for(let tick=0;tick<12;tick++) m._mr_tick(100);
+  const run={grid,original,after:state()};
+  if(theme===0) baseline=run;
+  else assert.deepEqual(run,baseline);
+}
+m._mr_discard();
+m._mr_set_theme(0);
 for (const size of [33,63,101]) for (const level of [0,1,2]) {
   const grid=start(size,size,10,level);
   const original=state();
@@ -35,7 +51,29 @@ for (const size of [33,63,101]) for (const level of [0,1,2]) {
   assert.deepEqual(start(size,size,10,level),grid);
   assert.deepEqual(state(),original);
 }
-start(30,20,0,1,0xffffffff);
+// Verify the first step with all ten monsters present, before any monster turn.
+for (const level of [0,1,2]) {
+  start(31,31,10,level,0);
+  const initial = state();
+  m._mr_press(0,1);
+  const entered = state();
+  assert.equal(entered[2], initial[2]+1);
+  assert.equal(entered[4], 0, 'no immediate capture');
+  assert.equal(entered[6], 1);
+}
+
+start(31,31,0,1);
+m._mr_press(0,1);
+m._mr_press(-1,0);
+m._mr_press(0,-1);
+m._mr_lift(0,-1);
+m._mr_tick(219);
+assert.equal(state()[6],2);
+m._mr_tick(1);
+assert.equal(state()[6],3,'right must resume even when up is blocked');
+m._mr_release();
+
+start(30,30,0,1,0xffffffff);
 m._mr_auto();
 for(let t=0; t<1000 && !state()[4];t++) m._mr_tick(120);
 assert.equal(state()[4],1);

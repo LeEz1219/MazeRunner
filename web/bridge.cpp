@@ -47,6 +47,12 @@ EMSCRIPTEN_KEEPALIVE int mr_init() {
     }
 }
 
+EMSCRIPTEN_KEEPALIVE int mr_set_theme(unsigned id) {
+    if (id >= static_cast<unsigned>(Theme::Count)) return 0;
+    ui.form.theme = static_cast<Theme>(id);
+    return 1;
+}
+
 EMSCRIPTEN_KEEPALIVE void mr_discard() {
     renderer.reset();
     session.reset();
@@ -101,7 +107,7 @@ EMSCRIPTEN_KEEPALIVE const char* mr_start(int w, int h, int count, int level, st
     try {
         auto next = std::make_unique<Maze>(h, w, seed, nullptr, static_cast<Difficulty>(level));
         next->generate(count);
-        if (menu) renderer = std::make_unique<Renderer>(*next);
+        if (menu) renderer = std::make_unique<Renderer>(*next,MonsterArt{},ui.form.theme);
         session = std::move(next);
         return session->terrain.grid.data();
     } catch (const std::exception& e) {
@@ -122,6 +128,14 @@ EMSCRIPTEN_KEEPALIVE void mr_press(int dr, int dc) {
 
 EMSCRIPTEN_KEEPALIVE void mr_release() {
     if (session) session->cancel_held_move();
+}
+
+EMSCRIPTEN_KEEPALIVE void mr_lift(int dr, int dc) {
+    if (session) session->release_held_move(dr, dc);
+}
+
+EMSCRIPTEN_KEEPALIVE void mr_prioritize(int dr, int dc) {
+    if (session) session->prioritize_held_move({dr, dc});
 }
 
 EMSCRIPTEN_KEEPALIVE void mr_auto() {

@@ -1,10 +1,10 @@
 {
   "source": "src/",
-  "source_sha256": "4a7b0f6d975764f4df2ddd998b389453b3a941391ed6d52e19cc0f4eb20a957d",
-  "physical_lines": 5988,
-  "files": 70,
-  "defined_functions": 288,
-  "documented_functions": 288,
+  "source_sha256": "b9d62789ac62260ac44e909477c3b402799991b8fdb01eb255fbfcf61c2b78ce",
+  "physical_lines": 22973,
+  "files": 73,
+  "defined_functions": 303,
+  "documented_functions": 303,
   "missing": [],
   "obsolete": [],
   "exact_match": true

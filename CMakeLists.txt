@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(MazeRunner VERSION 5.4.6 LANGUAGES CXX)
+project(MazeRunner VERSION 5.5.0 LANGUAGES CXX)
 set(MAZERUNNER_RELEASE "${PROJECT_VERSION}")
 
 # Configure out of source: cmake -S . -B build/cmake -DCMAKE_BUILD_TYPE=Release
@@ -113,7 +113,7 @@ endif()
 
 # The EGL test harness has a different GL ABI from GLEW. Compile these same
 # sources with the appropriate headers for each backend.
-set(_maze_render src/graphics/Renderer.cpp src/graphics/Shaders.cpp src/ui/UiRenderer.cpp)
+set(_maze_render src/graphics/Themes.cpp src/graphics/Renderer.cpp src/graphics/Shaders.cpp src/ui/UiRenderer.cpp)
 set(_maze_app src/app/GameApplication.cpp src/app/InputHandler.cpp)
 
 if(MAZERUNNER_BUILD_GRAPHICS)

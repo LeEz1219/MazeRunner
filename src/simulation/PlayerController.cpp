@@ -16,6 +16,7 @@ void Maze::set_auto_solve(bool enabled) {
     if (enabled) start_timer();
     log_event(std::string("Auto-solve ") + (enabled ? "activated." : "deactivated."));
     refresh_solution_overlay();
+    route_open_at_action = enabled && !guide_distances.empty() && guide_distances[player] != INF_DISTANCE;
 }
 
 /// Apply one cardinal manual move through the same rules as automatic movement.
@@ -28,16 +29,56 @@ bool Maze::move_player(int dr, int dc) {
 }
 
 /// Apply the first keypress immediately. Later repeats share the monster and auto-solver clock.
+/// A blocked press leaves an earlier direction walking and is retried at every repeat, so
+/// a turn pressed slightly early is taken at the corner instead of stopping the player.
 bool Maze::begin_held_move(int dr, int dc) {
-    cancel_held_move();
+    if (outcome != Outcome::Playing || auto_solve || std::abs(dr) + std::abs(dc) != 1) return false;
+    const Point step{dr, dc};
+    held_directions.erase(std::remove(held_directions.begin(), held_directions.end(), step), held_directions.end());
+    held_directions.push_back(step);
     if (!move_player(dr, dc) || outcome != Outcome::Playing) return false;
-    held_direction = {dr, dc};
+    last_held_step = step;
     next_manual_repeat = now + MANUAL_HOLD_DELAY_MS;
     return true;
 }
 
-/// Disarm the repeat when a key is released, a menu opens, or the input mode changes.
-void Maze::cancel_held_move() { next_manual_repeat = NEVER; }
+/// Walk the newest held direction that is open. An older key may take over at a wall,
+/// but never by reversing the last step, which would jitter between opposite keys.
+void Maze::repeat_held_move() {
+    if (held_directions.empty()) { next_manual_repeat = NEVER; return; }
+    const Point p = terrain.point(player), newest = held_directions.back();
+    Point step = newest;
+    for (auto it = held_directions.rbegin(); it != held_directions.rend(); ++it) {
+        if (*it != newest && it->r == -last_held_step.r && it->c == -last_held_step.c) continue;
+        if (terrain.walkable(terrain.id({p.r + it->r, p.c + it->c}))) { step = *it; break; }
+    }
+    const bool moved = move_player(step.r, step.c);
+    if (moved) last_held_step = step;
+    next_manual_repeat = moved && outcome == Outcome::Playing ? now + MANUAL_HOLD_REPEAT_MS : NEVER;
+}
+
+/// Lift one direction. Another key that is still down continues on the repeat cadence.
+void Maze::release_held_move(int dr, int dc) {
+    const Point step{dr, dc};
+    held_directions.erase(std::remove(held_directions.begin(), held_directions.end(), step), held_directions.end());
+    // Once the opposite key is up, its last step must not suppress a fallback.
+    if (step == last_held_step) last_held_step = {0, 0};
+    if (held_directions.empty()) next_manual_repeat = NEVER;
+    else if (next_manual_repeat == NEVER) next_manual_repeat = now + MANUAL_HOLD_REPEAT_MS;
+}
+
+/// Restore the priority of a surviving key without a step or a new repeat delay.
+void Maze::prioritize_held_move(Point step) {
+    auto it = std::find(held_directions.begin(), held_directions.end(), step);
+    if (it != held_directions.end()) std::rotate(it, it + 1, held_directions.end());
+}
+
+/// Disarm the repeat when a menu opens, focus is lost, or the input mode changes.
+void Maze::cancel_held_move() {
+    next_manual_repeat = NEVER;
+    held_directions.clear();
+    last_held_step = {0, 0};
+}
 
 /// Maintain a bounded history without unbounded per-entity memory growth.
 void Maze::remember(std::deque<int>& history, int cell, std::size_t limit) {
@@ -98,5 +139,7 @@ bool Maze::commit_player_move(int destination, bool automatic) {
     update_elapsed();
     check_outcome();
     refresh_solution_overlay();
+    if (automatic && auto_solve)
+        route_open_at_action = !guide_distances.empty() && guide_distances[player] != INF_DISTANCE;
     return true;
 }

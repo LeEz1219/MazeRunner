@@ -1,9 +1,14 @@
 #include "render_helpers.hpp"
 #include "art/ArtLoader.hpp"
+#include "ai/Perception.hpp"
 // The scan diamond sits inside the selected corridor arm for one move interval.
 void test_scan_marker() {
-    auto maze = monster_gallery();
+    Maze maze(33, 33, 42, nullptr, Difficulty::High);
+    maze.generate(1);
+    for (int c = 4; c <= 6; ++c) maze.terrain.grid[maze.terrain.id({5,c})] = PATH;
+    maze.rebuild_graph();
     auto& monster = maze.monsters.front();
+    monster.cell = maze.terrain.id({5,5});
     monster.state = MonsterState::Searching;
     monster.scan_until = maze.now + 1;
     Renderer renderer(maze);
@@ -26,6 +31,84 @@ void test_scan_marker() {
     require(left >= 0 && marker_x() > left, "scan marker follows the selected corridor arm");
     maze.now = monster.scan_until;
     require(marker_x() == -1, "scan marker disappears at the end of the pause");
+    // The notice beat before a charge is a tell in every state, not only while searching.
+    monster.scan_until = maze.now + 1;
+    monster.state = MonsterState::Hunting;
+    require(marker_x() == -1, "a hunter without a sighting has no marker");
+    monster.glimpses = 1;
+    require(marker_x() >= 0, "a hunter that notices the player shows the marker");
+}
+// A notice must change visible pixels at fit zoom in all four directions.
+void test_notice_at_fit_zoom() {
+    for (int size : {33, 101}) {
+        Maze maze(size, size, 42, nullptr, Difficulty::High);
+        maze.generate(1);
+        const Point origin{5,5};
+        for (Point d : MazeGraph::directions)
+            for (int i = 0; i <= 4; ++i)
+                maze.terrain.grid[maze.terrain.id({origin.r + i*d.r, origin.c + i*d.c})] = PATH;
+        maze.rebuild_graph();
+        auto& hunter = maze.monsters.front();
+        hunter.cell = maze.terrain.id(origin);
+        hunter.state = MonsterState::Hunting;
+        Renderer renderer(maze);
+        for (Point d : MazeGraph::directions) {
+            maze.player = maze.terrain.id({origin.r + 4*d.r, origin.c + 4*d.c});
+            Perception sight{maze.terrain, maze.settings, maze.player};
+            require(sight.sight_check(hunter, maze.now) == Perception::Sight::Noticing,
+                    "fixture must trigger a real notice");
+            renderer.draw(1280, 768, maze);
+            const auto visible = capture(1280, 768, "");
+            hunter.glimpses = 0;
+            renderer.draw(1280, 768, maze);
+            require(visible != capture(1280, 768, ""), "hunter notice is invisible at fit zoom");
+        }
+    }
+}
+// Check actual framebuffer texels, including their orientation and atlas variant.
+// The seed and geometry stay fixed while the six materials change.
+void test_theme_tiles() {
+    constexpr int width=1200,height=900;
+    Maze maze(33,33,42,nullptr);
+    maze.generate(0);
+    const auto cells=build_tile_map(maze);
+    const auto vp=scene_projection(maze,width,height);
+    for(int i=0;i<int(Theme::Count);++i) {
+        const auto theme=static_cast<Theme>(i);
+        const auto atlas=theme_tiles(theme);
+        require(atlas.size()==384*680*4,"Unexpected atlas dimensions");
+        Renderer renderer(maze,{},theme);
+        renderer.draw(width,height,maze);
+        const auto image=capture(width,height,"");
+        int samples[2]{};
+        for(int u=0;u<int(maze.terrain.grid.size());++u) {
+            // Sample only unobstructed masonry or floor, away from halo and sprites.
+            if(cells[4*u+2] || cells[4*u+3] || u==maze.player) continue;
+            const auto p=maze.terrain.point(u);
+            const int x=int((1+vp[0]*(p.c+0.37f)+vp[12])*width/2);
+            const int y=int((1+vp[5]*(p.r+0.43f)+vp[13])*height/2);
+            const float tx=24*((2.0f*(x+0.5f)/width-1-vp[12])/vp[0]-p.c);
+            const float ty=24*((2.0f*(y+0.5f)/height-1-vp[13])/vp[5]-p.r);
+            if(std::abs(tx-std::round(tx))<0.01f || std::abs(ty-std::round(ty))<0.01f) continue;
+            const int col=cells[4*u]*24+int(tx),row=cells[4*u+1]*40+10+int(ty);
+            for(int channel=0;channel<3;++channel)
+                require(image.at(3*(y*width+x)+channel)==atlas.at(4*(row*384+col)+channel),
+                        "Terrain pixel differs from its nearest atlas texel");
+            ++samples[maze.terrain.walkable(u)];
+        }
+        require(samples[0]>20 && samples[1]>20,"Insufficient unlit material samples");
+        maze.set_auto_solve(true);
+        renderer.draw(width,height,maze);
+        const auto routed=capture(width,height,"");
+        const auto route=theme_info(theme).route;
+        int matches=0;
+        for(std::size_t j=0;j<image.size();j+=3) {
+            if(std::abs(routed[j]-255*route.r)<1 && std::abs(routed[j+1]-255*route.g)<1 &&
+               std::abs(routed[j+2]-255*route.b)<1 && routed[j]!=image[j]) ++matches;
+        }
+        require(matches>100,"Themed route missing from framebuffer");
+        maze.set_auto_solve(false);
+    }
 }
 int main(int argc, char** argv){try{
     MonsterArt art;
@@ -41,7 +124,9 @@ int main(int argc, char** argv){try{
     (void)argv;
 #endif
     Offscreen egl(1600,1200);
+    test_theme_tiles();
     test_scan_marker();
+    test_notice_at_fit_zoom();
     std::cout<<"OpenGL "<<glGetString(GL_VERSION)<<" | "<<glGetString(GL_RENDERER)<<'\n';
     {
         UiState ui;UiRenderer menu(art);
@@ -61,8 +146,8 @@ int main(int argc, char** argv){try{
         ui.form.width="999";ui.select(Control::Width);
         menu.draw(1280,960,ui);capture(1280,960,"artifacts/screenshots/setup-invalid.ppm");
         ui.show(Screen::Loading);menu.draw(1280,960,ui);capture(1280,960,"artifacts/screenshots/loading.ppm");
-        Maze game(21,31,8,nullptr);game.generate(5);game.set_auto_solve(true);game.advance_to(12400);
-        require(std::string(game.director_phase())=="RELIEF" && game.radio_area_label()=="21x25" && game.director_reports()>0,
+        Maze game(33,33,12,nullptr);game.generate(5);game.set_auto_solve(true);game.advance_to(18600);
+        require(std::string(game.director_phase())=="RELIEF" && game.radio_area_label()=="25x25" && game.director_reports()>0,
                 "HUD capture uses a real widened director report");
         require(game.withdrawing() && game.withdrawal_steps()>0, "HUD capture shows a physical withdrawal");
         for(auto screen:{Screen::Playing,Screen::Paused,Screen::Result}) {
@@ -97,11 +182,9 @@ int main(int argc, char** argv){try{
     {
         Renderer renderer(maze,art);renderer.draw(1200,900,maze);
         require(glGetError()==GL_NO_ERROR,"Showcase draw failed");auto pixels=capture(1200,900,"artifacts/screenshots/showcase.ppm");
-        int black=0,gray=0,red=0,blue=0,cyan=0;
+        int red=0,blue=0,cyan=0;
         for(size_t i=0;i<pixels.size();i+=3){int r=pixels[i],g=pixels[i+1],b=pixels[i+2];
-            black+=r==0&&g==0&&b==0;gray+=r==g&&g==b&&r>25;
             red+=r>200&&g<70&&b<90;blue+=b>170&&r<100&&g<150;cyan+=b>160&&g>150&&r<130;}
-        require(black>200000&&gray>200000,"Floor/wall palette not black and gray");
         require(red>10&&blue>20&&cyan>50,"One or more actor sprites hidden or missing");
         // Changing the demon palette must not invalidate the visibility test.
         auto fewerActors=maze;
@@ -121,11 +204,11 @@ int main(int argc, char** argv){try{
         renderer.draw(0,0,maze);require(glGetError()==GL_NO_ERROR,"Minimized framebuffer failed");
     }
     {
-        auto gallery=monster_gallery();Renderer renderer(gallery,art);
+        auto gallery=monster_gallery();Renderer renderer(gallery,art);renderer.change_zoom(2);
         renderer.draw(1500,1000,gallery);auto all=capture(1500,1000,"artifacts/screenshots/monsters.ppm");
         for(int i=0;i<MAX_MONSTERS;++i){
             auto omitted=gallery;omitted.monsters.erase(omitted.monsters.begin()+i);
-            Renderer omitted_renderer(omitted,art);
+            Renderer omitted_renderer(omitted,art);omitted_renderer.change_zoom(2);
             omitted_renderer.draw(1500,1000,omitted);auto fewer=capture(1500,1000,"");
             int changed=0;for(std::size_t j=0;j<all.size();j+=3)
                 changed+=all[j]!=fewer[j]||all[j+1]!=fewer[j+1]||all[j+2]!=fewer[j+2];
@@ -135,13 +218,13 @@ int main(int argc, char** argv){try{
         require(glGetError()==GL_NO_ERROR,"Ten-monster gallery rendering failed");
     }
     {
-        Maze actual(21,31,42,nullptr,Difficulty::Medium);actual.generate(6);actual.set_auto_solve(true);actual.advance_to(1000);
+        Maze actual(33,33,42,nullptr,Difficulty::Medium);actual.generate(6);actual.set_auto_solve(true);actual.advance_to(1000);
         Renderer renderer(actual,art);renderer.draw(1200,900,actual);capture(1200,900,"artifacts/screenshots/game.ppm");
         require(glGetError()==GL_NO_ERROR,"Generated maze rendering failed");
     }
     {
         Maze largest(501,501,42,nullptr,Difficulty::Low);largest.generate(10);largest.set_auto_solve(true);
-        Renderer renderer(largest,art);renderer.draw(800,600,largest);glFinish();require(glGetError()==GL_NO_ERROR,"501x501 mesh render failed");
+        Renderer renderer(largest,art);renderer.draw(800,600,largest);glFinish();require(glGetError()==GL_NO_ERROR,"501x501 terrain render failed");
     }
-    std::cout<<"PASS: real OpenGL shader compilation, depth rendering, palette, sprites, aspect ratios, zoom, minimized view, and maximum-size mesh.\n";
+    std::cout<<"PASS: real OpenGL shader compilation, depth rendering, palette, sprites, aspect ratios, zoom, minimized view, and maximum-size tile map.\n";
 }catch(const std::exception&e){std::cerr<<e.what()<<'\n';return 1;}}

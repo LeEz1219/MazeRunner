@@ -1,10 +1,10 @@
 {
   "baseline": "913fce2024cc9df77da5c0508649aa8a723d3cbf",
   "baseline_sha256": "f41253d019d30d3080187b7ae6cf06829a9ffa48b4d082a3889a49b475d06a0d",
-  "source_sha256": "4a7b0f6d975764f4df2ddd998b389453b3a941391ed6d52e19cc0f4eb20a957d",
-  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "simulation_sha256": "f01ae3332bb09a9b67713033c3cb2b20615633fdf45265d837e3a389bef68f9e",
+  "compiler": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
   "seeds_per_cell": 100,
-  "cases": 3612,
+  "cases": 3606,
   "fields": [
     "outcome",
     "elapsed_ms",
@@ -15,12 +15,12 @@
     "director",
     "verbose_log"
   ],
-  "trace_sha256": "76b25cedd760af36db7726012017b9fbc506b233510f88b25827f3da16592be6",
+  "trace_sha256": "10ae90be6598e14bc9a4f46e2bd85fb2dac6c3be5354226094e640551ad38727",
   "mismatches": 0,
   "examples": [],
-  "jobs": 4,
+  "jobs": 8,
   "cumulative_seconds": {
-    "reference": 938.448,
-    "candidate": 828.048
+    "reference": 297.188,
+    "candidate": 201.194
   }
 }

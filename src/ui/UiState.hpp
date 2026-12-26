@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/Difficulty.hpp"
+#include "graphics/Themes.hpp"
 #include <algorithm>
 #include <vector>
 #include <utility>
@@ -12,7 +13,7 @@ class Maze;
 constexpr float UI_WIDTH=1000, UI_HEIGHT=760;
 enum class Screen { Setup, Loading, Playing, Paused, Result };
 enum class Control {
-    None, Low, Medium, High, Small, Standard, Large,
+    None, ThemePrev, ThemeNext, Low, Medium, High, Small, Standard, Large,
     WidthMinus, Width, WidthPlus, HeightMinus, Height, HeightPlus,
     CountMinus, Count, CountPlus, Start, Quit, AutoSolve, Pause,
     Resume, Setup, Again
@@ -21,6 +22,27 @@ struct UiRect {
     float x,y,w,h;
     /// Use half-open bounds so touching edges never activate two controls.
     bool contains(float px,float py) const { return px>=x&&py>=y&&px<x+w&&py<y+h; }
+};
+// Both the painter and the hit test use these logical coordinates.
+struct SetupLayout {
+    UiRect landscape, selector, panel;
+    float x, y, gap;
+    bool wide;
+    explicit SetupLayout(Theme theme) {
+        selector={296,688,408,48};
+        wide=theme==Theme::NeonEclipse;
+        const bool frost=theme==Theme::Frostwatch;
+        if(wide) {
+            landscape={0,0,1000,332}; panel={0,332,1000,428};
+        } else if(frost) {
+            landscape={0,0,1000,760}; panel={262,219,476,535};
+        } else {
+            landscape={0,24,510,522}; panel={510,22,478,622};
+        }
+        x=panel.x+34;
+        y=frost?266:wide?404:120;
+        gap=frost?77:98;
+    }
 };
 struct UiWidget { Control id; UiRect box; std::string label; bool selected=false, enabled=true; };
 struct UiTransform {
@@ -39,7 +61,8 @@ struct UiTransform {
 
 struct SetupForm {
     Difficulty difficulty=Difficulty::Medium;
-    std::string width="31",height="21",count="5";
+    std::string width="33",height="33",count="6";
+    Theme theme=Theme::Moonkeep;
     /// Accept a complete bounded decimal field; empty or partial edits stay invalid.
     static bool number(const std::string& text,int minimum,int maximum,int& result) {
         if(text.empty()||text.size()>3) return false;

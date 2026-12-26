@@ -1,11 +1,12 @@
 [0.000s] Maze generated after 1 attempt(s) | At least TWO distinct entrance-to-exit paths verified.
-[0.000s] Monster 1 spawned at (19,13) | ROAMING
-[0.000s] Monster 2 spawned at (12,23) | ROAMING
-[0.000s] Monster 3 spawned at (5,4) | ROAMING
-[0.000s] Monster 4 spawned at (11,23) | ROAMING
-[0.000s] Monster 5 spawned at (11,25) | ROAMING
-[0.000s] Player spawned at (1,0) | Exit (19,30)
-Maze Runner V5.4.6 | Difficulty: Medium | seed=26 | 21x31 | Monsters: 5
+[0.000s] Monster 1 spawned at (23,17) | ROAMING
+[0.000s] Monster 2 spawned at (1,17) | ROAMING
+[0.000s] Monster 3 spawned at (23,1) | ROAMING
+[0.000s] Monster 4 spawned at (12,11) | ROAMING
+[0.000s] Monster 5 spawned at (19,13) | ROAMING
+[0.000s] Monster 6 spawned at (11,12) | ROAMING
+[0.000s] Player spawned at (1,0) | Exit (31,32)
+Maze Runner V5.5.0 | Difficulty: Medium | seed=15 | 33x33 | Monsters: 6
 Monster interval: 148 ms | Player interval: 40 ms | Scent timeout: 560 ms | Search sweep: 2500 ms
 Normal hint: up to 5x5 | Moving updates: every successful move | Hearing radius: 22 corridor steps | Interceptors: 1 | Corridor sight: off
 Director radio: first successful step, then every 5000 ms near the entrance, 1800 ms from 50% of the route, on a successful step | Normal radio area: 17x17 | Remote monsters investigate without gaining scent.
@@ -13,990 +14,1933 @@ Monsters wait for the first move or auto-solve | Director confinement: 4000 ms |
 [0.000s] Player started | Monsters released.
 [0.000s] Auto-solve activated.
 [0.000s] Auto-solve: Path crosses monster(s) | Full route shown in AMBER | Evasion active.
-[0.018s] Monster 3 | ROAMING waypoint (4,11) | From (5,4)
-[0.040s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[0.040s] Auto-solve: WAITING at (1,0) for a safer move.
-[0.076s] Monster 2 | ROAMING waypoint (14,7) | From (12,23)
-[0.076s] Monster 5 | ROAMING waypoint (17,1) | From (11,25)
-[0.135s] Monster 4 | ROAMING waypoint (13,15) | From (11,23)
-[0.138s] Monster 1 | ROAMING waypoint (3,21) | From (19,13)
-[0.440s] Player AUTO: (1,0) -> (1,1)
-[0.440s] Movement hint #1 | Local footstep area: rows 0-4, cols 0-4 | Heard by 1 of 5
-[0.440s] Monster 3: Heard the player, switching ROAMING -> HUNTING.
-[0.440s] Monster 1: Director radio, switching ROAMING -> SEARCHING.
-[0.440s] Monster 2: Director radio, switching ROAMING -> SEARCHING.
-[0.440s] Monster 4: Director radio, switching ROAMING -> SEARCHING.
-[0.440s] Monster 5: Director radio, switching ROAMING -> SEARCHING.
-[0.440s] Monster 3 | INTERCEPTING at chokepoint (5,5)
-[0.440s] Director: REPORT 1 | NORMAL | Estimated player area: rows 0-16, cols 0-16 | Remote receivers: 4 | Using local evidence: 1 | Lead investigators: 1
-[0.460s] Monster 5 | SEARCHING area target (1,3) | From (11,23)
-[0.460s] Monster 2 | SEARCHING area target (15,9) | From (14,23)
-[0.480s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[0.480s] Auto-solve: WAITING at (1,1) for a safer move.
-[0.519s] Monster 4 | SEARCHING area target (1,15) | From (13,23)
-[0.522s] Monster 1 | SEARCHING area target (15,12) | From (17,13)
-[1.000s] Player stopped moving for 560 ms | Scent fading.
-[1.000s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[1.038s] Monster 3 | SEARCHING area target (3,1) | From (5,5)
-[1.160s] Auto-solve: DETOUR committed toward (4,1) | 7 steps | Rechecking safety every action.
-[1.160s] Player AUTO: (1,1) -> (1,2)
-[1.160s] Movement hint #2 | Local footstep area: rows 0-4, cols 0-4 | Heard by 1 of 5
-[1.160s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
-[1.160s] Monster 3 | INTERCEPTING at chokepoint (5,4)
-[1.200s] Player AUTO: (1,2) -> (1,3)
-[1.200s] Movement hint #3 | Local footstep area: rows 0-4, cols 0-4 | Heard by 1 of 5
-[1.202s] Monster 1 | SEARCHING area target (15,13) | From (15,12)
-[1.240s] Player AUTO: (1,3) -> (2,3)
-[1.240s] Movement hint #4 | Local footstep area: rows 0-4, cols 0-4 | Heard by 1 of 5
-[1.280s] Player AUTO: (2,3) -> (3,3)
-[1.280s] Movement hint #5 | Local footstep area: rows 0-4, cols 0-4 | Heard by 1 of 5
-[1.320s] Player AUTO: (3,3) -> (3,2)
-[1.320s] Movement hint #6 | Local footstep area: rows 0-4, cols 0-4 | Heard by 1 of 5
-[1.360s] Player AUTO: (3,2) -> (3,1)
-[1.360s] Movement hint #7 | Local footstep area: rows 0-4, cols 0-4 | Heard by 1 of 5
-[1.400s] Player AUTO: (3,1) -> (4,1)
-[1.400s] Movement hint #8 | Local footstep area: rows 0-4, cols 0-4 | Heard by 1 of 5
-[1.440s] Auto-solve: Detour reached at (4,1) | Previous waypoint (4,1)
-[1.440s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[1.440s] Auto-solve: WAITING at (4,1) for a safer move.
-[1.542s] Monster 1 | SEARCHING area target (14,13) | From (15,13)
-[1.712s] Monster 1 | SEARCHING area target (13,13) | From (14,13)
-[1.882s] Monster 1 | SEARCHING area target (11,11) | From (13,13)
-[1.960s] Player stopped moving for 560 ms | Scent fading.
-[1.960s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[2.096s] Monster 3 | SEARCHING area target (1,0) | From (5,4)
-[2.160s] Auto-solve: BACKTRACK committed toward (1,2) | 6 steps | Rechecking safety every action.
-[2.160s] Auto-solve: EVADING toward (3,1); replanning full exit path.
-[2.160s] Player AUTO: (4,1) -> (3,1)
-[2.160s] Movement hint #9 | Local footstep area: rows 0-4, cols 0-4 | Heard by 1 of 5
-[2.160s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
-[2.160s] Monster 3 | INTERCEPTING at chokepoint (5,4)
-[2.200s] Auto-solve: 2 detours in 20 s | Boldness 1 | Shorter waits, detours favor exit progress.
-[2.200s] Auto-solve: EVADING toward (3,2); replanning full exit path.
-[2.200s] Player AUTO: (3,1) -> (3,2)
-[2.200s] Movement hint #10 | Local footstep area: rows 0-4, cols 0-4 | Heard by 1 of 5
-[2.240s] Auto-solve: EVADING toward (3,3); replanning full exit path.
-[2.240s] Player AUTO: (3,2) -> (3,3)
-[2.240s] Movement hint #11 | Local footstep area: rows 0-4, cols 0-4 | Heard by 1 of 5
-[2.280s] Auto-solve: EVADING toward (2,3); replanning full exit path.
-[2.280s] Player AUTO: (3,3) -> (2,3)
-[2.280s] Movement hint #12 | Local footstep area: rows 0-4, cols 0-4 | Heard by 1 of 5
-[2.320s] Auto-solve: EVADING toward (1,3); replanning full exit path.
-[2.320s] Player AUTO: (2,3) -> (1,3)
-[2.320s] Movement hint #13 | Local footstep area: rows 0-4, cols 0-4 | Heard by 1 of 5
-[2.360s] Auto-solve: EVADING toward (1,2); replanning full exit path.
-[2.360s] Player AUTO: (1,3) -> (1,2)
-[2.360s] Movement hint #14 | Local footstep area: rows 0-4, cols 0-4 | Heard by 1 of 5
-[2.400s] Auto-solve: Detour reached at (1,2) | Previous waypoint (1,2)
-[2.400s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[2.400s] Auto-solve: WAITING at (1,2) for a safer move.
-[2.732s] Monster 1 | SEARCHING area target (11,9) | From (11,11)
-[2.920s] Player stopped moving for 560 ms | Scent fading.
-[2.920s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[2.940s] Monster 1: Search found nothing, switching SEARCHING -> ROAMING.
-[2.940s] Monster 2: Search found nothing, switching SEARCHING -> ROAMING.
-[2.940s] Monster 4: Search found nothing, switching SEARCHING -> ROAMING.
-[2.940s] Monster 5: Search found nothing, switching SEARCHING -> ROAMING.
-[3.006s] Monster 3 | SEARCHING area target (5,2) | From (5,4)
-[3.010s] Monster 2 | ROAMING waypoint (13,2) | From (19,29)
-[3.010s] Monster 5 | ROAMING waypoint (16,21) | From (16,29)
-[3.069s] Monster 4 | ROAMING waypoint (5,13) | From (7,24)
-[3.072s] Monster 1 | ROAMING waypoint (19,4) | From (11,9)
-[3.120s] Auto-solve: DETOUR committed toward (3,1) | 5 steps | Rechecking safety every action.
-[3.120s] Player AUTO: (1,2) -> (1,3)
-[3.120s] Movement hint #15 | Local footstep area: rows 0-4, cols 0-4 | Heard by 1 of 5
-[3.120s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
-[3.120s] Monster 3 | INTERCEPTING at chokepoint (5,4)
-[3.160s] Auto-solve: 3 detours in 20 s | Boldness 2 | Shorter waits, detours favor exit progress.
-[3.160s] Player AUTO: (1,3) -> (2,3)
-[3.160s] Movement hint #16 | Local footstep area: rows 0-4, cols 0-4 | Heard by 1 of 5
-[3.200s] Player AUTO: (2,3) -> (3,3)
-[3.200s] Movement hint #17 | Local footstep area: rows 0-4, cols 0-4 | Heard by 1 of 5
-[3.240s] Player AUTO: (3,3) -> (3,2)
-[3.240s] Movement hint #18 | Local footstep area: rows 0-4, cols 0-4 | Heard by 1 of 5
-[3.280s] Player AUTO: (3,2) -> (3,1)
-[3.280s] Movement hint #19 | Local footstep area: rows 0-4, cols 0-4 | Heard by 1 of 5
-[3.320s] Auto-solve: Detour reached at (3,1) | Previous waypoint (3,1)
-[3.320s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[3.320s] Auto-solve: WAITING at (3,1) for a safer move.
-[3.840s] Player stopped moving for 560 ms | Scent fading.
-[3.840s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[3.916s] Monster 3 | SEARCHING area target (5,2) | From (5,4)
-[4.000s] Director: RELIEF started; player confined, widening monster search areas | Radio area: 21x25 | Retasked: 1 | Interceptors released: 0
-[4.040s] Auto-solve: BACKTRACK committed toward (1,3) | 4 steps | Rechecking safety every action.
-[4.040s] Auto-solve: EVADING toward (3,2); replanning full exit path.
-[4.040s] Player AUTO: (3,1) -> (3,2)
-[4.040s] Movement hint #20 | Local footstep area: rows 0-12, cols 0-12 | Heard by 1 of 5
-[4.040s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
-[4.080s] Auto-solve: 4 detours in 20 s | Boldness 3 | Shorter waits, detours favor exit progress.
-[4.080s] Auto-solve: EVADING toward (3,3); replanning full exit path.
-[4.080s] Player AUTO: (3,2) -> (3,3)
-[4.086s] Monster 3 | HUNTING area target (1,0) | From (5,3)
-[4.120s] Auto-solve: EVADING toward (2,3); replanning full exit path.
-[4.120s] Player AUTO: (3,3) -> (2,3)
-[4.160s] Auto-solve: EVADING toward (1,3); replanning full exit path.
-[4.160s] Player AUTO: (2,3) -> (1,3)
-[4.200s] Auto-solve: Detour reached at (1,3) | Previous waypoint (1,3)
-[4.200s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[4.200s] Auto-solve: WAITING at (1,3) for a safer move.
-[4.720s] Player stopped moving for 560 ms | Scent fading.
-[4.720s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[4.826s] Monster 3 | SEARCHING area target (3,1) | From (3,2)
-[4.920s] Auto-solve: EVADING toward (1,2); replanning full exit path.
-[4.920s] Player AUTO: (1,3) -> (1,2)
-[4.920s] Movement hint #21 | Local footstep area: rows 0-12, cols 0-12 | Heard by 1 of 5
-[4.920s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
-[4.960s] Auto-solve: EVADING toward (1,1); replanning full exit path.
-[4.960s] Player AUTO: (1,2) -> (1,1)
-[4.996s] Monster 3 | HUNTING area target (7,5) | From (3,1)
-[5.000s] Auto-solve: EVADING toward (1,0); replanning full exit path.
-[5.000s] Player AUTO: (1,1) -> (1,0)
-[5.040s] Auto-solve: WAITING at (1,0) for a safer move.
-[5.080s] Player AUTO: (1,0) -> (1,1)
-[5.120s] Auto-solve: EVADING toward (1,0); replanning full exit path.
-[5.120s] Player AUTO: (1,1) -> (1,0)
-[5.160s] Player AUTO: (1,0) -> (1,1)
-[5.200s] Player AUTO: (1,1) -> (1,2)
-[5.240s] Auto-solve: EVADING toward (1,1); replanning full exit path.
-[5.240s] Player AUTO: (1,2) -> (1,1)
-[5.280s] Auto-solve: EVADING toward (1,0); replanning full exit path.
-[5.280s] Player AUTO: (1,1) -> (1,0)
-[5.320s] Auto-solve: DETOUR committed toward (2,3) | 4 steps | Rechecking safety every action.
-[5.320s] Player AUTO: (1,0) -> (1,1)
-[5.320s] Movement hint #22 | Local footstep area: rows 0-12, cols 0-12 | Heard by 1 of 5
-[5.360s] Auto-solve: 5 detours in 20 s | Boldness 4 | Shorter waits, detours favor exit progress.
-[5.360s] Player AUTO: (1,1) -> (1,2)
-[5.400s] Player AUTO: (1,2) -> (1,3)
-[5.440s] Player AUTO: (1,3) -> (2,3)
-[5.480s] Auto-solve: Detour reached at (2,3) | Previous waypoint (2,3)
-[5.480s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[5.480s] Auto-solve: WAITING at (2,3) for a safer move.
-[6.000s] Player stopped moving for 560 ms | Scent fading.
-[6.000s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[6.032s] Monster 3 | SEARCHING area target (5,5) | From (6,5)
-[6.200s] Auto-solve: DETOUR committed toward (5,1) | 5 steps | Rechecking safety every action.
-[6.200s] Player AUTO: (2,3) -> (3,3)
-[6.200s] Movement hint #23 | Local footstep area: rows 0-12, cols 0-12 | Heard by 1 of 5
-[6.200s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
-[6.202s] Monster 3 | HUNTING area target (1,3) | From (5,5)
-[6.240s] Player AUTO: (3,3) -> (3,2)
-[6.280s] Player AUTO: (3,2) -> (3,1)
-[6.320s] Player AUTO: (3,1) -> (4,1)
-[6.360s] Player AUTO: (4,1) -> (5,1)
-[6.400s] Auto-solve: Detour reached at (5,1) | Previous waypoint (5,1)
-[6.400s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[6.400s] Auto-solve: WAITING at (5,1) for a safer move.
-[6.480s] Auto-solve: EVADING toward (4,1); replanning full exit path.
-[6.480s] Player AUTO: (5,1) -> (4,1)
-[6.520s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[6.520s] Auto-solve: WAITING at (4,1) for a safer move.
-[6.640s] Auto-solve: EVADING toward (3,1); replanning full exit path.
-[6.640s] Player AUTO: (4,1) -> (3,1)
-[6.640s] Movement hint #24 | Local footstep area: rows 0-12, cols 0-12 | Heard by 1 of 5
-[6.680s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[6.680s] Auto-solve: WAITING at (3,1) for a safer move.
-[6.760s] Auto-solve: EVADING toward (3,2); replanning full exit path.
-[6.760s] Player AUTO: (3,1) -> (3,2)
-[6.800s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[6.800s] Auto-solve: WAITING at (3,2) for a safer move.
-[6.920s] Auto-solve: EVADING toward (3,3); replanning full exit path.
-[6.920s] Player AUTO: (3,2) -> (3,3)
-[6.960s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[6.960s] Auto-solve: WAITING at (3,3) for a safer move.
-[7.080s] Auto-solve: EVADING toward (2,3); replanning full exit path.
-[7.080s] Player AUTO: (3,3) -> (2,3)
-[7.080s] Movement hint #25 | Local footstep area: rows 0-12, cols 0-12 | Heard by 1 of 5
-[7.104s] Monster 1 | ROAMING waypoint (8,7) | From (19,4)
-[7.120s] Auto-solve: BACKTRACK committed toward (1,0) | 4 steps | Rechecking safety every action.
-[7.120s] Auto-solve: EVADING toward (1,3); replanning full exit path.
-[7.120s] Player AUTO: (2,3) -> (1,3)
-[7.160s] Auto-solve: EVADING toward (1,2); replanning full exit path.
-[7.160s] Player AUTO: (1,3) -> (1,2)
-[7.200s] Auto-solve: EVADING toward (1,1); replanning full exit path.
-[7.200s] Player AUTO: (1,2) -> (1,1)
-[7.234s] Monster 5 | ROAMING waypoint (17,29) | From (16,21)
-[7.240s] Auto-solve: EVADING toward (1,0); replanning full exit path.
-[7.240s] Player AUTO: (1,1) -> (1,0)
-[7.280s] Auto-solve: Detour reached at (1,0) | Previous waypoint (1,0)
-[7.280s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[7.280s] Auto-solve: WAITING at (1,0) for a safer move.
-[7.682s] Monster 3 | HUNTING area target (11,9) | From (1,3)
-[7.800s] Player stopped moving for 560 ms | Scent fading.
-[7.800s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[7.830s] Monster 3 | SEARCHING area target (1,3) | From (2,3)
-[8.000s] Monster 3 | SEARCHING area target (1,2) | From (1,3)
-[8.000s] Player AUTO: (1,0) -> (1,1)
-[8.000s] Movement hint #26 | Local footstep area: rows 0-12, cols 0-12 | Heard by 1 of 5
-[8.000s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
-[8.040s] Auto-solve: EVADING toward (1,0); replanning full exit path.
-[8.040s] Player AUTO: (1,1) -> (1,0)
-[8.080s] Auto-solve: WAITING at (1,0) for a safer move.
-[8.170s] Monster 3 | HUNTING area target (3,12) | From (1,2)
-[8.200s] Player AUTO: (1,0) -> (1,1)
-[8.240s] Auto-solve: WAITING at (1,1) for a safer move.
-[8.320s] Player AUTO: (1,1) -> (1,2)
-[8.360s] Auto-solve: EVADING toward (1,1); replanning full exit path.
-[8.360s] Player AUTO: (1,2) -> (1,1)
-[8.400s] Player AUTO: (1,1) -> (1,2)
-[8.400s] Movement hint #27 | Local footstep area: rows 0-12, cols 0-12 | Heard by 1 of 5
-[8.440s] Auto-solve: EVADING toward (1,1); replanning full exit path.
-[8.440s] Player AUTO: (1,2) -> (1,1)
-[8.480s] Player AUTO: (1,1) -> (1,2)
-[8.520s] Player AUTO: (1,2) -> (1,3)
-[8.560s] Auto-solve: WAITING at (1,3) for a safer move.
-[8.600s] Auto-solve: EVADING toward (1,2); replanning full exit path.
-[8.600s] Player AUTO: (1,3) -> (1,2)
-[8.640s] Player AUTO: (1,2) -> (1,3)
-[8.680s] Player AUTO: (1,3) -> (2,3)
-[8.720s] Auto-solve: WAITING at (2,3) for a safer move.
-[8.760s] Auto-solve: EVADING toward (1,3); replanning full exit path.
-[8.760s] Player AUTO: (2,3) -> (1,3)
-[8.800s] Player AUTO: (1,3) -> (2,3)
-[8.800s] Movement hint #28 | Local footstep area: rows 0-12, cols 0-12 | Heard by 1 of 5
-[8.840s] Player AUTO: (2,3) -> (3,3)
-[8.880s] Auto-solve: WAITING at (3,3) for a safer move.
-[8.920s] Player AUTO: (3,3) -> (3,2)
-[8.920s] Monster 1: Director radio, switching ROAMING -> SEARCHING.
-[8.920s] Monster 2: Director radio, switching ROAMING -> SEARCHING.
-[8.920s] Monster 4: Director radio, switching ROAMING -> SEARCHING.
-[8.920s] Monster 5: Director radio, switching ROAMING -> SEARCHING.
-[8.920s] Director: REPORT 2 | RELIEF | Estimated player area: rows 0-20, cols 0-24 | Remote receivers: 4 | Using local evidence: 1 | Lead investigators: 1
-[8.960s] Auto-solve: WAITING at (3,2) for a safer move.
-[8.962s] Monster 5 | SEARCHING area target (1,9) | From (13,23)
-[8.962s] Monster 2 | SEARCHING area target (19,19) | From (13,10)
-[9.021s] Monster 4 | SEARCHING area target (15,24) | From (3,15)
-[9.024s] Monster 1 | SEARCHING area target (2,7) | From (15,10)
-[9.040s] Auto-solve: EVADING toward (3,3); replanning full exit path.
-[9.040s] Player AUTO: (3,2) -> (3,3)
-[9.080s] Player AUTO: (3,3) -> (3,2)
-[9.120s] Player AUTO: (3,2) -> (3,1)
-[9.160s] Auto-solve: WAITING at (3,1) for a safer move.
-[9.200s] Auto-solve: BACKTRACK committed toward (1,3) | 4 steps | Rechecking safety every action.
-[9.200s] Auto-solve: EVADING toward (3,2); replanning full exit path.
-[9.200s] Player AUTO: (3,1) -> (3,2)
-[9.200s] Movement hint #30 | Local footstep area: rows 0-12, cols 0-12 | Heard by 1 of 5
-[9.240s] Auto-solve: EVADING toward (3,3); replanning full exit path.
-[9.240s] Player AUTO: (3,2) -> (3,3)
-[9.280s] Auto-solve: EVADING toward (2,3); replanning full exit path.
-[9.280s] Player AUTO: (3,3) -> (2,3)
-[9.320s] Auto-solve: EVADING toward (1,3); replanning full exit path.
-[9.320s] Player AUTO: (2,3) -> (1,3)
-[9.360s] Auto-solve: Detour reached at (1,3) | Previous waypoint (1,3)
-[9.360s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[9.360s] Auto-solve: WAITING at (1,3) for a safer move.
-[9.874s] Monster 1: Movement blocked at (13,13)
-[9.880s] Player stopped moving for 560 ms | Scent fading.
-[9.880s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[9.946s] Monster 3 | SEARCHING area target (5,5) | From (6,5)
-[9.982s] Monster 2: Movement blocked at (12,13)
-[10.000s] Director: RELIEF increased; confinement persists | Radio area: 21x31 | Retasked: 5 | Interceptors released: 0
-[10.041s] Monster 4 | SEARCHING area target (9,29) | From (1,19)
-[10.044s] Monster 1 | SEARCHING area target (1,12) | From (13,13)
-[10.044s] Monster 1: Movement blocked at (13,13)
-[10.080s] Auto-solve: DETOUR committed toward (5,1) | 6 steps | Rechecking safety every action.
-[10.080s] Player AUTO: (1,3) -> (2,3)
-[10.080s] Movement hint #31 | Local footstep area: rows 0-20, cols 0-20 | Heard by 1 of 5
-[10.080s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
-[10.116s] Monster 3 | HUNTING area target (11,5) | From (5,5)
-[10.120s] Player AUTO: (2,3) -> (3,3)
-[10.152s] Monster 2 | SEARCHING area target (19,5) | From (12,13)
-[10.152s] Monster 2: Movement blocked at (12,13)
-[10.152s] Monster 5 | SEARCHING area target (2,15) | From (10,19)
-[10.160s] Player AUTO: (3,3) -> (3,2)
-[10.200s] Player AUTO: (3,2) -> (3,1)
-[10.240s] Player AUTO: (3,1) -> (4,1)
-[10.280s] Player AUTO: (4,1) -> (5,1)
-[10.320s] Auto-solve: Detour reached at (5,1) | Previous waypoint (5,1)
-[10.320s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[10.320s] Auto-solve: WAITING at (5,1) for a safer move.
-[10.384s] Monster 1: Movement blocked at (14,13)
-[10.492s] Monster 2: Movement blocked at (13,13)
-[10.724s] Monster 1: Movement blocked at (15,13)
-[10.832s] Monster 2: Movement blocked at (14,13)
-[10.840s] Player stopped moving for 560 ms | Scent fading.
-[10.840s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[10.856s] Monster 3 | SEARCHING area target (9,1) | From (9,4)
-[11.040s] Auto-solve: DETOUR committed toward (8,5) | 7 steps | Rechecking safety every action.
-[11.040s] Player AUTO: (5,1) -> (5,2)
-[11.040s] Movement hint #32 | Local footstep area: rows 0-20, cols 0-20 | Heard by 1 of 5
-[11.040s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
-[11.064s] Monster 1: Movement blocked at (15,14)
-[11.080s] Player AUTO: (5,2) -> (5,3)
-[11.120s] Player AUTO: (5,3) -> (5,4)
-[11.160s] Player AUTO: (5,4) -> (5,5)
-[11.196s] Monster 3 | HUNTING area target (13,1) | From (9,2)
-[11.200s] Player AUTO: (5,5) -> (6,5)
-[11.240s] Player AUTO: (6,5) -> (7,5)
-[11.280s] Player AUTO: (7,5) -> (8,5)
-[11.320s] Auto-solve: Detour reached at (8,5) | Previous waypoint (8,5)
-[11.320s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[11.320s] Auto-solve: WAITING at (8,5) for a safer move.
-[11.420s] Monster 1: Search found nothing, switching SEARCHING -> ROAMING.
-[11.420s] Monster 2: Search found nothing, switching SEARCHING -> ROAMING.
-[11.420s] Monster 4: Search found nothing, switching SEARCHING -> ROAMING.
-[11.420s] Monster 5: Search found nothing, switching SEARCHING -> ROAMING.
-[11.512s] Monster 5 | ROAMING waypoint (19,24) | From (7,24)
-[11.512s] Monster 2 | ROAMING waypoint (11,29) | From (16,12)
-[11.571s] Monster 4 | ROAMING waypoint (17,29) | From (5,24)
-[11.574s] Monster 1 | ROAMING waypoint (17,19) | From (14,13)
-[11.840s] Player stopped moving for 560 ms | Scent fading.
-[11.840s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[11.936s] Monster 3 | SEARCHING area target (9,1) | From (13,1)
-[12.040s] Auto-solve: DETOUR committed toward (9,1) | 5 steps | Rechecking safety every action.
-[12.040s] Player AUTO: (8,5) -> (9,5)
-[12.040s] Movement hint #33 | Local footstep area: rows 0-20, cols 0-20 | Heard by 1 of 5
-[12.040s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
-[12.080s] Player AUTO: (9,5) -> (9,4)
-[12.106s] Monster 3 | HUNTING area target (6,5) | From (12,1)
-[12.120s] Player AUTO: (9,4) -> (9,3)
-[12.160s] Player AUTO: (9,3) -> (9,2)
-[12.200s] Player AUTO: (9,2) -> (9,1)
-[12.240s] Auto-solve: Detour reached at (9,1) | Previous waypoint (9,1)
-[12.240s] Auto-solve: EVADING toward (9,2); replanning full exit path.
-[12.240s] Player AUTO: (9,1) -> (9,2)
-[12.280s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[12.280s] Auto-solve: WAITING at (9,2) for a safer move.
-[12.400s] Auto-solve: EVADING toward (9,3); replanning full exit path.
-[12.400s] Player AUTO: (9,2) -> (9,3)
+[0.004s] Monster 5 | ROAMING waypoint (4,27) | From (19,13)
+[0.012s] Monster 2 | ROAMING waypoint (8,31) | From (1,17)
+[0.013s] Monster 1 | ROAMING waypoint (6,5) | From (23,17)
+[0.015s] Monster 4 | ROAMING waypoint (1,8) | From (12,11)
+[0.040s] Player AUTO: (1,0) -> (1,1)
+[0.040s] Movement hint #1 | Local footstep area: rows 0-4, cols 0-4 | Heard by 0 of 6
+[0.040s] Monster 1: Director radio, switching ROAMING -> SEARCHING.
+[0.040s] Monster 2: Director radio, switching ROAMING -> SEARCHING.
+[0.040s] Monster 3: Director radio, switching ROAMING -> SEARCHING.
+[0.040s] Monster 4: Director radio, switching ROAMING -> SEARCHING.
+[0.040s] Monster 5: Director radio, switching ROAMING -> SEARCHING.
+[0.040s] Monster 6: Director radio, switching ROAMING -> SEARCHING.
+[0.040s] Director: REPORT 1 | NORMAL | Estimated player area: rows 0-16, cols 0-16 | Remote receivers: 6 | Using local evidence: 0 | Lead investigators: 1
+[0.080s] Player AUTO: (1,1) -> (2,1)
+[0.080s] Movement hint #2 | Local footstep area: rows 0-4, cols 0-4 | Heard by 0 of 6
+[0.120s] Player AUTO: (2,1) -> (3,1)
+[0.120s] Movement hint #3 | Local footstep area: rows 0-4, cols 0-4 | Heard by 0 of 6
+[0.143s] Monster 3 | SEARCHING area target (10,1) | From (23,1)
+[0.144s] Monster 6 | SEARCHING area target (15,4) | From (11,12)
+[0.144s] Monster 6: Movement blocked at (11,12)
+[0.160s] Player AUTO: (3,1) -> (4,1)
+[0.160s] Movement hint #4 | Local footstep area: rows 0-4, cols 0-4 | Heard by 0 of 6
+[0.196s] Monster 5 | SEARCHING area target (1,7) | From (18,13)
+[0.200s] Player AUTO: (4,1) -> (5,1)
+[0.200s] Movement hint #5 | Local footstep area: rows 5-9, cols 0-4 | Heard by 0 of 6
+[0.204s] Monster 2 | SEARCHING area target (16,5) | From (2,17)
+[0.205s] Monster 1 | SEARCHING area target (2,11) | From (23,18)
+[0.207s] Monster 4 | SEARCHING area target (11,12) | From (11,11)
+[0.207s] Monster 4: Movement blocked at (11,11)
+[0.240s] Player AUTO: (5,1) -> (6,1)
+[0.240s] Movement hint #6 | Local footstep area: rows 5-9, cols 0-4 | Heard by 0 of 6
+[0.280s] Player AUTO: (6,1) -> (7,1)
+[0.280s] Movement hint #7 | Local footstep area: rows 5-9, cols 0-4 | Heard by 0 of 6
+[0.320s] Player AUTO: (7,1) -> (7,2)
+[0.320s] Movement hint #8 | Local footstep area: rows 5-9, cols 0-4 | Heard by 0 of 6
+[0.360s] Player AUTO: (7,2) -> (7,3)
+[0.360s] Movement hint #9 | Local footstep area: rows 5-9, cols 0-4 | Heard by 0 of 6
+[0.400s] Player AUTO: (7,3) -> (8,3)
+[0.400s] Movement hint #10 | Local footstep area: rows 5-9, cols 0-4 | Heard by 0 of 6
+[0.440s] Player AUTO: (8,3) -> (9,3)
+[0.440s] Movement hint #11 | Local footstep area: rows 5-9, cols 0-4 | Heard by 0 of 6
+[0.480s] Player AUTO: (9,3) -> (9,4)
+[0.480s] Movement hint #12 | Local footstep area: rows 5-9, cols 0-4 | Heard by 0 of 6
+[0.484s] Monster 6: Movement blocked at (11,13)
+[0.520s] Player AUTO: (9,4) -> (9,5)
+[0.520s] Movement hint #13 | Local footstep area: rows 5-9, cols 5-9 | Heard by 0 of 6
+[0.547s] Monster 4 | SEARCHING area target (11,11) | From (11,12)
+[0.560s] Player AUTO: (9,5) -> (8,5)
+[0.560s] Movement hint #14 | Local footstep area: rows 5-9, cols 5-9 | Heard by 0 of 6
+[0.600s] Player AUTO: (8,5) -> (7,5)
+[0.600s] Movement hint #15 | Local footstep area: rows 5-9, cols 5-9 | Heard by 0 of 6
+[0.640s] Player AUTO: (7,5) -> (6,5)
+[0.640s] Movement hint #16 | Local footstep area: rows 5-9, cols 5-9 | Heard by 0 of 6
+[0.680s] Player AUTO: (6,5) -> (5,5)
+[0.680s] Movement hint #17 | Local footstep area: rows 5-9, cols 5-9 | Heard by 0 of 6
+[0.717s] Monster 4 | SEARCHING area target (12,11) | From (11,11)
+[0.720s] Player AUTO: (5,5) -> (5,6)
+[0.720s] Movement hint #18 | Local footstep area: rows 5-9, cols 5-9 | Heard by 0 of 6
+[0.760s] Player AUTO: (5,6) -> (5,7)
+[0.760s] Movement hint #19 | Local footstep area: rows 5-9, cols 5-9 | Heard by 0 of 6
+[0.800s] Player AUTO: (5,7) -> (6,7)
+[0.800s] Movement hint #20 | Local footstep area: rows 5-9, cols 5-9 | Heard by 0 of 6
+[0.840s] Player AUTO: (6,7) -> (7,7)
+[0.840s] Movement hint #21 | Local footstep area: rows 5-9, cols 5-9 | Heard by 0 of 6
+[0.880s] Player AUTO: (7,7) -> (7,8)
+[0.880s] Movement hint #22 | Local footstep area: rows 5-9, cols 5-9 | Heard by 0 of 6
+[0.887s] Monster 4 | SEARCHING area target (13,11) | From (12,11)
+[0.920s] Player AUTO: (7,8) -> (7,9)
+[0.920s] Movement hint #23 | Local footstep area: rows 5-9, cols 5-9 | Heard by 0 of 6
+[0.960s] Player AUTO: (7,9) -> (6,9)
+[0.960s] Movement hint #24 | Local footstep area: rows 5-9, cols 5-9 | Heard by 0 of 6
+[1.000s] Player AUTO: (6,9) -> (5,9)
+[1.000s] Movement hint #25 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[1.000s] Monster 2: Heard the player, switching SEARCHING -> HUNTING.
+[1.040s] Player AUTO: (5,9) -> (4,9)
+[1.040s] Movement hint #26 | Local footstep area: rows 0-4, cols 5-9 | Heard by 1 of 6
+[1.040s] Monster 2 | INTERCEPTING at chokepoint (1,17)
+[1.057s] Monster 4 | SEARCHING area target (13,15) | From (13,11)
+[1.057s] Monster 4: Movement blocked at (13,11)
+[1.080s] Player AUTO: (4,9) -> (3,9)
+[1.080s] Movement hint #27 | Local footstep area: rows 0-4, cols 5-9 | Heard by 1 of 6
+[1.120s] Player AUTO: (3,9) -> (2,9)
+[1.120s] Movement hint #28 | Local footstep area: rows 0-4, cols 5-9 | Heard by 1 of 6
+[1.160s] Player AUTO: (2,9) -> (1,9)
+[1.160s] Movement hint #29 | Local footstep area: rows 0-4, cols 5-9 | Heard by 1 of 6
+[1.164s] Monster 6 | SEARCHING area target (13,11) | From (12,11)
+[1.164s] Monster 6: Movement blocked at (12,11)
+[1.200s] Player AUTO: (1,9) -> (1,10)
+[1.200s] Movement hint #30 | Local footstep area: rows 0-4, cols 10-14 | Heard by 1 of 6
+[1.200s] Monster 2 | INTERCEPTING at chokepoint (4,17)
+[1.240s] Player AUTO: (1,10) -> (1,11)
+[1.240s] Movement hint #31 | Local footstep area: rows 0-4, cols 10-14 | Heard by 1 of 6
+[1.240s] Monster 2 | INTERCEPTING at chokepoint (3,17)
+[1.280s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[1.280s] Auto-solve: WAITING at (1,11) for a safer move.
+[1.397s] Monster 4: Movement blocked at (13,10)
+[1.504s] Monster 6 | SEARCHING area target (13,10) | From (13,11)
+[1.504s] Monster 6: Movement blocked at (13,11)
+[1.737s] Monster 4: Movement blocked at (13,9)
+[1.800s] Player stopped moving for 560 ms | Scent fading.
+[1.800s] Monster 2: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[1.844s] Monster 6 | SEARCHING area target (13,9) | From (13,10)
+[1.844s] Monster 6: Movement blocked at (13,10)
+[1.942s] Monster 2 | SEARCHING area target (3,14) | From (3,17)
+[2.077s] Monster 4: Movement blocked at (12,9)
+[2.184s] Monster 6 | SEARCHING area target (11,7) | From (13,9)
+[2.184s] Monster 6: Movement blocked at (13,9)
+[2.400s] Auto-solve: BACKTRACK committed toward (5,5) | 14 steps | Rechecking safety every action.
+[2.400s] Auto-solve: EVADING toward (1,10); replanning full exit path.
+[2.400s] Player AUTO: (1,11) -> (1,10)
+[2.400s] Movement hint #32 | Local footstep area: rows 0-4, cols 10-14 | Heard by 1 of 6
+[2.400s] Monster 2: Heard the player, switching SEARCHING -> HUNTING.
+[2.400s] Monster 2 | INTERCEPTING at chokepoint (2,17)
+[2.417s] Monster 4: Movement blocked at (11,9)
+[2.440s] Auto-solve: EVADING toward (1,9); replanning full exit path.
+[2.440s] Player AUTO: (1,10) -> (1,9)
+[2.440s] Movement hint #33 | Local footstep area: rows 0-4, cols 5-9 | Heard by 1 of 6
+[2.440s] Monster 2 | INTERCEPTING at chokepoint (3,15)
+[2.480s] Auto-solve: EVADING toward (2,9); replanning full exit path.
+[2.480s] Player AUTO: (1,9) -> (2,9)
+[2.480s] Movement hint #34 | Local footstep area: rows 0-4, cols 5-9 | Heard by 1 of 6
+[2.480s] Monster 2 | INTERCEPTING at chokepoint (3,14)
+[2.520s] Auto-solve: EVADING toward (3,9); replanning full exit path.
+[2.520s] Player AUTO: (2,9) -> (3,9)
+[2.520s] Movement hint #35 | Local footstep area: rows 0-4, cols 5-9 | Heard by 1 of 6
+[2.524s] Monster 6: Movement blocked at (12,9)
+[2.540s] Monster 1: Search found nothing, switching SEARCHING -> ROAMING.
+[2.540s] Monster 3: Search found nothing, switching SEARCHING -> ROAMING.
+[2.540s] Monster 4: Search found nothing, switching SEARCHING -> ROAMING.
+[2.540s] Monster 5: Search found nothing, switching SEARCHING -> ROAMING.
+[2.540s] Monster 6: Search found nothing, switching SEARCHING -> ROAMING.
+[2.560s] Auto-solve: EVADING toward (4,9); replanning full exit path.
+[2.560s] Player AUTO: (3,9) -> (4,9)
+[2.560s] Movement hint #36 | Local footstep area: rows 0-4, cols 5-9 | Heard by 1 of 6
+[2.576s] Monster 5 | ROAMING waypoint (15,2) | From (21,20)
+[2.585s] Monster 1 | ROAMING waypoint (15,29) | From (25,30)
+[2.587s] Monster 4 | ROAMING waypoint (3,25) | From (11,9)
+[2.587s] Monster 4: Movement blocked at (11,9)
+[2.600s] Auto-solve: EVADING toward (5,9); replanning full exit path.
+[2.600s] Player AUTO: (4,9) -> (5,9)
+[2.600s] Movement hint #37 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[2.640s] Auto-solve: EVADING toward (6,9); replanning full exit path.
+[2.640s] Player AUTO: (5,9) -> (6,9)
+[2.640s] Movement hint #38 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[2.680s] Auto-solve: EVADING toward (7,9); replanning full exit path.
+[2.680s] Player AUTO: (6,9) -> (7,9)
+[2.680s] Movement hint #39 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[2.693s] Monster 3 | ROAMING waypoint (9,4) | From (25,10)
+[2.694s] Monster 6 | ROAMING waypoint (31,17) | From (12,9)
+[2.720s] Auto-solve: EVADING toward (7,8); replanning full exit path.
+[2.720s] Player AUTO: (7,9) -> (7,8)
+[2.720s] Movement hint #40 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[2.748s] Monster 2 | HUNTING area target (6,5) | From (2,15)
+[2.760s] Auto-solve: EVADING toward (7,7); replanning full exit path.
+[2.760s] Player AUTO: (7,8) -> (7,7)
+[2.760s] Movement hint #41 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[2.800s] Auto-solve: EVADING toward (6,7); replanning full exit path.
+[2.800s] Player AUTO: (7,7) -> (6,7)
+[2.800s] Movement hint #42 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[2.840s] Auto-solve: EVADING toward (5,7); replanning full exit path.
+[2.840s] Player AUTO: (6,7) -> (5,7)
+[2.840s] Movement hint #43 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[2.880s] Auto-solve: EVADING toward (5,6); replanning full exit path.
+[2.880s] Player AUTO: (5,7) -> (5,6)
+[2.880s] Movement hint #44 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[2.920s] Auto-solve: Detour cancelled; exit route reopened at (5,6) | Previous waypoint (5,5)
+[2.920s] Player AUTO: (5,6) -> (5,7)
+[2.920s] Movement hint #45 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[2.960s] Player AUTO: (5,7) -> (6,7)
+[2.960s] Movement hint #46 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[3.000s] Player AUTO: (6,7) -> (7,7)
+[3.000s] Movement hint #47 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[3.040s] Player AUTO: (7,7) -> (7,8)
+[3.040s] Movement hint #48 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[3.080s] Player AUTO: (7,8) -> (7,9)
+[3.080s] Movement hint #49 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[3.120s] Player AUTO: (7,9) -> (6,9)
+[3.120s] Movement hint #50 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[3.160s] Player AUTO: (6,9) -> (5,9)
+[3.160s] Movement hint #51 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[3.200s] Player AUTO: (5,9) -> (4,9)
+[3.200s] Movement hint #52 | Local footstep area: rows 0-4, cols 5-9 | Heard by 1 of 6
+[3.200s] Monster 2 | INTERCEPTING at chokepoint (3,11)
+[3.240s] Player AUTO: (4,9) -> (3,9)
+[3.240s] Movement hint #53 | Local footstep area: rows 0-4, cols 5-9 | Heard by 1 of 6
+[3.280s] Player AUTO: (3,9) -> (2,9)
+[3.280s] Movement hint #54 | Local footstep area: rows 0-4, cols 5-9 | Heard by 1 of 6
+[3.320s] Auto-solve: BACKTRACK committed toward (9,4) | 16 steps | Rechecking safety every action.
+[3.320s] Auto-solve: EVADING toward (3,9); replanning full exit path.
+[3.320s] Player AUTO: (2,9) -> (3,9)
+[3.320s] Movement hint #55 | Local footstep area: rows 0-4, cols 5-9 | Heard by 1 of 6
+[3.360s] Auto-solve: 2 detours in 20 s | Boldness 1 | Shorter waits, detours favor exit progress.
+[3.360s] Auto-solve: EVADING toward (4,9); replanning full exit path.
+[3.360s] Player AUTO: (3,9) -> (4,9)
+[3.360s] Movement hint #56 | Local footstep area: rows 0-4, cols 5-9 | Heard by 1 of 6
+[3.400s] Auto-solve: EVADING toward (5,9); replanning full exit path.
+[3.400s] Player AUTO: (4,9) -> (5,9)
+[3.400s] Movement hint #57 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[3.440s] Auto-solve: EVADING toward (6,9); replanning full exit path.
+[3.440s] Player AUTO: (5,9) -> (6,9)
+[3.440s] Movement hint #58 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[3.480s] Auto-solve: EVADING toward (7,9); replanning full exit path.
+[3.480s] Player AUTO: (6,9) -> (7,9)
+[3.480s] Movement hint #59 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[3.488s] Monster 2 | HUNTING area target (7,5) | From (3,11)
+[3.520s] Auto-solve: EVADING toward (7,8); replanning full exit path.
+[3.520s] Player AUTO: (7,9) -> (7,8)
+[3.520s] Movement hint #60 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[3.560s] Auto-solve: EVADING toward (7,7); replanning full exit path.
+[3.560s] Player AUTO: (7,8) -> (7,7)
+[3.560s] Movement hint #61 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[3.600s] Auto-solve: EVADING toward (6,7); replanning full exit path.
+[3.600s] Player AUTO: (7,7) -> (6,7)
+[3.600s] Movement hint #62 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[3.600s] Monster 1: Director radio, switching ROAMING -> SEARCHING.
+[3.600s] Monster 3: Director radio, switching ROAMING -> SEARCHING.
+[3.600s] Monster 4: Director radio, switching ROAMING -> SEARCHING.
+[3.600s] Monster 5: Director radio, switching ROAMING -> SEARCHING.
+[3.600s] Monster 6: Director radio, switching ROAMING -> SEARCHING.
+[3.600s] Director: REPORT 2 | NORMAL | Estimated player area: rows 0-16, cols 0-16 | Remote receivers: 5 | Using local evidence: 1 | Lead investigators: 1
+[3.640s] Auto-solve: EVADING toward (5,7); replanning full exit path.
+[3.640s] Player AUTO: (6,7) -> (5,7)
+[3.640s] Movement hint #63 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[3.653s] Monster 3 | SEARCHING area target (7,1) | From (23,13)
+[3.654s] Monster 6 | SEARCHING area target (16,15) | From (11,11)
+[3.680s] Auto-solve: EVADING toward (5,6); replanning full exit path.
+[3.680s] Player AUTO: (5,7) -> (5,6)
+[3.680s] Movement hint #64 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[3.720s] Auto-solve: EVADING toward (5,5); replanning full exit path.
+[3.720s] Player AUTO: (5,6) -> (5,5)
+[3.720s] Movement hint #65 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[3.728s] Monster 5 | SEARCHING area target (2,7) | From (18,17)
+[3.737s] Monster 1 | SEARCHING area target (1,9) | From (21,30)
+[3.739s] Monster 4 | SEARCHING area target (1,16) | From (12,11)
+[3.760s] Auto-solve: EVADING toward (6,5); replanning full exit path.
+[3.760s] Player AUTO: (5,5) -> (6,5)
+[3.760s] Movement hint #66 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[3.800s] Auto-solve: EVADING toward (7,5); replanning full exit path.
+[3.800s] Player AUTO: (6,5) -> (7,5)
+[3.800s] Movement hint #67 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[3.840s] Auto-solve: EVADING toward (8,5); replanning full exit path.
+[3.840s] Player AUTO: (7,5) -> (8,5)
+[3.840s] Movement hint #68 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[3.880s] Auto-solve: EVADING toward (9,5); replanning full exit path.
+[3.880s] Player AUTO: (8,5) -> (9,5)
+[3.880s] Movement hint #69 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[3.920s] Auto-solve: EVADING toward (9,4); replanning full exit path.
+[3.920s] Player AUTO: (9,5) -> (9,4)
+[3.920s] Movement hint #70 | Local footstep area: rows 5-9, cols 0-4 | Heard by 1 of 6
+[3.932s] Monster 2 | HUNTING area target (7,1) | From (1,10)
+[3.960s] Auto-solve: Detour reached at (9,4) | Previous waypoint (9,4)
+[3.960s] Player AUTO: (9,4) -> (9,5)
+[3.960s] Movement hint #71 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[4.000s] Player AUTO: (9,5) -> (8,5)
+[4.000s] Movement hint #72 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[4.040s] Player AUTO: (8,5) -> (7,5)
+[4.040s] Movement hint #73 | Local footstep area: rows 5-9, cols 5-9 | Heard by 1 of 6
+[4.080s] Monster 2 | HUNTING area target (5,6) | From (1,9)
+[4.080s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[4.080s] Auto-solve: WAITING at (7,5) for a safer move.
+[4.600s] Player stopped moving for 560 ms | Scent fading.
+[4.600s] Monster 2: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[4.600s] Director: RELIEF started; player confined, widening monster search areas | Radio area: 25x25 | Retasked: 6 | Interceptors released: 0
+[4.672s] Monster 2 | SEARCHING area target (1,9) | From (5,9)
+[4.673s] Monster 3 | SEARCHING area target (20,1) | From (19,15)
+[4.674s] Monster 6 | SEARCHING area target (24,17) | From (13,15)
+[4.680s] Auto-solve: DETOUR committed toward (7,8) | 7 steps | Rechecking safety every action.
+[4.680s] Player AUTO: (7,5) -> (6,5)
+[4.680s] Movement hint #74 | Local footstep area: rows 1-13, cols 1-13 | Heard by 1 of 6
+[4.680s] Monster 2: Heard the player, switching SEARCHING -> HUNTING.
+[4.720s] Auto-solve: 3 detours in 20 s | Boldness 2 | Shorter waits, detours favor exit progress.
+[4.720s] Player AUTO: (6,5) -> (5,5)
+[4.748s] Monster 5 | SEARCHING area target (2,3) | From (21,20)
+[4.757s] Monster 1 | SEARCHING area target (2,1) | From (17,28)
+[4.759s] Monster 4 | SEARCHING area target (19,24) | From (13,14)
+[4.760s] Player AUTO: (5,5) -> (5,6)
+[4.800s] Player AUTO: (5,6) -> (5,7)
+[4.840s] Player AUTO: (5,7) -> (6,7)
+[4.842s] Monster 2 | HUNTING area target (3,1) | From (4,9)
+[4.880s] Player AUTO: (6,7) -> (7,7)
+[4.920s] Player AUTO: (7,7) -> (7,8)
+[4.960s] Auto-solve: Detour reached at (7,8) | Previous waypoint (7,8)
+[4.960s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[4.960s] Auto-solve: WAITING at (7,8) for a safer move.
+[5.120s] Auto-solve: EVADING toward (7,7); replanning full exit path.
+[5.120s] Player AUTO: (7,8) -> (7,7)
+[5.120s] Movement hint #75 | Local footstep area: rows 1-13, cols 1-13 | Heard by 1 of 6
+[5.160s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[5.160s] Auto-solve: WAITING at (7,7) for a safer move.
+[5.280s] Auto-solve: EVADING toward (6,7); replanning full exit path.
+[5.280s] Player AUTO: (7,7) -> (6,7)
+[5.320s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[5.320s] Auto-solve: WAITING at (6,7) for a safer move.
+[5.400s] Auto-solve: EVADING toward (5,7); replanning full exit path.
+[5.400s] Player AUTO: (6,7) -> (5,7)
+[5.440s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[5.440s] Auto-solve: WAITING at (5,7) for a safer move.
+[5.560s] Auto-solve: EVADING toward (5,6); replanning full exit path.
+[5.560s] Player AUTO: (5,7) -> (5,6)
+[5.560s] Movement hint #76 | Local footstep area: rows 1-13, cols 1-13 | Heard by 1 of 6
+[5.600s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[5.600s] Auto-solve: WAITING at (5,6) for a safer move.
+[5.680s] Auto-solve: BACKTRACK committed toward (3,1) | 15 steps | Rechecking safety every action.
+[5.680s] Auto-solve: EVADING toward (5,5); replanning full exit path.
+[5.680s] Player AUTO: (5,6) -> (5,5)
+[5.720s] Auto-solve: 4 detours in 20 s | Boldness 3 | Shorter waits, detours favor exit progress.
+[5.720s] Auto-solve: EVADING toward (6,5); replanning full exit path.
+[5.720s] Player AUTO: (5,5) -> (6,5)
+[5.760s] Auto-solve: EVADING toward (7,5); replanning full exit path.
+[5.760s] Player AUTO: (6,5) -> (7,5)
+[5.800s] Auto-solve: EVADING toward (8,5); replanning full exit path.
+[5.800s] Player AUTO: (7,5) -> (8,5)
+[5.840s] Auto-solve: EVADING toward (9,5); replanning full exit path.
+[5.840s] Player AUTO: (8,5) -> (9,5)
+[5.880s] Auto-solve: EVADING toward (9,4); replanning full exit path.
+[5.880s] Player AUTO: (9,5) -> (9,4)
+[5.920s] Auto-solve: EVADING toward (9,3); replanning full exit path.
+[5.920s] Player AUTO: (9,4) -> (9,3)
+[5.960s] Auto-solve: EVADING toward (8,3); replanning full exit path.
+[5.960s] Player AUTO: (9,3) -> (8,3)
+[5.960s] Movement hint #77 | Local footstep area: rows 1-13, cols 0-12 | Heard by 1 of 6
+[6.000s] Auto-solve: EVADING toward (7,3); replanning full exit path.
+[6.000s] Player AUTO: (8,3) -> (7,3)
+[6.040s] Auto-solve: EVADING toward (7,2); replanning full exit path.
+[6.040s] Player AUTO: (7,3) -> (7,2)
+[6.080s] Auto-solve: EVADING toward (7,1); replanning full exit path.
+[6.080s] Player AUTO: (7,2) -> (7,1)
+[6.100s] Monster 1: Search found nothing, switching SEARCHING -> ROAMING.
+[6.100s] Monster 3: Search found nothing, switching SEARCHING -> ROAMING.
+[6.100s] Monster 4: Search found nothing, switching SEARCHING -> ROAMING.
+[6.100s] Monster 5: Search found nothing, switching SEARCHING -> ROAMING.
+[6.100s] Monster 6: Search found nothing, switching SEARCHING -> ROAMING.
+[6.108s] Monster 5 | ROAMING waypoint (15,1) | From (19,24)
+[6.117s] Monster 1 | ROAMING waypoint (25,23) | From (18,23)
+[6.119s] Monster 4 | ROAMING waypoint (13,24) | From (18,17)
+[6.120s] Auto-solve: EVADING toward (6,1); replanning full exit path.
+[6.120s] Player AUTO: (7,1) -> (6,1)
+[6.160s] Auto-solve: EVADING toward (5,1); replanning full exit path.
+[6.160s] Player AUTO: (6,1) -> (5,1)
+[6.200s] Auto-solve: EVADING toward (4,1); replanning full exit path.
+[6.200s] Player AUTO: (5,1) -> (4,1)
+[6.203s] Monster 3 | ROAMING waypoint (15,30) | From (20,11)
+[6.204s] Monster 6 | ROAMING waypoint (21,3) | From (19,14)
+[6.240s] Auto-solve: EVADING toward (3,1); replanning full exit path.
+[6.240s] Player AUTO: (4,1) -> (3,1)
+[6.280s] Auto-solve: Detour reached at (3,1) | Previous waypoint (3,1)
+[6.280s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[6.280s] Auto-solve: WAITING at (3,1) for a safer move.
+[6.400s] Director: BACKSTAGE starts | Menace 76
+[6.400s] Monster 2: WITHDRAWING to (5,9)
+[6.780s] Monster 6: Movement blocked at (17,13)
+[6.800s] Player stopped moving for 560 ms | Scent fading.
+[6.800s] Monster 2: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[6.800s] Auto-solve: EVADING toward (3,2); replanning full exit path.
+[6.800s] Player AUTO: (3,1) -> (3,2)
+[6.800s] Movement hint #78 | Local footstep area: rows 0-12, cols 0-12 | Heard by 1 of 6
+[6.800s] Monster 2: Heard the player, switching SEARCHING -> HUNTING.
+[6.840s] Auto-solve: EVADING toward (3,3); replanning full exit path.
+[6.840s] Player AUTO: (3,2) -> (3,3)
+[6.880s] Auto-solve: EVADING toward (2,3); replanning full exit path.
+[6.880s] Player AUTO: (3,3) -> (2,3)
+[6.920s] Auto-solve: EVADING toward (1,3); replanning full exit path.
+[6.920s] Player AUTO: (2,3) -> (1,3)
+[6.960s] Auto-solve: EVADING toward (1,2); replanning full exit path.
+[6.960s] Player AUTO: (1,3) -> (1,2)
+[6.971s] Monster 3: Movement blocked at (17,12)
+[7.000s] Player AUTO: (1,2) -> (1,1)
+[7.040s] Auto-solve: EVADING toward (1,0); replanning full exit path.
+[7.040s] Player AUTO: (1,1) -> (1,0)
+[7.080s] Player AUTO: (1,0) -> (1,1)
+[7.120s] Auto-solve: EVADING toward (1,2); replanning full exit path.
+[7.120s] Player AUTO: (1,1) -> (1,2)
+[7.160s] Auto-solve: EVADING toward (1,3); replanning full exit path.
+[7.160s] Player AUTO: (1,2) -> (1,3)
+[7.164s] Monster 6: Movement blocked at (16,13)
+[7.200s] Player AUTO: (1,3) -> (2,3)
+[7.200s] Movement hint #79 | Local footstep area: rows 0-12, cols 0-12 | Heard by 1 of 6
+[7.240s] Player AUTO: (2,3) -> (3,3)
+[7.271s] Monster 4: Movement blocked at (21,20)
+[7.280s] Player AUTO: (3,3) -> (3,2)
+[7.320s] Player AUTO: (3,2) -> (3,1)
+[7.355s] Monster 3: Movement blocked at (17,13)
+[7.360s] Player AUTO: (3,1) -> (4,1)
+[7.400s] Player AUTO: (4,1) -> (5,1)
+[7.440s] Player AUTO: (5,1) -> (6,1)
+[7.452s] Monster 5: Movement blocked at (21,21)
+[7.480s] Player AUTO: (6,1) -> (7,1)
+[7.520s] Player AUTO: (7,1) -> (7,2)
+[7.548s] Monster 6: Movement blocked at (15,13)
+[7.560s] Player AUTO: (7,2) -> (7,3)
+[7.600s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[7.600s] Auto-solve: WAITING at (7,3) for a safer move.
+[7.655s] Monster 4: Movement blocked at (21,19)
+[7.680s] Player AUTO: (7,3) -> (8,3)
+[7.680s] Movement hint #80 | Local footstep area: rows 1-13, cols 0-12 | Heard by 1 of 6
+[7.720s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[7.720s] Auto-solve: WAITING at (8,3) for a safer move.
+[7.800s] Director: BACKSTAGE ends | Menace 0
+[7.802s] Monster 2 | HUNTING area target (7,3) | From (6,9)
+[7.836s] Monster 5: Movement blocked at (21,20)
+[8.039s] Monster 4: Movement blocked at (21,18)
+[8.160s] Auto-solve: DETOUR committed toward (5,4) | 8 steps | Rechecking safety every action.
+[8.160s] Player AUTO: (8,3) -> (9,3)
+[8.160s] Movement hint #81 | Local footstep area: rows 1-13, cols 0-12 | Heard by 1 of 6
+[8.200s] Auto-solve: 5 detours in 20 s | Boldness 4 | Shorter waits, detours favor exit progress.
+[8.200s] Player AUTO: (9,3) -> (9,4)
+[8.220s] Monster 5: Movement blocked at (21,19)
+[8.240s] Player AUTO: (9,4) -> (9,5)
+[8.280s] Player AUTO: (9,5) -> (8,5)
+[8.320s] Player AUTO: (8,5) -> (7,5)
+[8.360s] Player AUTO: (7,5) -> (6,5)
+[8.400s] Player AUTO: (6,5) -> (5,5)
+[8.423s] Monster 4: Movement blocked at (21,17)
+[8.440s] Auto-solve: EVADING toward (5,4); replanning full exit path.
+[8.440s] Player AUTO: (5,5) -> (5,4)
+[8.480s] Auto-solve: Detour reached at (5,4) | Previous waypoint (5,4)
+[8.480s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[8.480s] Auto-solve: WAITING at (5,4) for a safer move.
+[8.604s] Monster 5: Movement blocked at (21,18)
+[8.720s] Auto-solve: EVADING toward (5,3); replanning full exit path.
+[8.720s] Player AUTO: (5,4) -> (5,3)
+[8.720s] Movement hint #82 | Local footstep area: rows 1-13, cols 0-12 | Heard by 1 of 6
+[8.760s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[8.760s] Auto-solve: WAITING at (5,3) for a safer move.
+[8.807s] Monster 4: Movement blocked at (20,17)
+[8.840s] Player AUTO: (5,3) -> (5,4)
+[8.880s] Player AUTO: (5,4) -> (5,5)
+[8.920s] Player AUTO: (5,5) -> (5,6)
+[8.960s] Player AUTO: (5,6) -> (5,7)
+[8.988s] Monster 5: Movement blocked at (21,17)
+[9.000s] Player AUTO: (5,7) -> (6,7)
+[9.040s] Player AUTO: (6,7) -> (7,7)
+[9.080s] Player AUTO: (7,7) -> (7,8)
+[9.083s] Monster 3: Movement blocked at (19,17)
+[9.120s] Player AUTO: (7,8) -> (7,9)
+[9.120s] Movement hint #83 | Local footstep area: rows 1-13, cols 1-13 | Heard by 1 of 6
+[9.160s] Player AUTO: (7,9) -> (6,9)
+[9.191s] Monster 4 | ROAMING waypoint (2,31) | From (20,17)
+[9.200s] Player AUTO: (6,9) -> (5,9)
+[9.240s] Player AUTO: (5,9) -> (4,9)
+[9.280s] Player AUTO: (4,9) -> (3,9)
+[9.320s] Player AUTO: (3,9) -> (2,9)
+[9.360s] Player AUTO: (2,9) -> (1,9)
+[9.372s] Monster 5: Movement blocked at (21,18)
+[9.383s] Monster 4: Movement blocked at (21,17)
+[9.400s] Player AUTO: (1,9) -> (1,10)
+[9.440s] Player AUTO: (1,10) -> (1,11)
+[9.467s] Monster 3: Movement blocked at (20,17)
+[9.480s] Player AUTO: (1,11) -> (2,11)
+[9.520s] Player AUTO: (2,11) -> (3,11)
+[9.520s] Movement hint #84 | Local footstep area: rows 0-12, cols 6-18 | Heard by 1 of 6
+[9.560s] Player AUTO: (3,11) -> (3,12)
+[9.578s] Monster 2 | HUNTING area target (7,8) | From (9,4)
+[9.600s] Player AUTO: (3,12) -> (3,13)
+[9.640s] Player AUTO: (3,13) -> (3,14)
+[9.680s] Player AUTO: (3,14) -> (3,15)
+[9.720s] Player AUTO: (3,15) -> (2,15)
+[9.756s] Monster 5: Movement blocked at (21,19)
+[9.760s] Player AUTO: (2,15) -> (1,15)
+[9.767s] Monster 4: Movement blocked at (21,18)
+[9.800s] Player AUTO: (1,15) -> (1,16)
+[9.840s] Player AUTO: (1,16) -> (1,17)
+[9.840s] Monster 1: Director radio, switching ROAMING -> SEARCHING.
+[9.840s] Monster 3: Director radio, switching ROAMING -> SEARCHING.
+[9.840s] Monster 4: Director radio, switching ROAMING -> SEARCHING.
+[9.840s] Monster 5: Director radio, switching ROAMING -> SEARCHING.
+[9.840s] Monster 6: Director radio, switching ROAMING -> SEARCHING.
+[9.840s] Director: REPORT 3 | RELIEF | Estimated player area: rows 0-24, cols 8-32 | Remote receivers: 5 | Using local evidence: 1 | Lead investigators: 1
+[9.851s] Monster 3 | SEARCHING area target (9,9) | From (21,17)
+[9.852s] Monster 6 | SEARCHING area target (23,17) | From (22,9)
+[9.880s] Player AUTO: (1,17) -> (2,17)
+[9.920s] Player AUTO: (2,17) -> (3,17)
+[9.920s] Movement hint #86 | Local footstep area: rows 0-12, cols 11-23 | Heard by 0 of 6
+[9.948s] Monster 5 | SEARCHING area target (1,24) | From (21,19)
+[9.957s] Monster 1 | SEARCHING area target (1,8) | From (26,31)
+[9.959s] Monster 4 | SEARCHING area target (15,30) | From (21,18)
+[9.960s] Player AUTO: (3,17) -> (4,17)
+[10.000s] Player AUTO: (4,17) -> (5,17)
+[10.040s] Player AUTO: (5,17) -> (6,17)
+[10.080s] Player AUTO: (6,17) -> (7,17)
+[10.120s] Player AUTO: (7,17) -> (7,18)
+[10.160s] Monster 2: Lost the scent, switching HUNTING -> SEARCHING the last radio sector.
+[10.160s] Player AUTO: (7,18) -> (7,19)
+[10.170s] Monster 2 | SEARCHING area target (7,7) | From (6,5)
+[10.200s] Player AUTO: (7,19) -> (7,20)
+[10.240s] Player AUTO: (7,20) -> (7,21)
+[10.280s] Player AUTO: (7,21) -> (7,22)
+[10.320s] Player AUTO: (7,22) -> (7,23)
+[10.320s] Movement hint #87 | Local footstep area: rows 1-13, cols 16-28 | Heard by 0 of 6
+[10.360s] Player AUTO: (7,23) -> (7,24)
+[10.400s] Player AUTO: (7,24) -> (7,25)
+[10.440s] Player AUTO: (7,25) -> (6,25)
+[10.480s] Player AUTO: (6,25) -> (5,25)
+[10.520s] Player AUTO: (5,25) -> (4,25)
+[10.560s] Player AUTO: (4,25) -> (3,25)
+[10.600s] Player AUTO: (3,25) -> (2,25)
+[10.640s] Player AUTO: (2,25) -> (1,25)
+[10.680s] Player AUTO: (1,25) -> (1,26)
+[10.720s] Player AUTO: (1,26) -> (1,27)
+[10.720s] Movement hint #88 | Local footstep area: rows 0-12, cols 20-32 | Heard by 0 of 6
+[10.760s] Player AUTO: (1,27) -> (1,28)
+[10.800s] Player AUTO: (1,28) -> (1,29)
+[10.840s] Player AUTO: (1,29) -> (2,29)
+[10.880s] Player AUTO: (2,29) -> (3,29)
+[10.920s] Player AUTO: (3,29) -> (3,30)
+[10.960s] Player AUTO: (3,30) -> (3,31)
+[11.000s] Player AUTO: (3,31) -> (4,31)
+[11.020s] Monster 2 | SEARCHING area target (7,8) | From (7,7)
+[11.040s] Player AUTO: (4,31) -> (5,31)
+[11.080s] Player AUTO: (5,31) -> (5,30)
+[11.120s] Player AUTO: (5,30) -> (5,29)
+[11.120s] Movement hint #89 | Local footstep area: rows 1-13, cols 20-32 | Heard by 0 of 6
+[11.160s] Player AUTO: (5,29) -> (5,28)
+[11.190s] Monster 2 | SEARCHING area target (7,9) | From (7,8)
+[11.200s] Director: NORMAL precision restored after sustained escape from confinement | Radio area: 17x17 | Retasked: 0 | Interceptors released: 0
+[11.200s] Player AUTO: (5,28) -> (5,27)
+[11.200s] Movement hint #90 | Local footstep area: rows 5-9, cols 25-29 | Heard by 0 of 6
+[11.240s] Player AUTO: (5,27) -> (6,27)
+[11.240s] Movement hint #91 | Local footstep area: rows 5-9, cols 25-29 | Heard by 0 of 6
+[11.280s] Player AUTO: (6,27) -> (7,27)
+[11.280s] Movement hint #92 | Local footstep area: rows 5-9, cols 25-29 | Heard by 0 of 6
+[11.320s] Player AUTO: (7,27) -> (7,28)
+[11.320s] Movement hint #93 | Local footstep area: rows 5-9, cols 25-29 | Heard by 0 of 6
+[11.360s] Monster 2 | SEARCHING area target (6,9) | From (7,9)
+[11.360s] Player AUTO: (7,28) -> (7,29)
+[11.360s] Movement hint #94 | Local footstep area: rows 5-9, cols 25-29 | Heard by 0 of 6
+[11.400s] Player AUTO: (7,29) -> (8,29)
+[11.400s] Movement hint #95 | Local footstep area: rows 5-9, cols 25-29 | Heard by 0 of 6
+[11.440s] Player AUTO: (8,29) -> (9,29)
+[11.440s] Movement hint #96 | Local footstep area: rows 5-9, cols 25-29 | Heard by 0 of 6
+[11.480s] Player AUTO: (9,29) -> (9,28)
+[11.480s] Movement hint #97 | Local footstep area: rows 5-9, cols 25-29 | Heard by 0 of 6
+[11.520s] Player AUTO: (9,28) -> (9,27)
+[11.520s] Movement hint #98 | Local footstep area: rows 5-9, cols 25-29 | Heard by 0 of 6
+[11.530s] Monster 2 | SEARCHING area target (5,9) | From (6,9)
+[11.560s] Player AUTO: (9,27) -> (9,26)
+[11.560s] Movement hint #99 | Local footstep area: rows 5-9, cols 25-29 | Heard by 0 of 6
+[11.600s] Player AUTO: (9,26) -> (9,25)
+[11.600s] Movement hint #100 | Local footstep area: rows 5-9, cols 25-29 | Heard by 0 of 6
+[11.640s] Player AUTO: (9,25) -> (9,24)
+[11.640s] Movement hint #101 | Local footstep area: rows 5-9, cols 20-24 | Heard by 0 of 6
+[11.640s] Director: REPORT 4 | NORMAL | Estimated player area: rows 0-16, cols 16-32 | Remote receivers: 6 | Using local evidence: 0 | Lead investigators: 1
+[11.657s] Monster 1 | SEARCHING area target (2,25) | From (18,29)
+[11.680s] Player AUTO: (9,24) -> (9,23)
+[11.680s] Movement hint #102 | Local footstep area: rows 5-9, cols 20-24 | Heard by 1 of 6
+[11.680s] Monster 5: Heard the player, switching SEARCHING -> HUNTING.
+[11.680s] Monster 5 | INTERCEPTING at chokepoint (16,19)
+[11.700s] Monster 2 | SEARCHING area target (1,16) | From (5,9)
+[11.720s] Player AUTO: (9,23) -> (9,22)
+[11.720s] Movement hint #103 | Local footstep area: rows 5-9, cols 20-24 | Heard by 1 of 6
+[11.721s] Monster 3 | SEARCHING area target (10,17) | From (13,14)
+[11.722s] Monster 6 | SEARCHING area target (15,22) | From (19,13)
+[11.760s] Player AUTO: (9,22) -> (9,21)
+[11.760s] Movement hint #104 | Local footstep area: rows 5-9, cols 20-24 | Heard by 1 of 6
+[11.800s] Player AUTO: (9,21) -> (9,20)
+[11.800s] Movement hint #105 | Local footstep area: rows 5-9, cols 20-24 | Heard by 1 of 6
+[11.840s] Player AUTO: (9,20) -> (9,19)
+[11.840s] Movement hint #106 | Local footstep area: rows 5-9, cols 15-19 | Heard by 1 of 6
+[11.840s] Monster 5 | INTERCEPTING at chokepoint (17,19)
+[11.880s] Player AUTO: (9,19) -> (9,18)
+[11.880s] Movement hint #107 | Local footstep area: rows 5-9, cols 15-19 | Heard by 2 of 6
+[11.880s] Monster 4: Heard the player, switching SEARCHING -> HUNTING.
+[11.920s] Player AUTO: (9,18) -> (9,17)
+[11.920s] Movement hint #108 | Local footstep area: rows 5-9, cols 15-19 | Heard by 2 of 6
+[11.960s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[11.960s] Auto-solve: WAITING at (9,17) for a safer move.
+[11.999s] Monster 4 | HUNTING area target (9,18) | From (16,25)
+[12.040s] Monster 2 | SEARCHING area target (16,19) | From (3,9)
+[12.280s] Player AUTO: (9,17) -> (10,17)
+[12.280s] Movement hint #109 | Local footstep area: rows 10-14, cols 15-19 | Heard by 3 of 6
+[12.280s] Monster 1: Heard the player, switching SEARCHING -> HUNTING.
+[12.280s] Monster 5 | INTERCEPTING at chokepoint (17,21)
+[12.295s] Monster 4 | HUNTING area target (13,15) | From (18,25)
+[12.320s] Player AUTO: (10,17) -> (11,17)
+[12.320s] Movement hint #110 | Local footstep area: rows 10-14, cols 15-19 | Heard by 3 of 6
+[12.337s] Monster 1 | HUNTING area target (10,15) | From (17,26)
+[12.360s] Player AUTO: (11,17) -> (11,18)
+[12.360s] Movement hint #111 | Local footstep area: rows 10-14, cols 15-19 | Heard by 3 of 6
+[12.400s] Player AUTO: (11,18) -> (11,19)
+[12.400s] Movement hint #112 | Local footstep area: rows 10-14, cols 15-19 | Heard by 3 of 6
 [12.440s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[12.440s] Auto-solve: WAITING at (9,3) for a safer move.
-[12.520s] Auto-solve: EVADING toward (9,4); replanning full exit path.
-[12.520s] Player AUTO: (9,3) -> (9,4)
-[12.520s] Movement hint #34 | Local footstep area: rows 0-20, cols 0-20 | Heard by 1 of 5
-[12.560s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[12.560s] Auto-solve: WAITING at (9,4) for a safer move.
-[12.680s] Auto-solve: EVADING toward (9,5); replanning full exit path.
-[12.680s] Player AUTO: (9,4) -> (9,5)
-[12.720s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[12.720s] Auto-solve: WAITING at (9,5) for a safer move.
-[12.840s] Auto-solve: EVADING toward (8,5); replanning full exit path.
-[12.840s] Player AUTO: (9,5) -> (8,5)
-[12.880s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[12.880s] Auto-solve: WAITING at (8,5) for a safer move.
-[12.960s] Auto-solve: BACKTRACK committed toward (5,4) | 4 steps | Rechecking safety every action.
-[12.960s] Auto-solve: EVADING toward (7,5); replanning full exit path.
-[12.960s] Player AUTO: (8,5) -> (7,5)
-[12.960s] Movement hint #35 | Local footstep area: rows 0-20, cols 0-20 | Heard by 1 of 5
-[13.000s] Auto-solve: EVADING toward (6,5); replanning full exit path.
-[13.000s] Player AUTO: (7,5) -> (6,5)
-[13.040s] Auto-solve: EVADING toward (5,5); replanning full exit path.
-[13.040s] Player AUTO: (6,5) -> (5,5)
-[13.080s] Auto-solve: EVADING toward (5,4); replanning full exit path.
-[13.080s] Player AUTO: (5,5) -> (5,4)
-[13.120s] Auto-solve: Detour reached at (5,4) | Previous waypoint (5,4)
-[13.120s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[13.120s] Auto-solve: WAITING at (5,4) for a safer move.
-[13.560s] Auto-solve: EVADING toward (5,3); replanning full exit path.
-[13.560s] Player AUTO: (5,4) -> (5,3)
-[13.560s] Movement hint #36 | Local footstep area: rows 0-20, cols 0-20 | Heard by 1 of 5
-[13.586s] Monster 3 | HUNTING area target (7,1) | From (6,5)
-[13.600s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[13.600s] Auto-solve: WAITING at (5,3) for a safer move.
-[13.840s] Auto-solve: BACKTRACK committed toward (2,3) | 7 steps | Rechecking safety every action.
-[13.840s] Auto-solve: EVADING toward (5,2); replanning full exit path.
-[13.840s] Player AUTO: (5,3) -> (5,2)
-[13.880s] Auto-solve: EVADING toward (5,1); replanning full exit path.
-[13.880s] Player AUTO: (5,2) -> (5,1)
-[13.920s] Auto-solve: EVADING toward (4,1); replanning full exit path.
-[13.920s] Player AUTO: (5,1) -> (4,1)
-[13.960s] Auto-solve: EVADING toward (3,1); replanning full exit path.
-[13.960s] Player AUTO: (4,1) -> (3,1)
-[13.960s] Movement hint #37 | Local footstep area: rows 0-20, cols 0-20 | Heard by 1 of 5
-[14.000s] Auto-solve: EVADING toward (3,2); replanning full exit path.
-[14.000s] Player AUTO: (3,1) -> (3,2)
-[14.040s] Auto-solve: EVADING toward (3,3); replanning full exit path.
-[14.040s] Player AUTO: (3,2) -> (3,3)
-[14.080s] Auto-solve: EVADING toward (2,3); replanning full exit path.
-[14.080s] Player AUTO: (3,3) -> (2,3)
-[14.120s] Auto-solve: Detour reached at (2,3) | Previous waypoint (2,3)
-[14.120s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[14.120s] Auto-solve: WAITING at (2,3) for a safer move.
-[14.200s] Player AUTO: (2,3) -> (3,3)
-[14.240s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[14.240s] Auto-solve: WAITING at (3,3) for a safer move.
-[14.360s] Player AUTO: (3,3) -> (3,2)
-[14.360s] Movement hint #38 | Local footstep area: rows 0-20, cols 0-20 | Heard by 1 of 5
-[14.400s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[14.400s] Auto-solve: WAITING at (3,2) for a safer move.
-[14.480s] Player AUTO: (3,2) -> (3,1)
-[14.520s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[14.520s] Auto-solve: WAITING at (3,1) for a safer move.
-[14.640s] Player AUTO: (3,1) -> (4,1)
-[14.680s] Player AUTO: (4,1) -> (5,1)
-[14.720s] Player AUTO: (5,1) -> (5,2)
-[14.760s] Player AUTO: (5,2) -> (5,3)
-[14.760s] Movement hint #39 | Local footstep area: rows 0-20, cols 0-20 | Heard by 1 of 5
-[14.800s] Player AUTO: (5,3) -> (5,4)
-[14.840s] Auto-solve: DETOUR committed toward (12,11) | 32 steps | Rechecking safety every action.
-[14.840s] Player AUTO: (5,4) -> (5,5)
-[14.880s] Auto-solve: Detour cancelled; exit route reopened at (5,5) | Previous waypoint (12,11)
-[14.880s] Player AUTO: (5,5) -> (6,5)
-[14.918s] Monster 3 | HUNTING area target (9,13) | From (7,1)
-[14.920s] Player AUTO: (6,5) -> (7,5)
-[14.960s] Player AUTO: (7,5) -> (8,5)
-[15.000s] Player AUTO: (8,5) -> (9,5)
-[15.040s] Player AUTO: (9,5) -> (9,4)
-[15.080s] Player AUTO: (9,4) -> (9,3)
-[15.120s] Auto-solve: EVADING toward (9,4); replanning full exit path.
-[15.120s] Player AUTO: (9,3) -> (9,4)
-[15.160s] Auto-solve: EVADING toward (9,5); replanning full exit path.
-[15.160s] Player AUTO: (9,4) -> (9,5)
-[15.160s] Movement hint #40 | Local footstep area: rows 0-20, cols 0-20 | Heard by 1 of 5
-[15.200s] Auto-solve: EVADING toward (8,5); replanning full exit path.
-[15.200s] Player AUTO: (9,5) -> (8,5)
-[15.240s] Auto-solve: EVADING toward (7,5); replanning full exit path.
-[15.240s] Player AUTO: (8,5) -> (7,5)
-[15.280s] Auto-solve: DETOUR committed toward (7,3) | 10 steps | Rechecking safety every action.
-[15.280s] Player AUTO: (7,5) -> (8,5)
-[15.320s] Player AUTO: (8,5) -> (9,5)
-[15.360s] Player AUTO: (9,5) -> (9,4)
-[15.360s] Monster 1: Director radio, switching ROAMING -> SEARCHING.
-[15.360s] Monster 2: Director radio, switching ROAMING -> SEARCHING.
-[15.360s] Monster 4: Director radio, switching ROAMING -> SEARCHING.
-[15.360s] Monster 5: Director radio, switching ROAMING -> SEARCHING.
-[15.360s] Director: REPORT 3 | RELIEF | Estimated player area: rows 0-20, cols 0-30 | Remote receivers: 4 | Using local evidence: 1 | Lead investigators: 1
-[15.400s] Player AUTO: (9,4) -> (9,3)
-[15.411s] Monster 4 | SEARCHING area target (19,30) | From (8,21)
-[15.414s] Monster 1 | SEARCHING area target (1,10) | From (9,16)
-[15.440s] Player AUTO: (9,3) -> (9,2)
-[15.480s] Player AUTO: (9,2) -> (9,1)
-[15.520s] Auto-solve: EVADING toward (8,1); replanning full exit path.
-[15.520s] Player AUTO: (9,1) -> (8,1)
-[15.544s] Monster 5 | SEARCHING area target (1,28) | From (13,25)
-[15.544s] Monster 2 | SEARCHING area target (19,7) | From (18,29)
-[15.560s] Auto-solve: EVADING toward (7,1); replanning full exit path.
-[15.560s] Player AUTO: (8,1) -> (7,1)
-[15.560s] Movement hint #42 | Local footstep area: rows 0-20, cols 0-20 | Heard by 1 of 5
-[15.600s] Auto-solve: EVADING toward (7,2); replanning full exit path.
-[15.600s] Player AUTO: (7,1) -> (7,2)
-[15.640s] Auto-solve: EVADING toward (7,3); replanning full exit path.
-[15.640s] Player AUTO: (7,2) -> (7,3)
-[15.680s] Auto-solve: Detour reached at (7,3) | Previous waypoint (7,3)
-[15.680s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[15.680s] Auto-solve: WAITING at (7,3) for a safer move.
-[16.000s] Director: RELIEF increased; confinement persists | Radio area: 21x31 | Retasked: 5 | Interceptors released: 0
-[16.054s] Monster 2 | SEARCHING area target (19,7) | From (19,27)
-[16.054s] Monster 5 | SEARCHING area target (1,1) | From (15,24)
-[16.091s] Monster 4 | SEARCHING area target (9,29) | From (10,19)
-[16.094s] Monster 1 | SEARCHING area target (2,7) | From (11,16)
-[16.102s] Monster 3 | HUNTING area target (15,6) | From (13,3)
-[16.200s] Player stopped moving for 560 ms | Scent fading.
-[16.200s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[16.250s] Monster 3 | SEARCHING area target (11,3) | From (12,3)
-[16.400s] Auto-solve: DETOUR committed toward (12,1) | 7 steps | Rechecking safety every action.
-[16.400s] Player AUTO: (7,3) -> (7,2)
-[16.400s] Movement hint #43 | Local footstep area: rows 0-20, cols 0-28 | Heard by 1 of 5
-[16.400s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
-[16.420s] Monster 3 | HUNTING area target (13,9) | From (11,3)
-[16.440s] Player AUTO: (7,2) -> (7,1)
-[16.480s] Player AUTO: (7,1) -> (8,1)
-[16.520s] Player AUTO: (8,1) -> (9,1)
-[16.560s] Player AUTO: (9,1) -> (10,1)
-[16.600s] Player AUTO: (10,1) -> (11,1)
-[16.640s] Player AUTO: (11,1) -> (12,1)
-[16.680s] Auto-solve: Detour reached at (12,1) | Previous waypoint (12,1)
-[16.680s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[16.680s] Auto-solve: WAITING at (12,1) for a safer move.
-[17.200s] Player stopped moving for 560 ms | Scent fading.
-[17.200s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[17.308s] Monster 3 | SEARCHING area target (14,5) | From (15,5)
-[17.400s] Auto-solve: DETOUR committed toward (11,4) | 6 steps | Rechecking safety every action.
-[17.400s] Player AUTO: (12,1) -> (13,1)
-[17.400s] Movement hint #44 | Local footstep area: rows 0-20, cols 0-28 | Heard by 1 of 5
-[17.400s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
-[17.440s] Player AUTO: (13,1) -> (13,2)
-[17.478s] Monster 3 | HUNTING area target (18,1) | From (14,5)
-[17.480s] Player AUTO: (13,2) -> (13,3)
-[17.520s] Player AUTO: (13,3) -> (12,3)
-[17.560s] Player AUTO: (12,3) -> (11,3)
-[17.600s] Player AUTO: (11,3) -> (11,4)
-[17.640s] Auto-solve: Detour reached at (11,4) | Previous waypoint (11,4)
-[17.640s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[17.640s] Auto-solve: WAITING at (11,4) for a safer move.
-[17.860s] Monster 1: Search found nothing, switching SEARCHING -> ROAMING.
+[12.440s] Auto-solve: WAITING at (11,19) for a safer move.
+[12.520s] Auto-solve: DETOUR committed toward (19,19) | 8 steps | Rechecking safety every action.
+[12.520s] Player AUTO: (11,19) -> (12,19)
+[12.520s] Movement hint #113 | Local footstep area: rows 10-14, cols 15-19 | Heard by 3 of 6
+[12.560s] Player AUTO: (12,19) -> (13,19)
+[12.560s] Movement hint #114 | Local footstep area: rows 10-14, cols 15-19 | Heard by 3 of 6
+[12.600s] Player AUTO: (13,19) -> (14,19)
+[12.600s] Movement hint #115 | Local footstep area: rows 10-14, cols 15-19 | Heard by 3 of 6
+[12.640s] Player AUTO: (14,19) -> (15,19)
+[12.640s] Movement hint #116 | Local footstep area: rows 15-19, cols 15-19 | Heard by 3 of 6
+[12.640s] Monster 5 | INTERCEPTING at chokepoint (17,23)
+[12.680s] Player AUTO: (15,19) -> (16,19)
+[12.680s] Movement hint #117 | Local footstep area: rows 15-19, cols 15-19 | Heard by 3 of 6
+[12.720s] Player AUTO: (16,19) -> (17,19)
+[12.720s] Movement hint #118 | Local footstep area: rows 15-19, cols 15-19 | Heard by 3 of 6
+[12.739s] Monster 4 | HUNTING area target (17,19) | From (21,25)
+[12.760s] Auto-solve: EVADING toward (18,19); replanning full exit path.
+[12.760s] Player AUTO: (17,19) -> (18,19)
+[12.760s] Movement hint #119 | Local footstep area: rows 15-19, cols 15-19 | Heard by 3 of 6
+[12.781s] Monster 1 | HUNTING area target (15,19) | From (19,25)
+[12.800s] Auto-solve: EVADING toward (19,19); replanning full exit path.
+[12.800s] Player AUTO: (18,19) -> (19,19)
+[12.800s] Movement hint #120 | Local footstep area: rows 15-19, cols 15-19 | Heard by 3 of 6
+[12.840s] Auto-solve: Detour reached at (19,19) | Previous waypoint (19,19)
+[12.840s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[12.840s] Auto-solve: WAITING at (19,19) for a safer move.
+[13.225s] Monster 1: Movement blocked at (18,23)
+[13.331s] Monster 4: Movement blocked at (19,23)
+[13.360s] Player stopped moving for 560 ms | Scent fading.
+[13.360s] Monster 1: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[13.360s] Monster 4: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[13.360s] Monster 5: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[13.373s] Monster 1 | SEARCHING area target (15,19) | From (18,23)
+[13.373s] Monster 1: Movement blocked at (18,23)
+[13.446s] Monster 5 | SEARCHING area target (15,15) | From (17,23)
+[13.446s] Monster 5: Movement blocked at (17,23)
+[13.479s] Monster 4 | SEARCHING area target (17,21) | From (19,23)
+[13.479s] Monster 4: Movement blocked at (19,23)
+[13.560s] Auto-solve: DETOUR committed toward (15,19) | 4 steps | Rechecking safety every action.
+[13.560s] Player AUTO: (19,19) -> (18,19)
+[13.560s] Movement hint #121 | Local footstep area: rows 15-19, cols 15-19 | Heard by 5 of 6
+[13.560s] Monster 1: Heard the player, switching SEARCHING -> HUNTING.
+[13.560s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
+[13.560s] Monster 4: Heard the player, switching SEARCHING -> HUNTING.
+[13.560s] Monster 5: Heard the player, switching SEARCHING -> HUNTING.
+[13.560s] Monster 6: Heard the player, switching SEARCHING -> HUNTING.
+[13.560s] Monster 5 | INTERCEPTING at chokepoint (17,23)
+[13.560s] Director: REPORT 5 | NORMAL | Estimated player area: rows 16-32, cols 16-32 | Remote receivers: 1 | Using local evidence: 5 | Lead investigators: 1
+[13.591s] Monster 3 | HUNTING area target (17,16) | From (21,17)
+[13.591s] Monster 3: Movement blocked at (21,17)
+[13.592s] Monster 6 | HUNTING area target (19,15) | From (20,17)
+[13.600s] Player AUTO: (18,19) -> (17,19)
+[13.600s] Movement hint #122 | Local footstep area: rows 15-19, cols 15-19 | Heard by 5 of 6
+[13.640s] Auto-solve: EVADING toward (16,19); replanning full exit path.
+[13.640s] Player AUTO: (17,19) -> (16,19)
+[13.640s] Movement hint #123 | Local footstep area: rows 15-19, cols 15-19 | Heard by 5 of 6
+[13.649s] Monster 4 | HUNTING area target (18,19) | From (19,23)
+[13.649s] Monster 4: Movement blocked at (19,23)
+[13.680s] Auto-solve: EVADING toward (15,19); replanning full exit path.
+[13.680s] Player AUTO: (16,19) -> (15,19)
+[13.680s] Movement hint #124 | Local footstep area: rows 15-19, cols 15-19 | Heard by 5 of 6
+[13.713s] Monster 1 | HUNTING area target (15,17) | From (18,23)
+[13.713s] Monster 1: Movement blocked at (18,23)
+[13.720s] Auto-solve: Detour reached at (15,19) | Previous waypoint (15,19)
+[13.720s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[13.720s] Auto-solve: WAITING at (15,19) for a safer move.
+[13.945s] Monster 4: Movement blocked at (19,24)
+[14.009s] Monster 1: Movement blocked at (19,23)
+[14.240s] Player stopped moving for 560 ms | Scent fading.
+[14.240s] Monster 1: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[14.240s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[14.240s] Monster 4: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[14.240s] Monster 5: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[14.240s] Monster 6: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[14.241s] Monster 4 | SEARCHING area target (17,21) | From (19,25)
+[14.241s] Monster 4: Movement blocked at (19,25)
+[14.305s] Monster 1 | SEARCHING area target (15,17) | From (19,24)
+[14.305s] Monster 1: Movement blocked at (19,24)
+[14.331s] Monster 3 | SEARCHING area target (19,15) | From (17,17)
+[14.332s] Monster 6 | SEARCHING area target (18,19) | From (17,15)
+[14.332s] Monster 6: Movement blocked at (17,15)
+[14.356s] Monster 5 | SEARCHING area target (16,19) | From (17,23)
+[14.440s] Auto-solve: DETOUR committed toward (18,20) | 4 steps | Rechecking safety every action.
+[14.440s] Player AUTO: (15,19) -> (16,19)
+[14.440s] Movement hint #125 | Local footstep area: rows 15-19, cols 15-19 | Heard by 3 of 6
+[14.440s] Monster 1: Heard the player, switching SEARCHING -> HUNTING.
+[14.440s] Monster 4: Heard the player, switching SEARCHING -> HUNTING.
+[14.440s] Monster 5: Heard the player, switching SEARCHING -> HUNTING.
+[14.440s] Monster 5 | INTERCEPTING at chokepoint (17,23)
+[14.475s] Monster 1 | HUNTING area target (15,19) | From (19,24)
+[14.480s] Player AUTO: (16,19) -> (17,19)
+[14.480s] Movement hint #126 | Local footstep area: rows 15-19, cols 15-19 | Heard by 3 of 6
+[14.501s] Monster 3: Movement blocked at (17,16)
+[14.520s] Auto-solve: EVADING toward (18,19); replanning full exit path.
+[14.520s] Player AUTO: (17,19) -> (18,19)
+[14.520s] Movement hint #127 | Local footstep area: rows 15-19, cols 15-19 | Heard by 3 of 6
+[14.560s] Auto-solve: EVADING toward (18,20); replanning full exit path.
+[14.560s] Player AUTO: (18,19) -> (18,20)
+[14.560s] Movement hint #128 | Local footstep area: rows 15-19, cols 20-24 | Heard by 3 of 6
+[14.581s] Monster 4 | HUNTING area target (18,23) | From (19,26)
+[14.600s] Auto-solve: Detour reached at (18,20) | Previous waypoint (18,20)
+[14.600s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[14.600s] Auto-solve: WAITING at (18,20) for a safer move.
+[14.623s] Monster 1 | HUNTING area target (15,22) | From (19,23)
+[14.672s] Monster 6: Movement blocked at (16,15)
+[14.674s] Monster 5 | HUNTING area target (15,24) | From (17,23)
+[14.729s] Monster 4: Movement blocked at (19,25)
+[14.771s] Monster 1: Movement blocked at (19,24)
+[14.841s] Monster 3: Movement blocked at (17,15)
+[15.012s] Monster 6: Movement blocked at (15,15)
+[15.025s] Monster 4: Movement blocked at (18,25)
+[15.067s] Monster 1: Movement blocked at (19,25)
+[15.118s] Monster 5: Movement blocked at (19,24)
+[15.120s] Player stopped moving for 560 ms | Scent fading.
+[15.120s] Monster 1: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[15.120s] Monster 4: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[15.120s] Monster 5: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[15.173s] Monster 4 | SEARCHING area target (19,25) | From (18,25)
+[15.173s] Monster 4: Movement blocked at (18,25)
+[15.215s] Monster 1 | SEARCHING area target (15,22) | From (19,25)
+[15.215s] Monster 1: Movement blocked at (19,25)
+[15.266s] Monster 5 | SEARCHING area target (15,24) | From (19,24)
+[15.266s] Monster 5: Movement blocked at (19,24)
+[15.320s] Auto-solve: DETOUR committed toward (17,23) | 4 steps | Rechecking safety every action.
+[15.320s] Player AUTO: (18,20) -> (17,20)
+[15.320s] Movement hint #129 | Local footstep area: rows 15-19, cols 20-24 | Heard by 3 of 6
+[15.320s] Monster 1: Heard the player, switching SEARCHING -> HUNTING.
+[15.320s] Monster 4: Heard the player, switching SEARCHING -> HUNTING.
+[15.320s] Monster 5: Heard the player, switching SEARCHING -> HUNTING.
+[15.343s] Monster 4 | HUNTING area target (15,22) | From (18,25)
+[15.360s] Player AUTO: (17,20) -> (17,21)
+[15.360s] Movement hint #130 | Local footstep area: rows 15-19, cols 20-24 | Heard by 4 of 6
+[15.360s] Monster 6: Heard the player, switching SEARCHING -> HUNTING.
+[15.360s] Director: REPORT 6 | NORMAL | Estimated player area: rows 16-32, cols 16-32 | Remote receivers: 2 | Using local evidence: 4 | Lead investigators: 1
+[15.385s] Monster 1 | HUNTING area target (15,24) | From (19,25)
+[15.400s] Player AUTO: (17,21) -> (17,22)
+[15.400s] Movement hint #131 | Local footstep area: rows 15-19, cols 20-24 | Heard by 4 of 6
+[15.436s] Monster 5 | HUNTING area target (15,21) | From (19,24)
+[15.440s] Player AUTO: (17,22) -> (17,23)
+[15.440s] Movement hint #132 | Local footstep area: rows 15-19, cols 20-24 | Heard by 4 of 6
+[15.480s] Auto-solve: Detour reached at (17,23) | Previous waypoint (17,23)
+[15.480s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[15.480s] Auto-solve: WAITING at (17,23) for a safer move.
+[15.521s] Monster 3 | SEARCHING area target (25,16) | From (16,13)
+[15.522s] Monster 6 | HUNTING area target (19,23) | From (17,15)
+[15.600s] Player AUTO: (17,23) -> (18,23)
+[15.600s] Movement hint #133 | Local footstep area: rows 15-19, cols 20-24 | Heard by 4 of 6
+[15.640s] Player AUTO: (18,23) -> (19,23)
+[15.640s] Movement hint #134 | Local footstep area: rows 15-19, cols 20-24 | Heard by 5 of 6
+[15.640s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
+[15.680s] Player AUTO: (19,23) -> (19,24)
+[15.680s] Movement hint #135 | Local footstep area: rows 15-19, cols 20-24 | Heard by 5 of 6
+[15.691s] Monster 3 | HUNTING area target (19,20) | From (17,13)
+[15.720s] Auto-solve: WAITING at (19,24) for a safer move.
+[15.760s] Player AUTO: (19,24) -> (19,25)
+[15.760s] Movement hint #136 | Local footstep area: rows 15-19, cols 25-29 | Heard by 5 of 6
+[15.787s] Monster 4 | HUNTING area target (17,27) | From (15,25)
+[15.787s] Monster 4: Movement blocked at (15,25)
+[15.800s] Director: BACKSTAGE starts | Menace 80
+[15.800s] Monster 4: WITHDRAWING to (11,23)
+[15.800s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[15.800s] Auto-solve: WAITING at (19,25) for a safer move.
+[15.818s] Monster 6 | HUNTING area target (18,25) | From (17,17)
+[15.829s] Monster 1 | HUNTING area target (15,28) | From (16,25)
+[15.829s] Monster 1: Movement blocked at (16,25)
+[15.839s] Monster 3 | HUNTING area target (15,25) | From (16,13)
+[15.840s] Auto-solve: EVADING toward (19,26); replanning full exit path.
+[15.840s] Player AUTO: (19,25) -> (19,26)
+[15.840s] Movement hint #137 | Local footstep area: rows 15-19, cols 25-29 | Heard by 5 of 6
+[15.880s] Monster 5 | HUNTING area target (15,27) | From (17,25)
+[15.880s] Monster 5: Movement blocked at (17,25)
+[15.880s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[15.880s] Auto-solve: WAITING at (19,26) for a safer move.
+[16.000s] Monster 5: WITHDRAWING to (21,19)
+[16.160s] Auto-solve: EVADING toward (19,27); replanning full exit path.
+[16.160s] Player AUTO: (19,26) -> (19,27)
+[16.160s] Movement hint #138 | Local footstep area: rows 15-19, cols 25-29 | Heard by 5 of 6
+[16.200s] Auto-solve: BACKTRACK committed toward (21,24) | 5 steps | Rechecking safety every action.
+[16.200s] Auto-solve: EVADING toward (20,27); replanning full exit path.
+[16.200s] Player AUTO: (19,27) -> (20,27)
+[16.200s] Movement hint #139 | Local footstep area: rows 20-24, cols 25-29 | Heard by 5 of 6
+[16.240s] Auto-solve: EVADING toward (21,27); replanning full exit path.
+[16.240s] Player AUTO: (20,27) -> (21,27)
+[16.240s] Movement hint #140 | Local footstep area: rows 20-24, cols 25-29 | Heard by 5 of 6
+[16.262s] Monster 6 | HUNTING area target (23,28) | From (20,17)
+[16.273s] Monster 1 | HUNTING area target (21,26) | From (15,24)
+[16.280s] Auto-solve: EVADING toward (21,26); replanning full exit path.
+[16.280s] Player AUTO: (21,27) -> (21,26)
+[16.280s] Movement hint #141 | Local footstep area: rows 20-24, cols 25-29 | Heard by 5 of 6
+[16.283s] Monster 3 | HUNTING area target (23,25) | From (17,15)
+[16.320s] Player AUTO: (21,26) -> (21,25)
+[16.320s] Movement hint #142 | Local footstep area: rows 20-24, cols 25-29 | Heard by 5 of 6
+[16.360s] Auto-solve: EVADING toward (21,24); replanning full exit path.
+[16.360s] Player AUTO: (21,25) -> (21,24)
+[16.360s] Movement hint #143 | Local footstep area: rows 20-24, cols 20-24 | Heard by 5 of 6
+[16.360s] Auto-solve: Full path to exit updated | 26 steps | Current monster cells avoided.
+[16.400s] Auto-solve: Detour reached at (21,24) | Previous waypoint (21,24)
+[16.400s] Auto-solve: EVADING toward (21,23); replanning full exit path.
+[16.400s] Player AUTO: (21,24) -> (21,23)
+[16.400s] Movement hint #144 | Local footstep area: rows 20-24, cols 20-24 | Heard by 5 of 6
+[16.410s] Monster 6 | HUNTING area target (23,23) | From (21,17)
+[16.421s] Monster 1 | HUNTING area target (21,24) | From (15,25)
+[16.431s] Monster 3 | HUNTING area target (23,20) | From (17,16)
+[16.440s] Auto-solve: EVADING toward (21,22); replanning full exit path.
+[16.440s] Player AUTO: (21,23) -> (21,22)
+[16.440s] Movement hint #145 | Local footstep area: rows 20-24, cols 20-24 | Heard by 5 of 6
+[16.480s] Auto-solve: EVADING toward (21,21); replanning full exit path.
+[16.480s] Player AUTO: (21,22) -> (21,21)
+[16.480s] Movement hint #146 | Local footstep area: rows 20-24, cols 20-24 | Heard by 5 of 6
+[16.520s] Player AUTO: (21,21) -> (21,22)
+[16.520s] Movement hint #147 | Local footstep area: rows 20-24, cols 20-24 | Heard by 5 of 6
+[16.560s] Player AUTO: (21,22) -> (21,23)
+[16.560s] Movement hint #148 | Local footstep area: rows 20-24, cols 20-24 | Heard by 5 of 6
+[16.600s] Director: RELIEF started; player confined, widening monster search areas | Radio area: 25x25 | Retasked: 4 | Interceptors released: 0
+[16.600s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[16.600s] Auto-solve: WAITING at (21,23) for a safer move.
+[16.600s] Auto-solve: Path crosses monster(s) | Full route shown in AMBER | Evasion active.
+[16.630s] Monster 2 | SEARCHING area target (31,30) | From (7,24)
+[16.706s] Monster 6 | HUNTING area target (27,16) | From (21,19)
+[16.717s] Monster 1 | HUNTING area target (17,17) | From (17,25)
+[16.727s] Monster 3 | HUNTING area target (17,16) | From (18,17)
+[17.023s] Monster 3 | HUNTING area target (23,17) | From (17,16)
+[17.040s] Auto-solve: EVADING toward (21,22); replanning full exit path.
+[17.040s] Player AUTO: (21,23) -> (21,22)
+[17.040s] Movement hint #149 | Local footstep area: rows 16-28, cols 16-28 | Heard by 5 of 6
+[17.040s] Auto-solve: Full path to exit updated | 32 steps | Current monster cells avoided.
+[17.080s] Auto-solve: EVADING toward (21,21); replanning full exit path.
+[17.080s] Player AUTO: (21,22) -> (21,21)
+[17.120s] Auto-solve: EVADING toward (21,20); replanning full exit path.
+[17.120s] Player AUTO: (21,21) -> (21,20)
+[17.160s] Auto-solve: EVADING toward (21,19); replanning full exit path.
+[17.160s] Player AUTO: (21,20) -> (21,19)
+[17.200s] Director: BACKSTAGE ends | Menace 26
+[17.200s] Auto-solve: EVADING toward (21,18); replanning full exit path.
+[17.200s] Player AUTO: (21,19) -> (21,18)
+[17.200s] Auto-solve: Path crosses monster(s) | Full route shown in AMBER | Evasion active.
+[17.212s] Monster 5 | HUNTING area target (17,22) | From (17,21)
+[17.240s] Auto-solve: EVADING toward (21,17); replanning full exit path.
+[17.240s] Player AUTO: (21,18) -> (21,17)
+[17.267s] Monster 4 | HUNTING area target (25,27) | From (11,22)
+[17.280s] Player AUTO: (21,17) -> (21,18)
+[17.298s] Monster 6: Movement blocked at (19,17)
+[17.309s] Monster 1 | HUNTING area target (27,21) | From (21,25)
+[17.319s] Monster 3: Movement blocked at (18,17)
+[17.320s] Player AUTO: (21,18) -> (21,19)
+[17.320s] Auto-solve: Full path to exit updated | 35 steps | Current monster cells avoided.
+[17.360s] Monster 5 | HUNTING area target (17,16) | From (17,22)
+[17.360s] Player AUTO: (21,19) -> (21,20)
+[17.400s] Player AUTO: (21,20) -> (21,21)
+[17.440s] Auto-solve: EVADING toward (21,20); replanning full exit path.
+[17.440s] Player AUTO: (21,21) -> (21,20)
+[17.440s] Movement hint #150 | Local footstep area: rows 16-28, cols 16-28 | Heard by 5 of 6
+[17.480s] Player AUTO: (21,20) -> (21,21)
+[17.480s] Auto-solve: Path crosses monster(s) | Full route shown in AMBER | Evasion active.
+[17.520s] Player AUTO: (21,21) -> (21,22)
+[17.560s] Player AUTO: (21,22) -> (21,23)
+[17.594s] Monster 6: Movement blocked at (20,17)
+[17.600s] Auto-solve: DETOUR committed toward (21,27) | 4 steps | Rechecking safety every action.
+[17.600s] Player AUTO: (21,23) -> (21,24)
+[17.615s] Monster 3: Movement blocked at (19,17)
+[17.640s] Player AUTO: (21,24) -> (21,25)
+[17.680s] Auto-solve: EVADING toward (21,26); replanning full exit path.
+[17.680s] Player AUTO: (21,25) -> (21,26)
+[17.720s] Auto-solve: EVADING toward (21,27); replanning full exit path.
+[17.720s] Player AUTO: (21,26) -> (21,27)
+[17.760s] Auto-solve: Detour reached at (21,27) | Previous waypoint (21,27)
+[17.760s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[17.760s] Auto-solve: WAITING at (21,27) for a safer move.
 [17.860s] Monster 2: Search found nothing, switching SEARCHING -> ROAMING.
-[17.860s] Monster 4: Search found nothing, switching SEARCHING -> ROAMING.
-[17.860s] Monster 5: Search found nothing, switching SEARCHING -> ROAMING.
-[17.924s] Monster 5 | ROAMING waypoint (5,9) | From (17,29)
-[17.924s] Monster 2 | ROAMING waypoint (1,29) | From (19,16)
-[17.961s] Monster 4 | ROAMING waypoint (17,4) | From (11,27)
-[17.964s] Monster 1 | ROAMING waypoint (1,14) | From (17,15)
-[18.160s] Player stopped moving for 560 ms | Scent fading.
-[18.160s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[18.218s] Monster 3 | SEARCHING area target (13,8) | From (13,7)
-[18.360s] Auto-solve: DETOUR committed toward (15,6) | 6 steps | Rechecking safety every action.
-[18.360s] Player AUTO: (11,4) -> (11,5)
-[18.360s] Movement hint #45 | Local footstep area: rows 0-20, cols 0-28 | Heard by 2 of 5
-[18.360s] Monster 1: Heard the player, switching ROAMING -> HUNTING.
+[17.890s] Monster 6: Movement blocked at (21,17)
+[17.911s] Monster 3: Movement blocked at (20,17)
+[17.990s] Monster 2 | ROAMING waypoint (22,3) | From (1,26)
+[18.186s] Monster 6: Movement blocked at (21,18)
+[18.207s] Monster 3: Movement blocked at (21,17)
+[18.280s] Player stopped moving for 560 ms | Scent fading.
+[18.280s] Monster 1: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[18.280s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[18.280s] Monster 4: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[18.280s] Monster 5: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[18.280s] Monster 6: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[18.303s] Monster 4 | SEARCHING area target (21,27) | From (15,23)
+[18.334s] Monster 6 | SEARCHING area target (27,28) | From (21,18)
+[18.345s] Monster 1 | SEARCHING area target (17,25) | From (17,28)
+[18.355s] Monster 3 | SEARCHING area target (28,17) | From (21,17)
+[18.360s] Player AUTO: (21,27) -> (20,27)
+[18.360s] Movement hint #151 | Local footstep area: rows 16-28, cols 20-32 | Heard by 5 of 6
+[18.360s] Monster 1: Heard the player, switching SEARCHING -> HUNTING.
 [18.360s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
-[18.388s] Monster 3 | HUNTING area target (18,1) | From (13,8)
-[18.400s] Player AUTO: (11,5) -> (12,5)
-[18.440s] Player AUTO: (12,5) -> (13,5)
-[18.480s] Player AUTO: (13,5) -> (14,5)
-[18.520s] Player AUTO: (14,5) -> (15,5)
-[18.520s] Monster 2: Heard the player, switching ROAMING -> HUNTING.
-[18.540s] Monster 1 | HUNTING area target (2,5) | From (15,14)
-[18.560s] Player AUTO: (15,5) -> (15,6)
-[18.600s] Auto-solve: Detour reached at (15,6) | Previous waypoint (15,6)
-[18.600s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[18.600s] Auto-solve: WAITING at (15,6) for a safer move.
-[18.692s] Monster 2 | HUNTING area target (19,1) | From (18,13)
-[19.120s] Player stopped moving for 560 ms | Scent fading.
-[19.120s] Monster 1: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[19.120s] Monster 2: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[19.120s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[19.132s] Monster 1 | SEARCHING area target (1,11) | From (12,13)
-[19.136s] Monster 2 | SEARCHING area target (18,1) | From (17,11)
-[19.298s] Monster 3 | SEARCHING area target (11,9) | From (11,11)
-[19.320s] Player AUTO: (15,6) -> (15,7)
-[19.320s] Movement hint #46 | Local footstep area: rows 0-20, cols 0-28 | Heard by 3 of 5
-[19.320s] Monster 1: Heard the player, switching SEARCHING -> HUNTING.
-[19.320s] Monster 2: Heard the player, switching SEARCHING -> HUNTING.
-[19.320s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
-[19.320s] Monster 4: Director radio, switching ROAMING -> SEARCHING.
-[19.320s] Monster 5: Director radio, switching ROAMING -> SEARCHING.
-[19.320s] Director: REPORT 4 | RELIEF | Estimated player area: rows 0-20, cols 0-30 | Remote receivers: 2 | Using local evidence: 3 | Lead investigators: 1
-[19.360s] Player AUTO: (15,7) -> (14,7)
-[19.400s] Player AUTO: (14,7) -> (13,7)
-[19.440s] Player AUTO: (13,7) -> (13,8)
-[19.460s] Monster 5 | SEARCHING area target (1,11) | From (19,23)
-[19.468s] Monster 3 | HUNTING area target (5,2) | From (11,10)
-[19.472s] Monster 1 | HUNTING area target (1,0) | From (11,12)
-[19.472s] Monster 1: Movement blocked at (11,12)
-[19.476s] Monster 2 | HUNTING area target (19,25) | From (19,11)
-[19.480s] Auto-solve: BACKTRACK committed toward (15,6) | 4 steps | Rechecking safety every action.
-[19.480s] Auto-solve: EVADING toward (13,7); replanning full exit path.
-[19.480s] Player AUTO: (13,8) -> (13,7)
-[19.497s] Monster 4 | SEARCHING area target (15,29) | From (15,23)
-[19.520s] Auto-solve: EVADING toward (14,7); replanning full exit path.
-[19.520s] Player AUTO: (13,7) -> (14,7)
-[19.560s] Auto-solve: EVADING toward (15,7); replanning full exit path.
-[19.560s] Player AUTO: (14,7) -> (15,7)
-[19.600s] Auto-solve: EVADING toward (15,6); replanning full exit path.
-[19.600s] Player AUTO: (15,7) -> (15,6)
-[19.640s] Auto-solve: Detour reached at (15,6) | Previous waypoint (15,6)
-[19.640s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[19.640s] Auto-solve: WAITING at (15,6) for a safer move.
-[20.160s] Player stopped moving for 560 ms | Scent fading.
-[20.160s] Monster 1: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[20.160s] Monster 2: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[20.160s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[20.208s] Monster 3 | SEARCHING area target (13,8) | From (13,9)
-[20.212s] Monster 1 | SEARCHING area target (1,26) | From (13,10)
-[20.216s] Monster 2 | SEARCHING area target (19,27) | From (18,13)
-[20.360s] Auto-solve: BACKTRACK committed toward (12,5) | 4 steps | Rechecking safety every action.
-[20.360s] Auto-solve: EVADING toward (15,5); replanning full exit path.
-[20.360s] Player AUTO: (15,6) -> (15,5)
-[20.360s] Movement hint #47 | Local footstep area: rows 0-20, cols 0-28 | Heard by 3 of 5
-[20.360s] Monster 1: Heard the player, switching SEARCHING -> HUNTING.
-[20.360s] Monster 2: Heard the player, switching SEARCHING -> HUNTING.
-[20.360s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
-[20.378s] Monster 3 | HUNTING area target (13,5) | From (13,8)
-[20.382s] Monster 1 | HUNTING area target (1,14) | From (13,11)
-[20.386s] Monster 2 | HUNTING area target (18,8) | From (19,13)
-[20.400s] Auto-solve: EVADING toward (14,5); replanning full exit path.
-[20.400s] Player AUTO: (15,5) -> (14,5)
-[20.440s] Auto-solve: EVADING toward (13,5); replanning full exit path.
-[20.440s] Player AUTO: (14,5) -> (13,5)
-[20.480s] Auto-solve: EVADING toward (12,5); replanning full exit path.
-[20.480s] Player AUTO: (13,5) -> (12,5)
-[20.520s] Auto-solve: Detour reached at (12,5) | Previous waypoint (12,5)
-[20.520s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[20.520s] Auto-solve: WAITING at (12,5) for a safer move.
-[20.960s] Monster 2: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[20.978s] Monster 2 | SEARCHING area target (18,1) | From (17,11)
-[21.040s] Player stopped moving for 560 ms | Scent fading.
-[21.040s] Monster 1: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[21.040s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[21.118s] Monster 3 | SEARCHING area target (14,5) | From (15,5)
-[21.122s] Monster 1 | SEARCHING area target (1,22) | From (9,12)
-[21.197s] Monster 4 | SEARCHING area target (1,29) | From (15,29)
-[21.240s] Auto-solve: BACKTRACK committed toward (13,2) | 6 steps | Rechecking safety every action.
-[21.240s] Auto-solve: EVADING toward (11,5); replanning full exit path.
-[21.240s] Player AUTO: (12,5) -> (11,5)
-[21.240s] Movement hint #48 | Local footstep area: rows 0-20, cols 0-28 | Heard by 2 of 5
-[21.240s] Monster 1: Heard the player, switching SEARCHING -> HUNTING.
-[21.240s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
-[21.280s] Auto-solve: EVADING toward (11,4); replanning full exit path.
-[21.280s] Player AUTO: (11,5) -> (11,4)
-[21.288s] Monster 3 | HUNTING area target (3,23) | From (14,5)
-[21.292s] Monster 1 | HUNTING area target (1,12) | From (9,13)
-[21.320s] Auto-solve: EVADING toward (11,3); replanning full exit path.
-[21.320s] Player AUTO: (11,4) -> (11,3)
-[21.360s] Auto-solve: EVADING toward (12,3); replanning full exit path.
-[21.360s] Player AUTO: (11,3) -> (12,3)
-[21.400s] Auto-solve: EVADING toward (13,3); replanning full exit path.
-[21.400s] Player AUTO: (12,3) -> (13,3)
-[21.440s] Auto-solve: EVADING toward (13,2); replanning full exit path.
-[21.440s] Player AUTO: (13,3) -> (13,2)
-[21.480s] Auto-solve: Detour reached at (13,2) | Previous waypoint (13,2)
-[21.480s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[21.480s] Auto-solve: WAITING at (13,2) for a safer move.
-[21.800s] Director: BACKSTAGE starts | Menace 78
-[21.800s] Monster 3: WITHDRAWING to (12,3)
-[21.820s] Monster 4: Search found nothing, switching SEARCHING -> ROAMING.
-[21.820s] Monster 5: Search found nothing, switching SEARCHING -> ROAMING.
-[21.840s] Monster 5 | ROAMING waypoint (1,0) | From (16,12)
-[21.877s] Monster 4 | ROAMING waypoint (3,29) | From (13,27)
-[21.920s] Monster 1: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[22.000s] Player stopped moving for 560 ms | Scent fading.
-[22.000s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[22.000s] Director: RELIEF increased; confinement persists | Radio area: 21x31 | Retasked: 2 | Interceptors released: 0
-[22.032s] Monster 1 | SEARCHING area target (2,5) | From (4,13)
-[22.168s] Monster 2 | SEARCHING area target (18,8) | From (19,6)
-[22.200s] Auto-solve: DETOUR committed toward (12,5) | 6 steps | Rechecking safety every action.
-[22.200s] Player AUTO: (13,2) -> (13,3)
-[22.200s] Movement hint #49 | Local footstep area: rows 0-20, cols 0-30 | Heard by 1 of 5
-[22.200s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
-[22.240s] Player AUTO: (13,3) -> (12,3)
-[22.240s] Monster 5: Heard the player, switching ROAMING -> HUNTING.
-[22.280s] Player AUTO: (12,3) -> (11,3)
-[22.320s] Player AUTO: (11,3) -> (11,4)
-[22.360s] Player AUTO: (11,4) -> (11,5)
-[22.400s] Player AUTO: (11,5) -> (12,5)
-[22.416s] Monster 5 | HUNTING area target (1,3) | From (14,13)
-[22.440s] Auto-solve: Detour reached at (12,5) | Previous waypoint (12,5)
-[22.440s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[22.440s] Auto-solve: WAITING at (12,5) for a safer move.
-[22.480s] Auto-solve: EVADING toward (11,5); replanning full exit path.
-[22.480s] Player AUTO: (12,5) -> (11,5)
-[22.520s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[22.520s] Auto-solve: WAITING at (11,5) for a safer move.
-[22.640s] Auto-solve: EVADING toward (11,4); replanning full exit path.
-[22.640s] Player AUTO: (11,5) -> (11,4)
-[22.640s] Movement hint #50 | Local footstep area: rows 0-20, cols 0-30 | Heard by 2 of 5
-[22.678s] Monster 2 | SEARCHING area target (19,22) | From (18,8)
-[22.680s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[22.680s] Auto-solve: WAITING at (11,4) for a safer move.
-[22.800s] Auto-solve: EVADING toward (11,3); replanning full exit path.
-[22.800s] Player AUTO: (11,4) -> (11,3)
-[22.840s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[22.840s] Auto-solve: WAITING at (11,3) for a safer move.
-[22.920s] Auto-solve: EVADING toward (12,3); replanning full exit path.
-[22.920s] Player AUTO: (11,3) -> (12,3)
-[22.960s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[22.960s] Auto-solve: WAITING at (12,3) for a safer move.
-[23.080s] Auto-solve: EVADING toward (13,3); replanning full exit path.
-[23.080s] Player AUTO: (12,3) -> (13,3)
-[23.080s] Movement hint #51 | Local footstep area: rows 0-20, cols 0-30 | Heard by 2 of 5
-[23.120s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[23.120s] Auto-solve: WAITING at (13,3) for a safer move.
-[23.160s] Auto-solve: BACKTRACK committed toward (4,1) | 19 steps | Rechecking safety every action.
-[23.160s] Auto-solve: EVADING toward (13,2); replanning full exit path.
-[23.160s] Player AUTO: (13,3) -> (13,2)
-[23.200s] Director: BACKSTAGE ends | Menace 0
-[23.200s] Auto-solve: EVADING toward (13,1); replanning full exit path.
-[23.200s] Player AUTO: (13,2) -> (13,1)
-[23.200s] Monster 4: Director radio, switching ROAMING -> SEARCHING.
-[23.200s] Director: REPORT 5 | RELIEF | Estimated player area: rows 0-20, cols 0-30 | Remote receivers: 3 | Using local evidence: 2 | Lead investigators: 1
-[23.221s] Monster 4 | SEARCHING area target (19,30) | From (14,23)
-[23.240s] Auto-solve: EVADING toward (12,1); replanning full exit path.
-[23.240s] Player AUTO: (13,1) -> (12,1)
-[23.256s] Monster 3 | HUNTING area target (13,1) | From (11,3)
-[23.280s] Auto-solve: EVADING toward (11,1); replanning full exit path.
-[23.280s] Player AUTO: (12,1) -> (11,1)
-[23.304s] Monster 5 | HUNTING area target (7,20) | From (12,11)
-[23.320s] Auto-solve: EVADING toward (10,1); replanning full exit path.
-[23.320s] Player AUTO: (11,1) -> (10,1)
-[23.360s] Auto-solve: EVADING toward (9,1); replanning full exit path.
-[23.360s] Player AUTO: (10,1) -> (9,1)
-[23.400s] Auto-solve: EVADING toward (9,2); replanning full exit path.
-[23.400s] Player AUTO: (9,1) -> (9,2)
-[23.440s] Auto-solve: EVADING toward (9,3); replanning full exit path.
-[23.440s] Player AUTO: (9,2) -> (9,3)
-[23.480s] Auto-solve: EVADING toward (9,4); replanning full exit path.
-[23.480s] Player AUTO: (9,3) -> (9,4)
-[23.480s] Movement hint #53 | Local footstep area: rows 0-20, cols 0-30 | Heard by 1 of 5
-[23.520s] Auto-solve: EVADING toward (9,5); replanning full exit path.
-[23.520s] Player AUTO: (9,4) -> (9,5)
-[23.560s] Auto-solve: EVADING toward (8,5); replanning full exit path.
-[23.560s] Player AUTO: (9,5) -> (8,5)
-[23.600s] Auto-solve: EVADING toward (7,5); replanning full exit path.
-[23.600s] Player AUTO: (8,5) -> (7,5)
-[23.640s] Auto-solve: EVADING toward (6,5); replanning full exit path.
-[23.640s] Player AUTO: (7,5) -> (6,5)
-[23.680s] Auto-solve: EVADING toward (5,5); replanning full exit path.
-[23.680s] Player AUTO: (6,5) -> (5,5)
-[23.720s] Auto-solve: EVADING toward (5,4); replanning full exit path.
-[23.720s] Player AUTO: (5,5) -> (5,4)
-[23.760s] Auto-solve: EVADING toward (5,3); replanning full exit path.
-[23.760s] Player AUTO: (5,4) -> (5,3)
-[23.800s] Auto-solve: EVADING toward (5,2); replanning full exit path.
-[23.800s] Player AUTO: (5,3) -> (5,2)
-[23.840s] Monster 5: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[23.840s] Auto-solve: EVADING toward (5,1); replanning full exit path.
-[23.840s] Player AUTO: (5,2) -> (5,1)
-[23.848s] Monster 3 | HUNTING area target (7,17) | From (13,1)
-[23.880s] Auto-solve: EVADING toward (4,1); replanning full exit path.
-[23.880s] Player AUTO: (5,1) -> (4,1)
-[23.880s] Movement hint #54 | Local footstep area: rows 0-20, cols 0-30 | Heard by 1 of 5
-[23.896s] Monster 5 | SEARCHING area target (1,8) | From (12,13)
-[23.920s] Auto-solve: Detour reached at (4,1) | Previous waypoint (4,1)
-[23.920s] Auto-solve: EVADING toward (3,1); replanning full exit path.
-[23.920s] Player AUTO: (4,1) -> (3,1)
-[23.960s] Auto-solve: EVADING toward (3,2); replanning full exit path.
-[23.960s] Player AUTO: (3,1) -> (3,2)
-[24.000s] Player AUTO: (3,2) -> (3,1)
-[24.040s] Player AUTO: (3,1) -> (4,1)
-[24.080s] Player AUTO: (4,1) -> (5,1)
-[24.120s] Player AUTO: (5,1) -> (5,2)
-[24.160s] Player AUTO: (5,2) -> (5,3)
-[24.200s] Player AUTO: (5,3) -> (5,4)
-[24.240s] Player AUTO: (5,4) -> (5,5)
-[24.280s] Player AUTO: (5,5) -> (6,5)
-[24.280s] Movement hint #55 | Local footstep area: rows 0-20, cols 0-30 | Heard by 1 of 5
-[24.320s] Player AUTO: (6,5) -> (7,5)
-[24.360s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[24.360s] Auto-solve: WAITING at (7,5) for a safer move.
-[24.412s] Monster 1 | SEARCHING area target (2,7) | From (2,5)
-[24.440s] Player AUTO: (7,5) -> (8,5)
-[24.480s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[24.480s] Auto-solve: WAITING at (8,5) for a safer move.
-[24.600s] Player AUTO: (8,5) -> (9,5)
-[24.640s] Auto-solve: DETOUR committed toward (10,1) | 5 steps | Rechecking safety every action.
-[24.640s] Player AUTO: (9,5) -> (9,4)
-[24.680s] Player AUTO: (9,4) -> (9,3)
-[24.680s] Movement hint #56 | Local footstep area: rows 0-20, cols 0-30 | Heard by 1 of 5
-[24.720s] Player AUTO: (9,3) -> (9,2)
-[24.760s] Player AUTO: (9,2) -> (9,1)
-[24.800s] Player AUTO: (9,1) -> (10,1)
-[24.840s] Auto-solve: Detour reached at (10,1) | Previous waypoint (10,1)
-[24.840s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[24.840s] Auto-solve: WAITING at (10,1) for a safer move.
-[25.092s] Monster 1 | SEARCHING area target (1,28) | From (2,7)
-[25.360s] Player stopped moving for 560 ms | Scent fading.
-[25.360s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[25.476s] Monster 3 | SEARCHING area target (15,5) | From (15,6)
-[25.560s] Auto-solve: DETOUR committed toward (11,5) | 9 steps | Rechecking safety every action.
-[25.560s] Player AUTO: (10,1) -> (11,1)
-[25.560s] Movement hint #57 | Local footstep area: rows 0-20, cols 0-30 | Heard by 1 of 5
-[25.560s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
-[25.600s] Player AUTO: (11,1) -> (12,1)
-[25.640s] Player AUTO: (12,1) -> (13,1)
-[25.646s] Monster 3 | HUNTING area target (18,11) | From (15,5)
-[25.680s] Player AUTO: (13,1) -> (13,2)
-[25.700s] Monster 1: Search found nothing, switching SEARCHING -> ROAMING.
-[25.700s] Monster 2: Search found nothing, switching SEARCHING -> ROAMING.
-[25.700s] Monster 4: Search found nothing, switching SEARCHING -> ROAMING.
-[25.720s] Player AUTO: (13,2) -> (13,3)
-[25.738s] Monster 2 | ROAMING waypoint (7,27) | From (19,21)
-[25.760s] Player AUTO: (13,3) -> (12,3)
-[25.771s] Monster 4 | ROAMING waypoint (1,28) | From (19,29)
-[25.772s] Monster 1 | ROAMING waypoint (1,25) | From (1,10)
-[25.800s] Player AUTO: (12,3) -> (11,3)
-[25.840s] Player AUTO: (11,3) -> (11,4)
-[25.880s] Player AUTO: (11,4) -> (11,5)
-[25.920s] Auto-solve: Detour reached at (11,5) | Previous waypoint (11,5)
+[18.360s] Monster 4: Heard the player, switching SEARCHING -> HUNTING.
+[18.360s] Monster 5: Heard the player, switching SEARCHING -> HUNTING.
+[18.360s] Monster 6: Heard the player, switching SEARCHING -> HUNTING.
+[18.396s] Monster 5 | HUNTING area target (17,20) | From (21,25)
+[18.400s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[18.400s] Auto-solve: WAITING at (20,27) for a safer move.
+[18.473s] Monster 4 | HUNTING area target (19,31) | From (15,24)
+[18.480s] Auto-solve: BACKTRACK committed toward (17,23) | 7 steps | Rechecking safety every action.
+[18.480s] Player AUTO: (20,27) -> (19,27)
+[18.504s] Monster 6 | HUNTING area target (28,29) | From (21,19)
+[18.515s] Monster 1 | HUNTING area target (17,23) | From (17,27)
+[18.520s] Player AUTO: (19,27) -> (19,26)
+[18.525s] Monster 3 | HUNTING area target (19,21) | From (20,17)
+[18.560s] Auto-solve: Detour cut off at (19,26) | Previous waypoint (17,23)
+[18.560s] Auto-solve: EVADING toward (19,27); replanning full exit path.
+[18.560s] Player AUTO: (19,26) -> (19,27)
+[18.600s] Director: BACKSTAGE starts | Menace 82
+[18.600s] Monster 1: WITHDRAWING to (22,31)
+[18.600s] Auto-solve: EVADING toward (20,27); replanning full exit path.
+[18.600s] Player AUTO: (19,27) -> (20,27)
+[18.640s] Auto-solve: EVADING toward (21,27); replanning full exit path.
+[18.640s] Player AUTO: (20,27) -> (21,27)
+[18.680s] Auto-solve: EVADING toward (21,26); replanning full exit path.
+[18.680s] Player AUTO: (21,27) -> (21,26)
+[18.720s] Player AUTO: (21,26) -> (21,25)
+[18.760s] Player AUTO: (21,25) -> (20,25)
+[18.760s] Movement hint #152 | Local footstep area: rows 16-28, cols 20-32 | Heard by 5 of 6
+[18.800s] Monster 5: WITHDRAWING to (14,19)
+[18.800s] Auto-solve: WAITING at (20,25) for a safer move.
+[18.840s] Player AUTO: (20,25) -> (19,25)
+[18.880s] Player AUTO: (19,25) -> (18,25)
+[18.920s] Player AUTO: (18,25) -> (17,25)
+[18.960s] Auto-solve: BACKTRACK committed toward (19,27) | 4 steps | Rechecking safety every action.
+[18.960s] Auto-solve: EVADING toward (18,25); replanning full exit path.
+[18.960s] Player AUTO: (17,25) -> (18,25)
+[19.000s] Auto-solve: EVADING toward (19,25); replanning full exit path.
+[19.000s] Player AUTO: (18,25) -> (19,25)
+[19.040s] Auto-solve: EVADING toward (19,26); replanning full exit path.
+[19.040s] Player AUTO: (19,25) -> (19,26)
+[19.080s] Auto-solve: EVADING toward (19,27); replanning full exit path.
+[19.080s] Player AUTO: (19,26) -> (19,27)
+[19.120s] Auto-solve: Detour reached at (19,27) | Previous waypoint (19,27)
+[19.120s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[19.120s] Auto-solve: WAITING at (19,27) for a safer move.
+[19.640s] Player stopped moving for 560 ms | Scent fading.
+[19.640s] Monster 1: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[19.640s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[19.640s] Monster 4: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[19.640s] Monster 5: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[19.640s] Monster 6: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[19.657s] Monster 4 | SEARCHING area target (17,31) | From (11,22)
+[19.680s] Auto-solve: EVADING toward (20,27); replanning full exit path.
+[19.680s] Player AUTO: (19,27) -> (20,27)
+[19.680s] Movement hint #153 | Local footstep area: rows 16-28, cols 20-32 | Heard by 5 of 6
+[19.680s] Monster 1: Heard the player, switching SEARCHING -> HUNTING.
+[19.680s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
+[19.680s] Monster 4: Heard the player, switching SEARCHING -> HUNTING.
+[19.680s] Monster 5: Heard the player, switching SEARCHING -> HUNTING.
+[19.680s] Monster 6: Heard the player, switching SEARCHING -> HUNTING.
+[19.688s] Monster 6 | HUNTING area target (28,31) | From (19,25)
+[19.709s] Monster 3 | HUNTING area target (17,20) | From (21,24)
+[19.720s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[19.720s] Auto-solve: WAITING at (20,27) for a safer move.
+[19.827s] Monster 4 | HUNTING area target (23,31) | From (11,23)
+[19.840s] Auto-solve: BACKTRACK committed toward (17,23) | 7 steps | Rechecking safety every action.
+[19.840s] Player AUTO: (20,27) -> (19,27)
+[19.880s] Player AUTO: (19,27) -> (19,26)
+[19.880s] Auto-solve: Full path to exit updated | 92 steps | Current monster cells avoided.
+[19.920s] Auto-solve: EVADING toward (19,25); replanning full exit path.
+[19.920s] Player AUTO: (19,26) -> (19,25)
+[19.960s] Auto-solve: EVADING toward (19,24); replanning full exit path.
+[19.960s] Player AUTO: (19,25) -> (19,24)
+[20.000s] Auto-solve: EVADING toward (19,23); replanning full exit path.
+[20.000s] Player AUTO: (19,24) -> (19,23)
+[20.040s] Auto-solve: EVADING toward (18,23); replanning full exit path.
+[20.040s] Player AUTO: (19,23) -> (18,23)
+[20.040s] Auto-solve: Path crosses monster(s) | Full route shown in AMBER | Evasion active.
+[20.080s] Auto-solve: EVADING toward (17,23); replanning full exit path.
+[20.080s] Player AUTO: (18,23) -> (17,23)
+[20.080s] Movement hint #154 | Local footstep area: rows 11-23, cols 16-28 | Heard by 5 of 6
+[20.120s] Auto-solve: Detour reached at (17,23) | Previous waypoint (17,23)
+[20.120s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[20.120s] Auto-solve: WAITING at (17,23) for a safer move.
+[20.123s] Monster 4 | HUNTING area target (19,27) | From (11,21)
+[20.132s] Monster 6 | HUNTING area target (23,19) | From (17,26)
+[20.440s] Auto-solve: EVADING toward (17,22); replanning full exit path.
+[20.440s] Player AUTO: (17,23) -> (17,22)
+[20.480s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[20.480s] Auto-solve: WAITING at (17,22) for a safer move.
+[20.560s] Auto-solve: EVADING toward (17,21); replanning full exit path.
+[20.560s] Player AUTO: (17,22) -> (17,21)
+[20.560s] Movement hint #155 | Local footstep area: rows 11-23, cols 16-28 | Heard by 5 of 6
+[20.600s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[20.600s] Auto-solve: WAITING at (17,21) for a safer move.
+[20.720s] Auto-solve: EVADING toward (18,21); replanning full exit path.
+[20.720s] Player AUTO: (17,21) -> (18,21)
+[20.760s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[20.760s] Auto-solve: WAITING at (18,21) for a safer move.
+[20.840s] Auto-solve: BACKTRACK committed toward (15,19) | 5 steps | Rechecking safety every action.
+[20.840s] Auto-solve: EVADING toward (18,20); replanning full exit path.
+[20.840s] Player AUTO: (18,21) -> (18,20)
+[20.880s] Auto-solve: EVADING toward (18,19); replanning full exit path.
+[20.880s] Player AUTO: (18,20) -> (18,19)
+[20.920s] Player AUTO: (18,19) -> (17,19)
+[20.960s] Auto-solve: EVADING toward (16,19); replanning full exit path.
+[20.960s] Player AUTO: (17,19) -> (16,19)
+[20.960s] Movement hint #156 | Local footstep area: rows 11-23, cols 11-23 | Heard by 4 of 6
+[21.000s] Auto-solve: EVADING toward (15,19); replanning full exit path.
+[21.000s] Player AUTO: (16,19) -> (15,19)
+[21.011s] Monster 4 | HUNTING area target (19,23) | From (15,23)
+[21.040s] Auto-solve: Detour reached at (15,19) | Previous waypoint (15,19)
+[21.040s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[21.040s] Auto-solve: WAITING at (15,19) for a safer move.
+[21.080s] Auto-solve: EVADING toward (14,19); replanning full exit path.
+[21.080s] Player AUTO: (15,19) -> (14,19)
+[21.080s] Monster 2: Heard the player, switching ROAMING -> HUNTING.
+[21.120s] Monster 1: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[21.120s] Auto-solve: EVADING toward (13,19); replanning full exit path.
+[21.120s] Player AUTO: (14,19) -> (13,19)
+[21.160s] Auto-solve: EVADING toward (12,19); replanning full exit path.
+[21.160s] Player AUTO: (13,19) -> (12,19)
+[21.189s] Monster 3 | HUNTING area target (17,11) | From (17,20)
+[21.200s] Director: BACKSTAGE ends | Menace 8
+[21.200s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[21.200s] Auto-solve: WAITING at (12,19) for a safer move.
+[21.208s] Monster 5 | HUNTING area target (11,22) | From (10,17)
+[21.254s] Monster 2 | HUNTING area target (23,11) | From (7,29)
+[21.337s] Monster 3 | HUNTING area target (16,19) | From (17,21)
+[21.349s] Monster 1 | SEARCHING area target (11,21) | From (25,26)
+[21.360s] Player AUTO: (12,19) -> (13,19)
+[21.360s] Movement hint #157 | Local footstep area: rows 6-18, cols 11-23 | Heard by 4 of 6
+[21.360s] Director: REPORT 7 | RELIEF | Estimated player area: rows 0-24, cols 8-32 | Remote receivers: 1 | Using local evidence: 5 | Lead investigators: 1
+[21.400s] Player AUTO: (13,19) -> (14,19)
+[21.402s] Monster 2 | HUNTING area target (18,20) | From (8,29)
+[21.440s] Player AUTO: (14,19) -> (15,19)
+[21.455s] Monster 4 | HUNTING area target (18,23) | From (16,25)
+[21.464s] Monster 6 | HUNTING area target (17,15) | From (21,31)
+[21.480s] Auto-solve: EVADING toward (14,19); replanning full exit path.
+[21.480s] Player AUTO: (15,19) -> (14,19)
+[21.520s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[21.520s] Auto-solve: WAITING at (14,19) for a safer move.
+[21.781s] Monster 3 | HUNTING area target (13,23) | From (16,19)
+[21.800s] Player AUTO: (14,19) -> (15,19)
+[21.800s] Movement hint #158 | Local footstep area: rows 11-23, cols 11-23 | Heard by 5 of 6
+[21.840s] Auto-solve: WAITING at (15,19) for a safer move.
+[21.960s] Player AUTO: (15,19) -> (16,19)
+[22.000s] Player AUTO: (16,19) -> (17,19)
+[22.040s] Auto-solve: EVADING toward (18,19); replanning full exit path.
+[22.040s] Player AUTO: (17,19) -> (18,19)
+[22.080s] Auto-solve: EVADING toward (19,19); replanning full exit path.
+[22.080s] Player AUTO: (18,19) -> (19,19)
+[22.120s] Auto-solve: EVADING toward (19,20); replanning full exit path.
+[22.120s] Player AUTO: (19,19) -> (19,20)
+[22.160s] Auto-solve: EVADING toward (19,21); replanning full exit path.
+[22.160s] Player AUTO: (19,20) -> (19,21)
+[22.200s] Auto-solve: EVADING toward (19,20); replanning full exit path.
+[22.200s] Player AUTO: (19,21) -> (19,20)
+[22.200s] Movement hint #159 | Local footstep area: rows 11-23, cols 16-28 | Heard by 5 of 6
+[22.204s] Monster 6 | HUNTING area target (23,27) | From (18,29)
+[22.240s] Player AUTO: (19,20) -> (18,20)
+[22.280s] Auto-solve: EVADING toward (18,21); replanning full exit path.
+[22.280s] Player AUTO: (18,20) -> (18,21)
+[22.280s] Monster 1: Heard the player, switching SEARCHING -> HUNTING.
+[22.320s] Auto-solve: EVADING toward (19,21); replanning full exit path.
+[22.320s] Player AUTO: (18,21) -> (19,21)
+[22.343s] Monster 4 | HUNTING area target (11,27) | From (18,23)
+[22.360s] Auto-solve: EVADING toward (19,20); replanning full exit path.
+[22.360s] Player AUTO: (19,21) -> (19,20)
+[22.369s] Monster 1 | HUNTING area target (11,23) | From (24,31)
+[22.400s] Auto-solve: EVADING toward (19,19); replanning full exit path.
+[22.400s] Player AUTO: (19,20) -> (19,19)
+[22.440s] Auto-solve: EVADING toward (19,20); replanning full exit path.
+[22.440s] Player AUTO: (19,19) -> (19,20)
+[22.480s] Auto-solve: EVADING toward (19,21); replanning full exit path.
+[22.480s] Player AUTO: (19,20) -> (19,21)
+[22.520s] Player AUTO: (19,21) -> (18,21)
+[22.560s] Auto-solve: BACKTRACK committed toward (11,19) | 9 steps | Rechecking safety every action.
+[22.560s] Auto-solve: EVADING toward (18,20); replanning full exit path.
+[22.560s] Player AUTO: (18,21) -> (18,20)
+[22.600s] Auto-solve: EVADING toward (18,19); replanning full exit path.
+[22.600s] Player AUTO: (18,20) -> (18,19)
+[22.600s] Movement hint #160 | Local footstep area: rows 11-23, cols 11-23 | Heard by 6 of 6
+[22.639s] Monster 4 | HUNTING area target (12,23) | From (19,24)
+[22.640s] Player AUTO: (18,19) -> (17,19)
+[22.648s] Monster 6 | HUNTING area target (23,20) | From (21,29)
+[22.680s] Auto-solve: EVADING toward (16,19); replanning full exit path.
+[22.680s] Player AUTO: (17,19) -> (16,19)
+[22.720s] Auto-solve: EVADING toward (15,19); replanning full exit path.
+[22.720s] Player AUTO: (16,19) -> (15,19)
+[22.760s] Auto-solve: EVADING toward (14,19); replanning full exit path.
+[22.760s] Player AUTO: (15,19) -> (14,19)
+[22.796s] Monster 6: Movement blocked at (21,30)
+[22.800s] Auto-solve: EVADING toward (13,19); replanning full exit path.
+[22.800s] Player AUTO: (14,19) -> (13,19)
+[22.813s] Monster 1: Movement blocked at (21,31)
+[22.840s] Auto-solve: EVADING toward (12,19); replanning full exit path.
+[22.840s] Player AUTO: (13,19) -> (12,19)
+[22.880s] Auto-solve: EVADING toward (11,19); replanning full exit path.
+[22.880s] Player AUTO: (12,19) -> (11,19)
+[22.920s] Auto-solve: Detour reached at (11,19) | Previous waypoint (11,19)
+[22.920s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[22.920s] Auto-solve: WAITING at (11,19) for a safer move.
+[23.092s] Monster 6: Movement blocked at (21,29)
+[23.109s] Monster 1: Movement blocked at (21,30)
+[23.280s] Monster 1: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[23.320s] Monster 6: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[23.388s] Monster 6 | SEARCHING area target (23,20) | From (22,29)
+[23.388s] Monster 6: Movement blocked at (22,29)
+[23.405s] Monster 1 | SEARCHING area target (12,19) | From (21,29)
+[23.440s] Player stopped moving for 560 ms | Scent fading.
+[23.440s] Monster 2: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[23.440s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[23.440s] Monster 4: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[23.440s] Monster 5: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[23.474s] Monster 2 | SEARCHING area target (22,13) | From (10,17)
+[23.527s] Monster 4 | SEARCHING area target (12,23) | From (15,24)
+[23.557s] Monster 3 | SEARCHING area target (17,25) | From (16,25)
+[23.576s] Monster 5 | SEARCHING area target (11,15) | From (19,24)
+[23.640s] Auto-solve: DETOUR committed toward (18,20) | 8 steps | Rechecking safety every action.
+[23.640s] Player AUTO: (11,19) -> (12,19)
+[23.640s] Movement hint #161 | Local footstep area: rows 6-18, cols 11-23 | Heard by 5 of 6
+[23.640s] Monster 1: Heard the player, switching SEARCHING -> HUNTING.
+[23.640s] Monster 2: Heard the player, switching SEARCHING -> HUNTING.
+[23.640s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
+[23.640s] Monster 4: Heard the player, switching SEARCHING -> HUNTING.
+[23.640s] Monster 5: Heard the player, switching SEARCHING -> HUNTING.
+[23.644s] Monster 2 | HUNTING area target (17,15) | From (11,17)
+[23.680s] Player AUTO: (12,19) -> (13,19)
+[23.680s] Monster 6: Heard the player, switching SEARCHING -> HUNTING.
+[23.697s] Monster 4 | HUNTING area target (11,22) | From (15,23)
+[23.720s] Player AUTO: (13,19) -> (14,19)
+[23.727s] Monster 3 | HUNTING area target (13,19) | From (17,25)
+[23.728s] Monster 6 | HUNTING area target (17,23) | From (21,29)
+[23.745s] Monster 1 | HUNTING area target (7,13) | From (19,29)
+[23.746s] Monster 5 | HUNTING area target (7,19) | From (19,25)
+[23.760s] Player AUTO: (14,19) -> (15,19)
+[23.800s] Player AUTO: (15,19) -> (16,19)
+[23.840s] Player AUTO: (16,19) -> (17,19)
+[23.880s] Player AUTO: (17,19) -> (17,20)
+[23.920s] Auto-solve: EVADING toward (18,20); replanning full exit path.
+[23.920s] Player AUTO: (17,20) -> (18,20)
+[23.960s] Auto-solve: Detour reached at (18,20) | Previous waypoint (18,20)
+[23.960s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[23.960s] Auto-solve: WAITING at (18,20) for a safer move.
+[24.200s] Director: RELIEF increased; confinement persists | Radio area: 33x33 | Retasked: 6 | Interceptors released: 0
+[24.236s] Monster 2 | HUNTING area target (21,27) | From (13,19)
+[24.289s] Monster 4 | HUNTING area target (21,26) | From (13,21)
+[24.319s] Monster 3 | HUNTING area target (13,11) | From (19,23)
+[24.320s] Monster 6 | HUNTING area target (21,20) | From (17,29)
+[24.337s] Monster 1 | HUNTING area target (3,9) | From (17,27)
+[24.338s] Monster 5 | HUNTING area target (3,25) | From (17,23)
+[24.480s] Player stopped moving for 560 ms | Scent fading.
+[24.480s] Monster 1: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[24.480s] Monster 2: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[24.480s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[24.480s] Monster 4: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[24.480s] Monster 5: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[24.480s] Monster 6: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[24.485s] Monster 1 | SEARCHING area target (2,7) | From (17,26)
+[24.486s] Monster 5 | SEARCHING area target (3,7) | From (17,22)
+[24.532s] Monster 2 | SEARCHING area target (22,9) | From (15,19)
+[24.585s] Monster 4 | SEARCHING area target (15,27) | From (15,21)
+[24.616s] Monster 6 | SEARCHING area target (21,10) | From (17,27)
+[24.640s] Auto-solve: EVADING toward (19,20); replanning full exit path.
+[24.640s] Player AUTO: (18,20) -> (19,20)
+[24.640s] Movement hint #162 | Local footstep area: rows 7-27, cols 12-32 | Heard by 6 of 6
+[24.640s] Monster 1: Heard the player, switching SEARCHING -> HUNTING.
+[24.640s] Monster 2: Heard the player, switching SEARCHING -> HUNTING.
+[24.640s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
+[24.640s] Monster 4: Heard the player, switching SEARCHING -> HUNTING.
+[24.640s] Monster 5: Heard the player, switching SEARCHING -> HUNTING.
+[24.640s] Monster 6: Heard the player, switching SEARCHING -> HUNTING.
+[24.655s] Monster 1 | HUNTING area target (7,15) | From (17,25)
+[24.656s] Monster 5 | HUNTING area target (7,29) | From (17,21)
+[24.680s] Auto-solve: DETOUR committed toward (17,23) | 5 steps | Rechecking safety every action.
+[24.680s] Auto-solve: EVADING toward (19,21); replanning full exit path.
+[24.680s] Player AUTO: (19,20) -> (19,21)
+[24.702s] Monster 2 | HUNTING area target (27,21) | From (16,19)
+[24.720s] Player AUTO: (19,21) -> (18,21)
+[24.755s] Monster 4 | HUNTING area target (17,31) | From (14,21)
+[24.760s] Player AUTO: (18,21) -> (17,21)
+[24.785s] Monster 3 | HUNTING area target (14,31) | From (19,25)
+[24.785s] Monster 3: Movement blocked at (19,25)
+[24.786s] Monster 6 | HUNTING area target (26,31) | From (17,26)
+[24.800s] Player AUTO: (17,21) -> (17,22)
+[24.803s] Monster 1: Movement blocked at (18,25)
+[24.804s] Monster 5: Movement blocked at (17,20)
+[24.840s] Player AUTO: (17,22) -> (17,23)
+[24.850s] Monster 2: Movement blocked at (17,19)
+[24.880s] Auto-solve: Detour reached at (17,23) | Previous waypoint (17,23)
+[24.880s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[24.880s] Auto-solve: WAITING at (17,23) for a safer move.
+[25.000s] Director: BACKSTAGE starts | Menace 87
+[25.000s] Monster 3: WITHDRAWING to (20,17)
+[25.200s] Monster 2: WITHDRAWING to (11,17)
+[25.280s] Player AUTO: (17,23) -> (18,23)
+[25.280s] Movement hint #163 | Local footstep area: rows 7-27, cols 12-32 | Heard by 6 of 6
+[25.320s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[25.320s] Auto-solve: WAITING at (18,23) for a safer move.
+[25.600s] Auto-solve: DETOUR committed toward (17,28) | 8 steps | Rechecking safety every action.
+[25.600s] Player AUTO: (18,23) -> (19,23)
+[25.640s] Player AUTO: (19,23) -> (19,24)
+[25.680s] Player AUTO: (19,24) -> (19,25)
+[25.680s] Movement hint #164 | Local footstep area: rows 7-27, cols 12-32 | Heard by 6 of 6
+[25.720s] Player AUTO: (19,25) -> (18,25)
+[25.760s] Player AUTO: (18,25) -> (17,25)
+[25.800s] Player AUTO: (17,25) -> (17,26)
+[25.840s] Player AUTO: (17,26) -> (17,27)
+[25.880s] Player AUTO: (17,27) -> (17,28)
+[25.920s] Auto-solve: Detour reached at (17,28) | Previous waypoint (17,28)
 [25.920s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[25.920s] Auto-solve: WAITING at (11,5) for a safer move.
-[26.340s] Monster 5: Search found nothing, switching SEARCHING -> ROAMING.
+[25.920s] Auto-solve: WAITING at (17,28) for a safer move.
+[26.400s] Director: BACKSTAGE ends | Menace 22
+[26.413s] Monster 3 | HUNTING area target (16,13) | From (21,17)
+[26.431s] Monster 1 | HUNTING area target (15,17) | From (21,18)
 [26.440s] Player stopped moving for 560 ms | Scent fading.
+[26.440s] Monster 1: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[26.440s] Monster 2: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
 [26.440s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[26.446s] Monster 5 | ROAMING waypoint (3,19) | From (3,11)
-[26.534s] Monster 3 | SEARCHING area target (11,11) | From (13,9)
-[26.640s] Auto-solve: DETOUR committed toward (14,7) | 7 steps | Rechecking safety every action.
-[26.640s] Player AUTO: (11,5) -> (12,5)
-[26.640s] Movement hint #58 | Local footstep area: rows 0-20, cols 0-30 | Heard by 1 of 5
-[26.640s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
-[26.680s] Player AUTO: (12,5) -> (13,5)
-[26.704s] Monster 3 | HUNTING area target (3,13) | From (13,10)
-[26.720s] Player AUTO: (13,5) -> (14,5)
-[26.760s] Player AUTO: (14,5) -> (15,5)
-[26.800s] Player AUTO: (15,5) -> (15,6)
-[26.800s] Monster 1: Director radio, switching ROAMING -> SEARCHING.
-[26.800s] Monster 2: Director radio, switching ROAMING -> SEARCHING.
-[26.800s] Monster 4: Director radio, switching ROAMING -> SEARCHING.
-[26.800s] Monster 5: Director radio, switching ROAMING -> SEARCHING.
-[26.800s] Director: REPORT 6 | RELIEF | Estimated player area: rows 0-20, cols 0-30 | Remote receivers: 4 | Using local evidence: 1 | Lead investigators: 1
-[26.830s] Monster 5 | SEARCHING area target (1,18) | From (1,11)
-[26.840s] Player AUTO: (15,6) -> (15,7)
-[26.880s] Player AUTO: (15,7) -> (14,7)
-[26.880s] Monster 5: Heard the player, switching SEARCHING -> HUNTING.
-[26.890s] Monster 2 | SEARCHING area target (19,2) | From (19,27)
-[26.920s] Auto-solve: Detour reached at (14,7) | Previous waypoint (14,7)
-[26.920s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
-[26.920s] Auto-solve: WAITING at (14,7) for a safer move.
-[26.923s] Monster 4 | SEARCHING area target (12,29) | From (15,27)
-[26.924s] Monster 1 | SEARCHING area target (2,11) | From (2,15)
-[27.000s] Monster 5 | HUNTING area target (2,7) | From (1,12)
-[27.160s] Player AUTO: (14,7) -> (13,7)
-[27.160s] Movement hint #60 | Local footstep area: rows 0-20, cols 0-30 | Heard by 2 of 5
-[27.200s] Player AUTO: (13,7) -> (13,8)
-[27.200s] Monster 1: Heard the player, switching SEARCHING -> HUNTING.
-[27.240s] Player AUTO: (13,8) -> (13,9)
-[27.264s] Monster 1 | HUNTING area target (1,28) | From (1,14)
-[27.280s] Player AUTO: (13,9) -> (13,10)
-[27.320s] Player AUTO: (13,10) -> (13,11)
-[27.360s] Player AUTO: (13,11) -> (12,11)
-[27.400s] Player AUTO: (12,11) -> (11,11)
-[27.400s] Monster 2: Heard the player, switching SEARCHING -> HUNTING.
-[27.440s] Player AUTO: (11,11) -> (11,12)
-[27.480s] Player AUTO: (11,12) -> (11,13)
-[27.520s] Player AUTO: (11,13) -> (12,13)
-[27.560s] Player AUTO: (12,13) -> (13,13)
-[27.560s] Movement hint #61 | Local footstep area: rows 0-20, cols 0-30 | Heard by 3 of 5
-[27.570s] Monster 2 | HUNTING area target (19,18) | From (19,23)
-[27.600s] Player AUTO: (13,13) -> (14,13)
-[27.640s] Player AUTO: (14,13) -> (15,13)
-[27.680s] Player AUTO: (15,13) -> (15,12)
-[27.720s] Player AUTO: (15,12) -> (15,13)
-[27.760s] Player AUTO: (15,13) -> (15,14)
-[27.800s] Player AUTO: (15,14) -> (15,13)
-[27.840s] Player AUTO: (15,13) -> (15,14)
-[27.880s] Auto-solve: EVADING toward (15,15); replanning full exit path.
-[27.880s] Player AUTO: (15,14) -> (15,15)
-[27.888s] Monster 5 | HUNTING area target (1,19) | From (2,7)
-[27.920s] Player AUTO: (15,15) -> (15,14)
-[27.960s] Player AUTO: (15,14) -> (15,15)
-[27.960s] Movement hint #62 | Local footstep area: rows 0-20, cols 0-30 | Heard by 2 of 5
-[28.000s] Player AUTO: (15,15) -> (15,14)
-[28.040s] Player AUTO: (15,14) -> (15,15)
-[28.080s] Monster 1: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[28.080s] Player AUTO: (15,15) -> (16,15)
-[28.120s] Monster 5: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[28.120s] Player AUTO: (16,15) -> (15,15)
-[28.152s] Monster 1 | SEARCHING area target (2,29) | From (2,17)
-[28.160s] Player AUTO: (15,15) -> (16,15)
-[28.184s] Monster 5 | SEARCHING area target (2,5) | From (1,8)
-[28.200s] Auto-solve: EVADING toward (17,15); replanning full exit path.
-[28.200s] Player AUTO: (16,15) -> (17,15)
-[28.240s] Player AUTO: (17,15) -> (16,15)
-[28.280s] Player AUTO: (16,15) -> (17,15)
-[28.310s] Monster 2 | HUNTING area target (19,19) | From (19,18)
-[28.320s] Player AUTO: (17,15) -> (16,15)
-[28.360s] Player AUTO: (16,15) -> (15,15)
-[28.360s] Movement hint #63 | Local footstep area: rows 0-20, cols 0-30 | Heard by 2 of 5
-[28.400s] Player AUTO: (15,15) -> (16,15)
-[28.440s] Player AUTO: (16,15) -> (15,15)
-[28.458s] Monster 2 | HUNTING area target (19,17) | From (19,19)
-[28.480s] Player AUTO: (15,15) -> (16,15)
-[28.520s] Player AUTO: (16,15) -> (17,15)
-[28.560s] Auto-solve: EVADING toward (17,16); replanning full exit path.
-[28.560s] Player AUTO: (17,15) -> (17,16)
-[28.600s] Auto-solve: EVADING toward (17,17); replanning full exit path.
-[28.600s] Player AUTO: (17,16) -> (17,17)
-[28.628s] Monster 3 | HUNTING area target (15,3) | From (3,13)
-[28.640s] Auto-solve: EVADING toward (16,17); replanning full exit path.
-[28.640s] Player AUTO: (17,17) -> (16,17)
-[28.680s] Auto-solve: EVADING toward (15,17); replanning full exit path.
-[28.680s] Player AUTO: (16,17) -> (15,17)
-[28.680s] Auto-solve: Full path to exit updated | 53 steps | Current monster cells avoided.
-[28.720s] Player AUTO: (15,17) -> (14,17)
-[28.754s] Monster 2 | HUNTING area target (19,2) | From (19,17)
-[28.760s] Player AUTO: (14,17) -> (13,17)
-[28.760s] Movement hint #64 | Local footstep area: rows 0-20, cols 0-30 | Heard by 1 of 5
-[28.800s] Player AUTO: (13,17) -> (13,16)
-[28.840s] Player AUTO: (13,16) -> (13,15)
-[28.880s] Player AUTO: (13,15) -> (12,15)
-[28.920s] Player AUTO: (12,15) -> (11,15)
-[28.960s] Player AUTO: (11,15) -> (11,16)
-[29.000s] Player AUTO: (11,16) -> (11,17)
-[29.040s] Player AUTO: (11,17) -> (10,17)
-[29.080s] Player AUTO: (10,17) -> (9,17)
-[29.120s] Player AUTO: (9,17) -> (9,16)
-[29.160s] Player AUTO: (9,16) -> (9,15)
-[29.160s] Movement hint #65 | Local footstep area: rows 0-20, cols 0-30 | Heard by 0 of 5
-[29.200s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[29.200s] Player AUTO: (9,15) -> (8,15)
-[29.204s] Monster 5 | SEARCHING area target (1,23) | From (2,5)
-[29.220s] Monster 3 | SEARCHING area target (11,1) | From (7,13)
-[29.240s] Player AUTO: (8,15) -> (7,15)
-[29.240s] Monster 4: Heard the player, switching SEARCHING -> HUNTING.
-[29.280s] Player AUTO: (7,15) -> (7,16)
-[29.303s] Monster 4 | HUNTING area target (11,29) | From (11,25)
-[29.320s] Player AUTO: (7,16) -> (7,17)
-[29.346s] Monster 2 | HUNTING area target (16,29) | From (19,13)
-[29.360s] Player AUTO: (7,17) -> (6,17)
-[29.400s] Director: NORMAL precision restored after sustained escape from confinement | Radio area: 17x17 | Retasked: 0 | Interceptors released: 0
-[29.400s] Player AUTO: (6,17) -> (5,17)
-[29.400s] Movement hint #66 | Local footstep area: rows 5-9, cols 15-19 | Heard by 1 of 5
-[29.400s] Director: REPORT 7 | NORMAL | Estimated player area: rows 0-16, cols 14-30 | Remote receivers: 3 | Using local evidence: 2 | Lead investigators: 1
-[29.440s] Player AUTO: (5,17) -> (5,18)
-[29.440s] Movement hint #67 | Local footstep area: rows 5-9, cols 15-19 | Heard by 1 of 5
-[29.451s] Monster 4 | HUNTING area target (9,19) | From (11,26)
-[29.480s] Monster 2: Lost the scent, switching HUNTING -> SEARCHING the last radio sector.
-[29.480s] Player AUTO: (5,18) -> (5,19)
-[29.480s] Movement hint #68 | Local footstep area: rows 5-9, cols 15-19 | Heard by 1 of 5
-[29.494s] Monster 2 | SEARCHING area target (15,17) | From (19,14)
-[29.520s] Player AUTO: (5,19) -> (6,19)
-[29.520s] Movement hint #69 | Local footstep area: rows 5-9, cols 15-19 | Heard by 1 of 5
-[29.560s] Monster 3 | SEARCHING area target (1,15) | From (9,13)
-[29.560s] Player AUTO: (6,19) -> (7,19)
-[29.560s] Movement hint #70 | Local footstep area: rows 5-9, cols 15-19 | Heard by 1 of 5
-[29.599s] Monster 4 | HUNTING area target (6,15) | From (11,27)
-[29.600s] Player AUTO: (7,19) -> (7,20)
-[29.600s] Movement hint #71 | Local footstep area: rows 5-9, cols 20-24 | Heard by 1 of 5
-[29.640s] Player AUTO: (7,20) -> (7,21)
-[29.640s] Movement hint #72 | Local footstep area: rows 5-9, cols 20-24 | Heard by 2 of 5
-[29.640s] Monster 1: Heard the player, switching SEARCHING -> HUNTING.
-[29.680s] Player AUTO: (7,21) -> (8,21)
-[29.680s] Movement hint #73 | Local footstep area: rows 5-9, cols 20-24 | Heard by 1 of 5
-[29.682s] Monster 1 | HUNTING area target (5,23) | From (3,23)
-[29.720s] Player AUTO: (8,21) -> (9,21)
-[29.720s] Movement hint #74 | Local footstep area: rows 5-9, cols 20-24 | Heard by 1 of 5
-[29.747s] Monster 4 | HUNTING area target (5,24) | From (10,27)
-[29.760s] Player AUTO: (9,21) -> (9,20)
-[29.760s] Movement hint #75 | Local footstep area: rows 5-9, cols 20-24 | Heard by 1 of 5
-[29.800s] Player AUTO: (9,20) -> (9,19)
-[29.800s] Movement hint #76 | Local footstep area: rows 5-9, cols 15-19 | Heard by 1 of 5
-[29.840s] Player AUTO: (9,19) -> (10,19)
-[29.840s] Movement hint #77 | Local footstep area: rows 10-14, cols 15-19 | Heard by 1 of 5
-[29.880s] Player AUTO: (10,19) -> (11,19)
-[29.880s] Movement hint #78 | Local footstep area: rows 10-14, cols 15-19 | Heard by 1 of 5
-[29.895s] Monster 4 | HUNTING area target (13,15) | From (9,27)
-[29.920s] Player AUTO: (11,19) -> (12,19)
-[29.920s] Movement hint #79 | Local footstep area: rows 10-14, cols 15-19 | Heard by 1 of 5
-[29.960s] Player AUTO: (12,19) -> (13,19)
-[29.960s] Movement hint #80 | Local footstep area: rows 10-14, cols 15-19 | Heard by 1 of 5
-[29.978s] Monster 1 | HUNTING area target (5,24) | From (5,23)
-[30.000s] Player AUTO: (13,19) -> (13,20)
-[30.000s] Movement hint #81 | Local footstep area: rows 10-14, cols 20-24 | Heard by 1 of 5
-[30.040s] Player AUTO: (13,20) -> (13,21)
-[30.040s] Movement hint #82 | Local footstep area: rows 10-14, cols 20-24 | Heard by 1 of 5
-[30.043s] Monster 4 | HUNTING area target (11,22) | From (9,26)
-[30.080s] Player AUTO: (13,21) -> (13,22)
-[30.080s] Movement hint #83 | Local footstep area: rows 10-14, cols 20-24 | Heard by 1 of 5
-[30.120s] Player AUTO: (13,22) -> (13,23)
-[30.120s] Movement hint #84 | Local footstep area: rows 10-14, cols 20-24 | Heard by 1 of 5
-[30.126s] Monster 1 | HUNTING area target (5,21) | From (5,24)
-[30.160s] Player AUTO: (13,23) -> (14,23)
-[30.160s] Movement hint #85 | Local footstep area: rows 10-14, cols 20-24 | Heard by 1 of 5
-[30.200s] Monster 1: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
-[30.200s] Player AUTO: (14,23) -> (15,23)
-[30.200s] Movement hint #86 | Local footstep area: rows 15-19, cols 20-24 | Heard by 1 of 5
-[30.240s] Player AUTO: (15,23) -> (15,24)
-[30.240s] Movement hint #87 | Local footstep area: rows 15-19, cols 20-24 | Heard by 1 of 5
-[30.274s] Monster 1 | SEARCHING area target (5,21) | From (5,25)
-[30.280s] Player AUTO: (15,24) -> (15,25)
-[30.280s] Movement hint #88 | Local footstep area: rows 15-19, cols 25-29 | Heard by 1 of 5
-[30.320s] Player AUTO: (15,25) -> (14,25)
-[30.320s] Movement hint #89 | Local footstep area: rows 10-14, cols 25-29 | Heard by 1 of 5
-[30.339s] Monster 4 | HUNTING area target (11,28) | From (10,27)
-[30.360s] Player AUTO: (14,25) -> (13,25)
-[30.360s] Movement hint #90 | Local footstep area: rows 10-14, cols 25-29 | Heard by 1 of 5
-[30.400s] Player AUTO: (13,25) -> (13,26)
-[30.400s] Movement hint #91 | Local footstep area: rows 10-14, cols 25-29 | Heard by 1 of 5
-[30.440s] Player AUTO: (13,26) -> (13,27)
-[30.440s] Movement hint #92 | Local footstep area: rows 10-14, cols 25-29 | Heard by 1 of 5
-[30.480s] Player AUTO: (13,27) -> (14,27)
-[30.480s] Movement hint #93 | Local footstep area: rows 10-14, cols 25-29 | Heard by 1 of 5
-[30.520s] Player AUTO: (14,27) -> (15,27)
-[30.520s] Movement hint #94 | Local footstep area: rows 15-19, cols 25-29 | Heard by 1 of 5
-[30.560s] Player AUTO: (15,27) -> (15,28)
-[30.560s] Movement hint #95 | Local footstep area: rows 15-19, cols 25-29 | Heard by 1 of 5
-[30.600s] Player AUTO: (15,28) -> (15,29)
-[30.600s] Movement hint #96 | Local footstep area: rows 15-19, cols 25-29 | Heard by 1 of 5
-[30.635s] Monster 4 | HUNTING area target (19,27) | From (11,28)
-[30.640s] Player AUTO: (15,29) -> (16,29)
-[30.640s] Movement hint #97 | Local footstep area: rows 15-19, cols 25-29 | Heard by 1 of 5
-[30.680s] Player AUTO: (16,29) -> (17,29)
-[30.680s] Movement hint #98 | Local footstep area: rows 15-19, cols 25-29 | Heard by 1 of 5
-[30.720s] Player AUTO: (17,29) -> (18,29)
-[30.720s] Movement hint #99 | Local footstep area: rows 15-19, cols 25-29 | Heard by 1 of 5
-[30.760s] Player AUTO: (18,29) -> (19,29)
-[30.760s] Movement hint #100 | Local footstep area: rows 15-19, cols 25-29 | Heard by 1 of 5
-[30.800s] Player AUTO: (19,29) -> (19,30)
-[30.800s] Movement hint #101 | Local footstep area: rows 15-19, cols 26-30 | Heard by 1 of 5
-[30.800s] Player REACHED THE EXIT at (19,30)
-[30.800s] Player (19,30) | Manual steps: 0 | Auto steps: 330 | Time: 30.80 s | Auto-solve: OFF | Difficulty: Medium | Director: NORMAL | Menace: 7 | Radio reports: 7 | Radio area: 17x17 | Hint width: 5 | Hunting: 1 | Searching: 4
-Maze Runner V5.4.6 | difficulty=Medium | seed=26 | 21x31 | monsters=5 | ESCAPED | simulation_ms=30800 | auto_steps=330 | withdrawals=1 | withdrawal_steps=9 | junction_scans=4 | compute_ms=180.29
+[26.440s] Monster 4: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[26.440s] Monster 5: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[26.440s] Monster 6: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[26.440s] Auto-solve: EVADING toward (17,27); replanning full exit path.
+[26.440s] Player AUTO: (17,28) -> (17,27)
+[26.440s] Movement hint #165 | Local footstep area: rows 7-27, cols 12-32 | Heard by 6 of 6
+[26.440s] Monster 1: Heard the player, switching SEARCHING -> HUNTING.
+[26.440s] Monster 2: Heard the player, switching SEARCHING -> HUNTING.
+[26.440s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
+[26.440s] Monster 4: Heard the player, switching SEARCHING -> HUNTING.
+[26.440s] Monster 5: Heard the player, switching SEARCHING -> HUNTING.
+[26.440s] Monster 6: Heard the player, switching SEARCHING -> HUNTING.
+[26.440s] Director: REPORT 8 | RELIEF | Estimated player area: rows 0-32, cols 0-32 | Remote receivers: 0 | Using local evidence: 6 | Lead investigators: 1
+[26.478s] Monster 2 | HUNTING area target (27,13) | From (11,19)
+[26.480s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[26.480s] Auto-solve: WAITING at (17,27) for a safer move.
+[26.531s] Monster 4 | HUNTING area target (15,30) | From (14,27)
+[26.561s] Monster 3 | HUNTING area target (11,13) | From (20,17)
+[26.562s] Monster 6 | HUNTING area target (27,31) | From (24,31)
+[26.579s] Monster 1 | HUNTING area target (19,17) | From (21,17)
+[26.580s] Monster 5 | HUNTING area target (7,21) | From (11,17)
+[26.640s] Auto-solve: DETOUR committed toward (21,31) | 8 steps | Rechecking safety every action.
+[26.640s] Player AUTO: (17,27) -> (17,28)
+[26.680s] Player AUTO: (17,28) -> (17,29)
+[26.720s] Player AUTO: (17,29) -> (18,29)
+[26.760s] Player AUTO: (18,29) -> (19,29)
+[26.800s] Player AUTO: (19,29) -> (20,29)
+[26.840s] Player AUTO: (20,29) -> (21,29)
+[26.840s] Movement hint #166 | Local footstep area: rows 12-32, cols 12-32 | Heard by 3 of 6
+[26.875s] Monster 1 | HUNTING area target (26,19) | From (19,17)
+[26.880s] Player AUTO: (21,29) -> (21,30)
+[26.920s] Player AUTO: (21,30) -> (21,31)
+[26.960s] Auto-solve: Detour reached at (21,31) | Previous waypoint (21,31)
+[26.960s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[26.960s] Auto-solve: WAITING at (21,31) for a safer move.
+[27.000s] Monster 4: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[27.006s] Monster 6 | HUNTING area target (31,21) | From (27,31)
+[27.123s] Monster 4 | SEARCHING area target (10,31) | From (15,30)
+[27.200s] Monster 5: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[27.320s] Monster 5 | SEARCHING area target (7,31) | From (9,20)
+[27.360s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[27.400s] Monster 1: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[27.440s] Monster 2: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[27.449s] Monster 3 | SEARCHING area target (15,12) | From (16,15)
+[27.450s] Monster 6 | HUNTING area target (15,15) | From (30,31)
+[27.467s] Monster 1 | SEARCHING area target (13,13) | From (17,15)
+[27.480s] Player stopped moving for 560 ms | Scent fading.
+[27.480s] Monster 6: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[27.514s] Monster 2 | SEARCHING area target (30,17) | From (17,20)
+[27.598s] Monster 6 | SEARCHING area target (31,31) | From (29,31)
+[27.680s] Auto-solve: DETOUR committed toward (26,31) | 5 steps | Rechecking safety every action.
+[27.680s] Player AUTO: (21,31) -> (22,31)
+[27.680s] Movement hint #167 | Local footstep area: rows 12-32, cols 12-32 | Heard by 2 of 6
+[27.680s] Monster 2: Heard the player, switching SEARCHING -> HUNTING.
+[27.680s] Monster 6: Heard the player, switching SEARCHING -> HUNTING.
+[27.684s] Monster 2 | HUNTING area target (31,29) | From (17,21)
+[27.720s] Player AUTO: (22,31) -> (23,31)
+[27.760s] Player AUTO: (23,31) -> (24,31)
+[27.768s] Monster 6 | HUNTING area target (23,21) | From (30,31)
+[27.800s] Player AUTO: (24,31) -> (25,31)
+[27.840s] Player AUTO: (25,31) -> (26,31)
+[27.880s] Auto-solve: Detour reached at (26,31) | Previous waypoint (26,31)
+[27.880s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[27.880s] Auto-solve: WAITING at (26,31) for a safer move.
+[28.040s] Auto-solve: EVADING toward (25,31); replanning full exit path.
+[28.040s] Player AUTO: (26,31) -> (25,31)
+[28.080s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[28.080s] Auto-solve: WAITING at (25,31) for a safer move.
+[28.129s] Monster 3 | SEARCHING area target (25,13) | From (15,12)
+[28.143s] Monster 4 | SEARCHING area target (12,31) | From (10,31)
+[28.200s] Auto-solve: EVADING toward (25,30); replanning full exit path.
+[28.200s] Player AUTO: (25,31) -> (25,30)
+[28.200s] Movement hint #168 | Local footstep area: rows 12-32, cols 12-32 | Heard by 2 of 6
+[28.240s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[28.240s] Auto-solve: WAITING at (25,30) for a safer move.
+[28.320s] Auto-solve: EVADING toward (25,29); replanning full exit path.
+[28.320s] Player AUTO: (25,30) -> (25,29)
+[28.360s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[28.360s] Auto-solve: WAITING at (25,29) for a safer move.
+[28.480s] Auto-solve: EVADING toward (25,28); replanning full exit path.
+[28.480s] Player AUTO: (25,29) -> (25,28)
+[28.483s] Monster 4 | SEARCHING area target (8,31) | From (12,31)
+[28.487s] Monster 1 | SEARCHING area target (12,19) | From (13,13)
+[28.520s] Auto-solve: EVADING toward (25,27); replanning full exit path.
+[28.520s] Player AUTO: (25,28) -> (25,27)
+[28.560s] Player AUTO: (25,27) -> (25,26)
+[28.600s] Player AUTO: (25,26) -> (25,25)
+[28.600s] Movement hint #169 | Local footstep area: rows 12-32, cols 12-32 | Heard by 2 of 6
+[28.640s] Player AUTO: (25,25) -> (24,25)
+[28.680s] Player AUTO: (24,25) -> (23,25)
+[28.720s] Player AUTO: (23,25) -> (23,24)
+[28.760s] Player AUTO: (23,24) -> (23,23)
+[28.800s] Player AUTO: (23,23) -> (23,22)
+[28.840s] Player AUTO: (23,22) -> (23,21)
+[28.880s] Player AUTO: (23,21) -> (23,20)
+[28.920s] Player AUTO: (23,20) -> (23,19)
+[28.960s] Player AUTO: (23,19) -> (23,18)
+[29.000s] Player AUTO: (23,18) -> (23,17)
+[29.000s] Movement hint #170 | Local footstep area: rows 12-32, cols 7-27 | Heard by 1 of 6
+[29.040s] Player AUTO: (23,17) -> (24,17)
+[29.080s] Player AUTO: (24,17) -> (25,17)
+[29.120s] Player AUTO: (25,17) -> (25,18)
+[29.160s] Player AUTO: (25,18) -> (25,19)
+[29.163s] Monster 4 | SEARCHING area target (25,30) | From (8,31)
+[29.200s] Monster 2: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[29.200s] Player AUTO: (25,19) -> (25,18)
+[29.240s] Player AUTO: (25,18) -> (25,19)
+[29.280s] Auto-solve: EVADING toward (26,19); replanning full exit path.
+[29.280s] Player AUTO: (25,19) -> (26,19)
+[29.312s] Monster 2 | SEARCHING area target (31,31) | From (17,28)
+[29.320s] Player AUTO: (26,19) -> (25,19)
+[29.360s] Player AUTO: (25,19) -> (26,19)
+[29.400s] Auto-solve: EVADING toward (27,19); replanning full exit path.
+[29.400s] Player AUTO: (26,19) -> (27,19)
+[29.400s] Movement hint #171 | Local footstep area: rows 12-32, cols 7-27 | Heard by 1 of 6
+[29.440s] Player AUTO: (27,19) -> (26,19)
+[29.480s] Player AUTO: (26,19) -> (27,19)
+[29.500s] Monster 4: Search found nothing, switching SEARCHING -> ROAMING.
+[29.503s] Monster 4 | ROAMING waypoint (19,3) | From (10,31)
+[29.520s] Player AUTO: (27,19) -> (26,19)
+[29.560s] Player AUTO: (26,19) -> (27,19)
+[29.600s] Player AUTO: (27,19) -> (28,19)
+[29.640s] Player AUTO: (28,19) -> (27,19)
+[29.680s] Player AUTO: (27,19) -> (28,19)
+[29.700s] Monster 5: Search found nothing, switching SEARCHING -> ROAMING.
+[29.700s] Monster 5 | ROAMING waypoint (27,5) | From (17,20)
+[29.720s] Auto-solve: EVADING toward (29,19); replanning full exit path.
+[29.720s] Player AUTO: (28,19) -> (29,19)
+[29.760s] Auto-solve: EVADING toward (30,19); replanning full exit path.
+[29.760s] Player AUTO: (29,19) -> (30,19)
+[29.800s] Auto-solve: EVADING toward (31,19); replanning full exit path.
+[29.800s] Player AUTO: (30,19) -> (31,19)
+[29.800s] Movement hint #172 | Local footstep area: rows 12-32, cols 7-27 | Heard by 1 of 6
+[29.840s] Auto-solve: EVADING toward (31,18); replanning full exit path.
+[29.840s] Player AUTO: (31,19) -> (31,18)
+[29.860s] Monster 3: Search found nothing, switching SEARCHING -> ROAMING.
+[29.880s] Auto-solve: EVADING toward (31,17); replanning full exit path.
+[29.880s] Player AUTO: (31,18) -> (31,17)
+[29.900s] Monster 1: Search found nothing, switching SEARCHING -> ROAMING.
+[29.920s] Auto-solve: EVADING toward (30,17); replanning full exit path.
+[29.920s] Player AUTO: (31,17) -> (30,17)
+[29.960s] Auto-solve: EVADING toward (29,17); replanning full exit path.
+[29.960s] Player AUTO: (30,17) -> (29,17)
+[29.999s] Monster 3 | ROAMING waypoint (14,1) | From (23,15)
+[30.000s] Auto-solve: EVADING toward (28,17); replanning full exit path.
+[30.000s] Player AUTO: (29,17) -> (28,17)
+[30.017s] Monster 1 | ROAMING waypoint (9,7) | From (18,17)
+[30.040s] Auto-solve: EVADING toward (27,17); replanning full exit path.
+[30.040s] Player AUTO: (28,17) -> (27,17)
+[30.040s] Monster 1: Director radio, switching ROAMING -> SEARCHING.
+[30.040s] Monster 3: Director radio, switching ROAMING -> SEARCHING.
+[30.040s] Monster 4: Director radio, switching ROAMING -> SEARCHING.
+[30.040s] Monster 5: Director radio, switching ROAMING -> SEARCHING.
+[30.040s] Director: REPORT 9 | RELIEF | Estimated player area: rows 0-32, cols 0-32 | Remote receivers: 5 | Using local evidence: 1 | Lead investigators: 1
+[30.079s] Monster 4 | SEARCHING area target (2,31) | From (13,31)
+[30.080s] Auto-solve: EVADING toward (27,16); replanning full exit path.
+[30.080s] Player AUTO: (27,17) -> (27,16)
+[30.080s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
+[30.084s] Monster 5 | SEARCHING area target (1,21) | From (17,22)
+[30.120s] Auto-solve: EVADING toward (27,15); replanning full exit path.
+[30.120s] Player AUTO: (27,16) -> (27,15)
+[30.160s] Auto-solve: EVADING toward (27,14); replanning full exit path.
+[30.160s] Player AUTO: (27,15) -> (27,14)
+[30.191s] Monster 3 | HUNTING area target (31,7) | From (22,15)
+[30.200s] Auto-solve: EVADING toward (27,13); replanning full exit path.
+[30.200s] Player AUTO: (27,14) -> (27,13)
+[30.200s] Movement hint #174 | Local footstep area: rows 12-32, cols 2-22 | Heard by 1 of 6
+[30.209s] Monster 1 | SEARCHING area target (1,25) | From (17,17)
+[30.240s] Auto-solve: EVADING toward (28,13); replanning full exit path.
+[30.240s] Player AUTO: (27,13) -> (28,13)
+[30.280s] Auto-solve: EVADING toward (29,13); replanning full exit path.
+[30.280s] Player AUTO: (28,13) -> (29,13)
+[30.284s] Monster 6 | HUNTING area target (31,11) | From (23,21)
+[30.320s] Auto-solve: EVADING toward (30,13); replanning full exit path.
+[30.320s] Player AUTO: (29,13) -> (30,13)
+[30.360s] Auto-solve: EVADING toward (31,13); replanning full exit path.
+[30.360s] Player AUTO: (30,13) -> (31,13)
+[30.400s] Auto-solve: EVADING toward (31,14); replanning full exit path.
+[30.400s] Player AUTO: (31,13) -> (31,14)
+[30.440s] Player AUTO: (31,14) -> (31,15)
+[30.480s] Player AUTO: (31,15) -> (30,15)
+[30.520s] Player AUTO: (30,15) -> (29,15)
+[30.560s] Player AUTO: (29,15) -> (28,15)
+[30.600s] Director: NORMAL precision restored after sustained escape from confinement | Radio area: 17x17 | Retasked: 0 | Interceptors released: 0
+[30.600s] Player AUTO: (28,15) -> (27,15)
+[30.600s] Movement hint #175 | Local footstep area: rows 25-29, cols 15-19 | Heard by 2 of 6
+[30.635s] Monster 3 | HUNTING area target (25,16) | From (23,13)
+[30.640s] Auto-solve: EVADING toward (27,14); replanning full exit path.
+[30.640s] Player AUTO: (27,15) -> (27,14)
+[30.640s] Movement hint #176 | Local footstep area: rows 25-29, cols 10-14 | Heard by 2 of 6
+[30.680s] Auto-solve: EVADING toward (27,13); replanning full exit path.
+[30.680s] Player AUTO: (27,14) -> (27,13)
+[30.680s] Movement hint #177 | Local footstep area: rows 25-29, cols 10-14 | Heard by 2 of 6
+[30.720s] Auto-solve: EVADING toward (27,12); replanning full exit path.
+[30.720s] Player AUTO: (27,13) -> (27,12)
+[30.720s] Movement hint #178 | Local footstep area: rows 25-29, cols 10-14 | Heard by 2 of 6
+[30.728s] Monster 6 | HUNTING area target (27,10) | From (23,18)
+[30.760s] Auto-solve: EVADING toward (27,11); replanning full exit path.
+[30.760s] Player AUTO: (27,12) -> (27,11)
+[30.760s] Movement hint #179 | Local footstep area: rows 25-29, cols 10-14 | Heard by 2 of 6
+[30.783s] Monster 3 | HUNTING area target (28,11) | From (24,13)
+[30.800s] Auto-solve: EVADING toward (28,11); replanning full exit path.
+[30.800s] Player AUTO: (27,11) -> (28,11)
+[30.800s] Movement hint #180 | Local footstep area: rows 25-29, cols 10-14 | Heard by 1 of 6
+[30.840s] Auto-solve: EVADING toward (29,11); replanning full exit path.
+[30.840s] Player AUTO: (28,11) -> (29,11)
+[30.840s] Movement hint #181 | Local footstep area: rows 25-29, cols 10-14 | Heard by 1 of 6
+[30.880s] Auto-solve: EVADING toward (29,12); replanning full exit path.
+[30.880s] Player AUTO: (29,11) -> (29,12)
+[30.880s] Movement hint #182 | Local footstep area: rows 25-29, cols 10-14 | Heard by 2 of 6
+[30.920s] Player AUTO: (29,12) -> (29,13)
+[30.920s] Movement hint #183 | Local footstep area: rows 25-29, cols 10-14 | Heard by 2 of 6
+[30.960s] Auto-solve: EVADING toward (30,13); replanning full exit path.
+[30.960s] Player AUTO: (29,13) -> (30,13)
+[30.960s] Movement hint #184 | Local footstep area: rows 28-32, cols 10-14 | Heard by 2 of 6
+[31.000s] Auto-solve: EVADING toward (31,13); replanning full exit path.
+[31.000s] Player AUTO: (30,13) -> (31,13)
+[31.000s] Movement hint #185 | Local footstep area: rows 28-32, cols 10-14 | Heard by 1 of 6
+[31.024s] Monster 6 | HUNTING area target (28,13) | From (24,17)
+[31.040s] Auto-solve: EVADING toward (31,12); replanning full exit path.
+[31.040s] Player AUTO: (31,13) -> (31,12)
+[31.040s] Movement hint #186 | Local footstep area: rows 28-32, cols 10-14 | Heard by 1 of 6
+[31.080s] Player AUTO: (31,12) -> (31,13)
+[31.080s] Movement hint #187 | Local footstep area: rows 28-32, cols 10-14 | Heard by 2 of 6
+[31.120s] Auto-solve: EVADING toward (31,14); replanning full exit path.
+[31.120s] Player AUTO: (31,13) -> (31,14)
+[31.120s] Movement hint #188 | Local footstep area: rows 28-32, cols 10-14 | Heard by 2 of 6
+[31.160s] Player AUTO: (31,14) -> (31,15)
+[31.160s] Movement hint #189 | Local footstep area: rows 28-32, cols 15-19 | Heard by 2 of 6
+[31.172s] Monster 6 | HUNTING area target (28,15) | From (25,17)
+[31.200s] Player AUTO: (31,15) -> (30,15)
+[31.200s] Movement hint #190 | Local footstep area: rows 28-32, cols 15-19 | Heard by 2 of 6
+[31.227s] Monster 3 | HUNTING area target (29,15) | From (25,11)
+[31.240s] Player AUTO: (30,15) -> (29,15)
+[31.240s] Movement hint #191 | Local footstep area: rows 25-29, cols 15-19 | Heard by 2 of 6
+[31.280s] Player AUTO: (29,15) -> (28,15)
+[31.280s] Movement hint #192 | Local footstep area: rows 25-29, cols 15-19 | Heard by 2 of 6
+[31.320s] Player AUTO: (28,15) -> (27,15)
+[31.320s] Movement hint #193 | Local footstep area: rows 25-29, cols 15-19 | Heard by 2 of 6
+[31.360s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[31.360s] Auto-solve: WAITING at (27,15) for a safer move.
+[31.880s] Player stopped moving for 560 ms | Scent fading.
+[31.880s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[31.880s] Monster 6: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[31.912s] Monster 6 | SEARCHING area target (27,19) | From (28,19)
+[31.920s] Auto-solve: DETOUR committed toward (31,19) | 8 steps | Rechecking safety every action.
+[31.920s] Player AUTO: (27,15) -> (27,16)
+[31.920s] Movement hint #194 | Local footstep area: rows 25-29, cols 15-19 | Heard by 2 of 6
+[31.920s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
+[31.920s] Monster 6: Heard the player, switching SEARCHING -> HUNTING.
+[31.920s] Director: REPORT 10 | NORMAL | Estimated player area: rows 16-32, cols 0-16 | Remote receivers: 4 | Using local evidence: 2 | Lead investigators: 1
+[31.949s] Monster 4 | SEARCHING area target (25,15) | From (13,24)
+[31.954s] Monster 5 | SEARCHING area target (17,1) | From (11,17)
+[31.960s] Player AUTO: (27,16) -> (27,17)
+[31.960s] Movement hint #195 | Local footstep area: rows 25-29, cols 15-19 | Heard by 2 of 6
+[31.967s] Monster 3 | HUNTING area target (25,15) | From (26,7)
+[32.000s] Player AUTO: (27,17) -> (28,17)
+[32.000s] Movement hint #196 | Local footstep area: rows 25-29, cols 15-19 | Heard by 2 of 6
+[32.032s] Monster 2 | SEARCHING area target (31,1) | From (30,31)
+[32.040s] Auto-solve: EVADING toward (29,17); replanning full exit path.
+[32.040s] Player AUTO: (28,17) -> (29,17)
+[32.040s] Movement hint #197 | Local footstep area: rows 25-29, cols 15-19 | Heard by 2 of 6
+[32.079s] Monster 1 | SEARCHING area target (16,15) | From (21,24)
+[32.080s] Auto-solve: EVADING toward (30,17); replanning full exit path.
+[32.080s] Player AUTO: (29,17) -> (30,17)
+[32.080s] Movement hint #198 | Local footstep area: rows 28-32, cols 15-19 | Heard by 2 of 6
+[32.082s] Monster 6 | HUNTING area target (30,19) | From (27,19)
+[32.115s] Monster 3 | HUNTING area target (28,15) | From (27,7)
+[32.120s] Auto-solve: EVADING toward (31,17); replanning full exit path.
+[32.120s] Player AUTO: (30,17) -> (31,17)
+[32.120s] Movement hint #199 | Local footstep area: rows 28-32, cols 15-19 | Heard by 2 of 6
+[32.160s] Auto-solve: EVADING toward (31,18); replanning full exit path.
+[32.160s] Player AUTO: (31,17) -> (31,18)
+[32.160s] Movement hint #200 | Local footstep area: rows 28-32, cols 15-19 | Heard by 2 of 6
+[32.200s] Auto-solve: Detour cancelled; exit route reopened at (31,18) | Previous waypoint (31,19)
+[32.200s] Player AUTO: (31,18) -> (31,17)
+[32.200s] Movement hint #201 | Local footstep area: rows 28-32, cols 15-19 | Heard by 2 of 6
+[32.240s] Player AUTO: (31,17) -> (30,17)
+[32.240s] Movement hint #202 | Local footstep area: rows 28-32, cols 15-19 | Heard by 2 of 6
+[32.280s] Player AUTO: (30,17) -> (29,17)
+[32.280s] Movement hint #203 | Local footstep area: rows 25-29, cols 15-19 | Heard by 2 of 6
+[32.320s] Player AUTO: (29,17) -> (28,17)
+[32.320s] Movement hint #204 | Local footstep area: rows 25-29, cols 15-19 | Heard by 2 of 6
+[32.360s] Player AUTO: (28,17) -> (27,17)
+[32.360s] Movement hint #205 | Local footstep area: rows 25-29, cols 15-19 | Heard by 2 of 6
+[32.378s] Monster 6 | HUNTING area target (25,17) | From (29,19)
+[32.400s] Player AUTO: (27,17) -> (27,16)
+[32.400s] Movement hint #206 | Local footstep area: rows 25-29, cols 15-19 | Heard by 2 of 6
+[32.440s] Player AUTO: (27,16) -> (27,15)
+[32.440s] Movement hint #207 | Local footstep area: rows 25-29, cols 15-19 | Heard by 2 of 6
+[32.480s] Auto-solve: EVADING toward (27,14); replanning full exit path.
+[32.480s] Player AUTO: (27,15) -> (27,14)
+[32.480s] Movement hint #208 | Local footstep area: rows 25-29, cols 10-14 | Heard by 2 of 6
+[32.520s] Player AUTO: (27,14) -> (27,13)
+[32.520s] Movement hint #209 | Local footstep area: rows 25-29, cols 10-14 | Heard by 2 of 6
+[32.526s] Monster 6 | HUNTING area target (27,11) | From (28,19)
+[32.559s] Monster 3 | HUNTING area target (27,11) | From (27,10)
+[32.560s] Player AUTO: (27,13) -> (28,13)
+[32.560s] Movement hint #210 | Local footstep area: rows 25-29, cols 10-14 | Heard by 2 of 6
+[32.600s] Player AUTO: (28,13) -> (29,13)
+[32.600s] Movement hint #211 | Local footstep area: rows 25-29, cols 10-14 | Heard by 2 of 6
+[32.640s] Player AUTO: (29,13) -> (30,13)
+[32.640s] Movement hint #212 | Local footstep area: rows 28-32, cols 10-14 | Heard by 2 of 6
+[32.674s] Monster 6 | HUNTING area target (29,12) | From (29,19)
+[32.680s] Auto-solve: EVADING toward (31,13); replanning full exit path.
+[32.680s] Player AUTO: (30,13) -> (31,13)
+[32.680s] Movement hint #213 | Local footstep area: rows 28-32, cols 10-14 | Heard by 2 of 6
+[32.707s] Monster 3 | HUNTING area target (31,10) | From (27,11)
+[32.720s] Auto-solve: EVADING toward (31,12); replanning full exit path.
+[32.720s] Player AUTO: (31,13) -> (31,12)
+[32.720s] Movement hint #214 | Local footstep area: rows 28-32, cols 10-14 | Heard by 2 of 6
+[32.760s] Auto-solve: EVADING toward (31,11); replanning full exit path.
+[32.760s] Player AUTO: (31,12) -> (31,11)
+[32.760s] Movement hint #215 | Local footstep area: rows 28-32, cols 10-14 | Heard by 2 of 6
+[32.800s] Auto-solve: EVADING toward (31,10); replanning full exit path.
+[32.800s] Player AUTO: (31,11) -> (31,10)
+[32.800s] Movement hint #216 | Local footstep area: rows 28-32, cols 10-14 | Heard by 2 of 6
+[32.840s] Auto-solve: EVADING toward (31,9); replanning full exit path.
+[32.840s] Player AUTO: (31,10) -> (31,9)
+[32.840s] Movement hint #217 | Local footstep area: rows 28-32, cols 5-9 | Heard by 2 of 6
+[32.855s] Monster 3 | HUNTING area target (30,5) | From (28,11)
+[32.880s] Auto-solve: EVADING toward (30,9); replanning full exit path.
+[32.880s] Player AUTO: (31,9) -> (30,9)
+[32.880s] Movement hint #218 | Local footstep area: rows 28-32, cols 5-9 | Heard by 2 of 6
+[32.920s] Auto-solve: EVADING toward (29,9); replanning full exit path.
+[32.920s] Player AUTO: (30,9) -> (29,9)
+[32.920s] Movement hint #219 | Local footstep area: rows 25-29, cols 5-9 | Heard by 2 of 6
+[32.960s] Auto-solve: EVADING toward (29,8); replanning full exit path.
+[32.960s] Player AUTO: (29,9) -> (29,8)
+[32.960s] Movement hint #220 | Local footstep area: rows 25-29, cols 5-9 | Heard by 2 of 6
+[32.970s] Monster 6 | HUNTING area target (25,5) | From (31,19)
+[33.000s] Auto-solve: EVADING toward (29,7); replanning full exit path.
+[33.000s] Player AUTO: (29,8) -> (29,7)
+[33.000s] Movement hint #221 | Local footstep area: rows 25-29, cols 5-9 | Heard by 2 of 6
+[33.003s] Monster 3 | HUNTING area target (29,5) | From (29,11)
+[33.040s] Auto-solve: EVADING toward (29,6); replanning full exit path.
+[33.040s] Player AUTO: (29,7) -> (29,6)
+[33.040s] Movement hint #222 | Local footstep area: rows 25-29, cols 5-9 | Heard by 2 of 6
+[33.080s] Player AUTO: (29,6) -> (29,5)
+[33.080s] Movement hint #223 | Local footstep area: rows 25-29, cols 5-9 | Heard by 1 of 6
+[33.120s] Player AUTO: (29,5) -> (30,5)
+[33.120s] Movement hint #224 | Local footstep area: rows 28-32, cols 5-9 | Heard by 1 of 6
+[33.160s] Player AUTO: (30,5) -> (31,5)
+[33.160s] Movement hint #225 | Local footstep area: rows 28-32, cols 5-9 | Heard by 1 of 6
+[33.200s] Player AUTO: (31,5) -> (31,4)
+[33.200s] Movement hint #226 | Local footstep area: rows 28-32, cols 0-4 | Heard by 1 of 6
+[33.240s] Player AUTO: (31,4) -> (31,3)
+[33.240s] Movement hint #227 | Local footstep area: rows 28-32, cols 0-4 | Heard by 1 of 6
+[33.280s] Player AUTO: (31,3) -> (31,2)
+[33.280s] Movement hint #228 | Local footstep area: rows 28-32, cols 0-4 | Heard by 1 of 6
+[33.299s] Monster 3 | HUNTING area target (29,1) | From (29,13)
+[33.320s] Player AUTO: (31,2) -> (31,1)
+[33.320s] Movement hint #229 | Local footstep area: rows 28-32, cols 0-4 | Heard by 1 of 6
+[33.360s] Player AUTO: (31,1) -> (30,1)
+[33.360s] Movement hint #230 | Local footstep area: rows 28-32, cols 0-4 | Heard by 1 of 6
+[33.400s] Player AUTO: (30,1) -> (29,1)
+[33.400s] Movement hint #231 | Local footstep area: rows 25-29, cols 0-4 | Heard by 1 of 6
+[33.440s] Player AUTO: (29,1) -> (28,1)
+[33.440s] Movement hint #232 | Local footstep area: rows 25-29, cols 0-4 | Heard by 2 of 6
+[33.480s] Player AUTO: (28,1) -> (27,1)
+[33.480s] Movement hint #233 | Local footstep area: rows 25-29, cols 0-4 | Heard by 2 of 6
+[33.520s] Player AUTO: (27,1) -> (27,2)
+[33.520s] Movement hint #234 | Local footstep area: rows 25-29, cols 0-4 | Heard by 2 of 6
+[33.560s] Player AUTO: (27,2) -> (27,3)
+[33.560s] Movement hint #235 | Local footstep area: rows 25-29, cols 0-4 | Heard by 2 of 6
+[33.562s] Monster 6 | HUNTING area target (26,3) | From (29,17)
+[33.600s] Player AUTO: (27,3) -> (27,4)
+[33.600s] Movement hint #236 | Local footstep area: rows 25-29, cols 0-4 | Heard by 2 of 6
+[33.640s] Player AUTO: (27,4) -> (27,5)
+[33.640s] Movement hint #237 | Local footstep area: rows 25-29, cols 5-9 | Heard by 2 of 6
+[33.680s] Player AUTO: (27,5) -> (26,5)
+[33.680s] Movement hint #238 | Local footstep area: rows 25-29, cols 5-9 | Heard by 2 of 6
+[33.710s] Monster 6 | HUNTING area target (29,8) | From (28,17)
+[33.720s] Player AUTO: (26,5) -> (26,6)
+[33.720s] Movement hint #239 | Local footstep area: rows 25-29, cols 5-9 | Heard by 2 of 6
+[33.720s] Director: REPORT 11 | NORMAL | Estimated player area: rows 16-32, cols 0-16 | Remote receivers: 4 | Using local evidence: 2 | Lead investigators: 1
+[33.743s] Monster 3 | HUNTING area target (26,5) | From (27,12)
+[33.760s] Player AUTO: (26,6) -> (26,7)
+[33.760s] Movement hint #240 | Local footstep area: rows 25-29, cols 5-9 | Heard by 2 of 6
+[33.800s] Player AUTO: (26,7) -> (25,7)
+[33.800s] Movement hint #241 | Local footstep area: rows 25-29, cols 5-9 | Heard by 2 of 6
+[33.840s] Player AUTO: (25,7) -> (25,8)
+[33.840s] Movement hint #242 | Local footstep area: rows 25-29, cols 5-9 | Heard by 2 of 6
+[33.880s] Player AUTO: (25,8) -> (25,9)
+[33.880s] Movement hint #243 | Local footstep area: rows 25-29, cols 5-9 | Heard by 3 of 6
+[33.880s] Monster 1: Heard the player, switching SEARCHING -> HUNTING.
+[33.920s] Player AUTO: (25,9) -> (25,10)
+[33.920s] Movement hint #244 | Local footstep area: rows 25-29, cols 10-14 | Heard by 3 of 6
+[33.949s] Monster 1 | HUNTING area target (25,10) | From (17,17)
+[33.960s] Player AUTO: (25,10) -> (25,11)
+[33.960s] Movement hint #245 | Local footstep area: rows 25-29, cols 10-14 | Heard by 3 of 6
+[34.000s] Player AUTO: (25,11) -> (25,12)
+[34.000s] Movement hint #246 | Local footstep area: rows 25-29, cols 10-14 | Heard by 3 of 6
+[34.006s] Monster 6 | HUNTING area target (27,13) | From (27,16)
+[34.039s] Monster 3 | HUNTING area target (28,11) | From (27,10)
+[34.040s] Player AUTO: (25,12) -> (25,13)
+[34.040s] Movement hint #247 | Local footstep area: rows 25-29, cols 10-14 | Heard by 3 of 6
+[34.080s] Player AUTO: (25,13) -> (24,13)
+[34.080s] Movement hint #248 | Local footstep area: rows 20-24, cols 10-14 | Heard by 3 of 6
+[34.097s] Monster 1 | HUNTING area target (20,11) | From (17,16)
+[34.120s] Player AUTO: (24,13) -> (23,13)
+[34.120s] Movement hint #249 | Local footstep area: rows 20-24, cols 10-14 | Heard by 3 of 6
+[34.154s] Monster 6 | HUNTING area target (21,11) | From (27,15)
+[34.160s] Player AUTO: (23,13) -> (24,13)
+[34.160s] Movement hint #250 | Local footstep area: rows 20-24, cols 10-14 | Heard by 3 of 6
+[34.187s] Monster 3 | HUNTING area target (21,10) | From (27,11)
+[34.200s] Player AUTO: (24,13) -> (23,13)
+[34.200s] Movement hint #251 | Local footstep area: rows 20-24, cols 10-14 | Heard by 3 of 6
+[34.240s] Player AUTO: (23,13) -> (24,13)
+[34.240s] Movement hint #252 | Local footstep area: rows 20-24, cols 10-14 | Heard by 3 of 6
+[34.280s] Auto-solve: EVADING toward (25,13); replanning full exit path.
+[34.280s] Player AUTO: (24,13) -> (25,13)
+[34.280s] Movement hint #253 | Local footstep area: rows 25-29, cols 10-14 | Heard by 3 of 6
+[34.302s] Monster 6 | HUNTING area target (28,11) | From (27,14)
+[34.320s] Player AUTO: (25,13) -> (24,13)
+[34.320s] Movement hint #254 | Local footstep area: rows 20-24, cols 10-14 | Heard by 3 of 6
+[34.335s] Monster 3 | HUNTING area target (23,11) | From (27,10)
+[34.360s] Player AUTO: (24,13) -> (25,13)
+[34.360s] Movement hint #255 | Local footstep area: rows 25-29, cols 10-14 | Heard by 3 of 6
+[34.393s] Monster 1 | HUNTING area target (25,12) | From (16,15)
+[34.400s] Auto-solve: EVADING toward (25,12); replanning full exit path.
+[34.400s] Player AUTO: (25,13) -> (25,12)
+[34.400s] Movement hint #256 | Local footstep area: rows 25-29, cols 10-14 | Heard by 3 of 6
+[34.440s] Auto-solve: EVADING toward (25,11); replanning full exit path.
+[34.440s] Player AUTO: (25,12) -> (25,11)
+[34.440s] Movement hint #257 | Local footstep area: rows 25-29, cols 10-14 | Heard by 3 of 6
+[34.450s] Monster 6 | HUNTING area target (25,11) | From (27,13)
+[34.480s] Player AUTO: (25,11) -> (25,10)
+[34.480s] Movement hint #258 | Local footstep area: rows 25-29, cols 10-14 | Heard by 3 of 6
+[34.483s] Monster 3 | HUNTING area target (28,11) | From (27,9)
+[34.520s] Player AUTO: (25,10) -> (25,9)
+[34.520s] Movement hint #259 | Local footstep area: rows 25-29, cols 5-9 | Heard by 3 of 6
+[34.541s] Monster 1 | HUNTING area target (26,5) | From (16,14)
+[34.560s] Player AUTO: (25,9) -> (25,8)
+[34.560s] Movement hint #260 | Local footstep area: rows 25-29, cols 5-9 | Heard by 3 of 6
+[34.598s] Monster 6 | HUNTING area target (25,8) | From (27,12)
+[34.600s] Player AUTO: (25,8) -> (25,7)
+[34.600s] Movement hint #261 | Local footstep area: rows 25-29, cols 5-9 | Heard by 3 of 6
+[34.631s] Monster 3 | HUNTING area target (25,5) | From (27,10)
+[34.640s] Player AUTO: (25,7) -> (26,7)
+[34.640s] Movement hint #262 | Local footstep area: rows 25-29, cols 5-9 | Heard by 3 of 6
+[34.680s] Player AUTO: (26,7) -> (26,6)
+[34.680s] Movement hint #263 | Local footstep area: rows 25-29, cols 5-9 | Heard by 3 of 6
+[34.720s] Player AUTO: (26,6) -> (26,5)
+[34.720s] Movement hint #264 | Local footstep area: rows 25-29, cols 5-9 | Heard by 3 of 6
+[34.760s] Player AUTO: (26,5) -> (27,5)
+[34.760s] Movement hint #265 | Local footstep area: rows 25-29, cols 5-9 | Heard by 3 of 6
+[34.800s] Player AUTO: (27,5) -> (27,4)
+[34.800s] Movement hint #266 | Local footstep area: rows 25-29, cols 0-4 | Heard by 2 of 6
+[34.840s] Player AUTO: (27,4) -> (27,3)
+[34.840s] Movement hint #267 | Local footstep area: rows 25-29, cols 0-4 | Heard by 2 of 6
+[34.880s] Player AUTO: (27,3) -> (27,2)
+[34.880s] Movement hint #268 | Local footstep area: rows 25-29, cols 0-4 | Heard by 2 of 6
+[34.894s] Monster 6 | HUNTING area target (26,3) | From (27,10)
+[34.920s] Player AUTO: (27,2) -> (27,1)
+[34.920s] Movement hint #269 | Local footstep area: rows 25-29, cols 0-4 | Heard by 2 of 6
+[34.927s] Monster 3 | HUNTING area target (27,1) | From (27,8)
+[34.960s] Player AUTO: (27,1) -> (28,1)
+[34.960s] Movement hint #270 | Local footstep area: rows 25-29, cols 0-4 | Heard by 2 of 6
+[35.000s] Player AUTO: (28,1) -> (29,1)
+[35.000s] Movement hint #271 | Local footstep area: rows 25-29, cols 0-4 | Heard by 2 of 6
+[35.040s] Player AUTO: (29,1) -> (30,1)
+[35.040s] Movement hint #272 | Local footstep area: rows 28-32, cols 0-4 | Heard by 2 of 6
+[35.042s] Monster 6 | HUNTING area target (28,1) | From (27,9)
+[35.075s] Monster 3 | HUNTING area target (30,1) | From (27,7)
+[35.080s] Player AUTO: (30,1) -> (31,1)
+[35.080s] Movement hint #273 | Local footstep area: rows 28-32, cols 0-4 | Heard by 2 of 6
+[35.120s] Player AUTO: (31,1) -> (31,2)
+[35.120s] Movement hint #274 | Local footstep area: rows 28-32, cols 0-4 | Heard by 2 of 6
+[35.160s] Player AUTO: (31,2) -> (31,3)
+[35.160s] Movement hint #275 | Local footstep area: rows 28-32, cols 0-4 | Heard by 2 of 6
+[35.200s] Player AUTO: (31,3) -> (31,4)
+[35.200s] Movement hint #276 | Local footstep area: rows 28-32, cols 0-4 | Heard by 2 of 6
+[35.240s] Player AUTO: (31,4) -> (31,5)
+[35.240s] Movement hint #277 | Local footstep area: rows 28-32, cols 5-9 | Heard by 2 of 6
+[35.280s] Player AUTO: (31,5) -> (30,5)
+[35.280s] Movement hint #278 | Local footstep area: rows 28-32, cols 5-9 | Heard by 2 of 6
+[35.320s] Monster 1: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[35.320s] Player AUTO: (30,5) -> (29,5)
+[35.320s] Movement hint #279 | Local footstep area: rows 25-29, cols 5-9 | Heard by 2 of 6
+[35.338s] Monster 6 | HUNTING area target (29,6) | From (27,7)
+[35.360s] Player AUTO: (29,5) -> (29,6)
+[35.360s] Movement hint #280 | Local footstep area: rows 25-29, cols 5-9 | Heard by 2 of 6
+[35.371s] Monster 3 | HUNTING area target (27,5) | From (26,6)
+[35.400s] Player AUTO: (29,6) -> (29,7)
+[35.400s] Movement hint #281 | Local footstep area: rows 25-29, cols 5-9 | Heard by 2 of 6
+[35.429s] Monster 1 | SEARCHING area target (25,8) | From (19,15)
+[35.440s] Player AUTO: (29,7) -> (29,8)
+[35.440s] Movement hint #282 | Local footstep area: rows 25-29, cols 5-9 | Heard by 2 of 6
+[35.480s] Player AUTO: (29,8) -> (29,9)
+[35.480s] Movement hint #283 | Local footstep area: rows 25-29, cols 5-9 | Heard by 2 of 6
+[35.520s] Player AUTO: (29,9) -> (30,9)
+[35.520s] Movement hint #284 | Local footstep area: rows 28-32, cols 5-9 | Heard by 2 of 6
+[35.520s] Director: REPORT 12 | NORMAL | Estimated player area: rows 16-32, cols 0-16 | Remote receivers: 4 | Using local evidence: 2 | Lead investigators: 1
+[35.560s] Player AUTO: (30,9) -> (31,9)
+[35.560s] Movement hint #285 | Local footstep area: rows 28-32, cols 5-9 | Heard by 2 of 6
+[35.600s] Player AUTO: (31,9) -> (31,10)
+[35.600s] Movement hint #286 | Local footstep area: rows 28-32, cols 10-14 | Heard by 2 of 6
+[35.634s] Monster 6 | HUNTING area target (29,11) | From (26,6)
+[35.640s] Player AUTO: (31,10) -> (31,11)
+[35.640s] Movement hint #287 | Local footstep area: rows 28-32, cols 10-14 | Heard by 2 of 6
+[35.667s] Monster 3 | HUNTING area target (31,10) | From (27,5)
+[35.680s] Player AUTO: (31,11) -> (31,12)
+[35.680s] Movement hint #288 | Local footstep area: rows 28-32, cols 10-14 | Heard by 2 of 6
+[35.720s] Player AUTO: (31,12) -> (31,13)
+[35.720s] Movement hint #289 | Local footstep area: rows 28-32, cols 10-14 | Heard by 2 of 6
+[35.760s] Auto-solve: EVADING toward (31,14); replanning full exit path.
+[35.760s] Player AUTO: (31,13) -> (31,14)
+[35.760s] Movement hint #290 | Local footstep area: rows 28-32, cols 10-14 | Heard by 3 of 6
+[35.760s] Monster 2: Heard the player, switching SEARCHING -> HUNTING.
+[35.772s] Monster 2 | HUNTING area target (31,11) | From (24,17)
+[35.800s] Player AUTO: (31,14) -> (31,15)
+[35.800s] Movement hint #291 | Local footstep area: rows 28-32, cols 15-19 | Heard by 3 of 6
+[35.815s] Monster 3 | HUNTING area target (29,15) | From (26,5)
+[35.840s] Player AUTO: (31,15) -> (30,15)
+[35.840s] Movement hint #292 | Local footstep area: rows 28-32, cols 15-19 | Heard by 3 of 6
+[35.880s] Player AUTO: (30,15) -> (29,15)
+[35.880s] Movement hint #293 | Local footstep area: rows 25-29, cols 15-19 | Heard by 3 of 6
+[35.920s] Monster 2 | HUNTING area target (28,15) | From (25,17)
+[35.920s] Player AUTO: (29,15) -> (28,15)
+[35.920s] Movement hint #294 | Local footstep area: rows 25-29, cols 15-19 | Heard by 4 of 6
+[35.920s] Monster 1: Heard the player, switching SEARCHING -> HUNTING.
+[35.930s] Monster 6 | HUNTING area target (25,15) | From (27,7)
+[35.939s] Monster 1 | HUNTING area target (25,19) | From (22,15)
+[35.960s] Player AUTO: (28,15) -> (27,15)
+[35.960s] Movement hint #295 | Local footstep area: rows 25-29, cols 15-19 | Heard by 4 of 6
+[36.000s] Player AUTO: (27,15) -> (27,16)
+[36.000s] Movement hint #296 | Local footstep area: rows 25-29, cols 15-19 | Heard by 4 of 6
+[36.040s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[36.040s] Auto-solve: WAITING at (27,16) for a safer move.
+[36.120s] Auto-solve: EVADING toward (27,15); replanning full exit path.
+[36.120s] Player AUTO: (27,16) -> (27,15)
+[36.120s] Movement hint #297 | Local footstep area: rows 25-29, cols 15-19 | Heard by 4 of 6
+[36.160s] Auto-solve: EVADING toward (27,14); replanning full exit path.
+[36.160s] Player AUTO: (27,15) -> (27,14)
+[36.160s] Movement hint #298 | Local footstep area: rows 25-29, cols 10-14 | Heard by 4 of 6
+[36.200s] Player AUTO: (27,14) -> (27,15)
+[36.200s] Movement hint #299 | Local footstep area: rows 25-29, cols 15-19 | Heard by 4 of 6
+[36.216s] Monster 2 | HUNTING area target (29,15) | From (25,19)
+[36.226s] Monster 6 | HUNTING area target (29,19) | From (27,9)
+[36.235s] Monster 1 | HUNTING area target (25,17) | From (23,14)
+[36.240s] Auto-solve: EVADING toward (27,14); replanning full exit path.
+[36.240s] Player AUTO: (27,15) -> (27,14)
+[36.240s] Movement hint #300 | Local footstep area: rows 25-29, cols 10-14 | Heard by 4 of 6
+[36.259s] Monster 3 | HUNTING area target (28,11) | From (27,7)
+[36.280s] Player AUTO: (27,14) -> (27,13)
+[36.280s] Movement hint #301 | Local footstep area: rows 25-29, cols 10-14 | Heard by 4 of 6
+[36.320s] Player AUTO: (27,13) -> (27,14)
+[36.320s] Movement hint #302 | Local footstep area: rows 25-29, cols 10-14 | Heard by 4 of 6
+[36.360s] Player AUTO: (27,14) -> (27,13)
+[36.360s] Movement hint #303 | Local footstep area: rows 25-29, cols 10-14 | Heard by 4 of 6
+[36.364s] Monster 2 | HUNTING area target (28,13) | From (26,19)
+[36.374s] Monster 6 | HUNTING area target (25,13) | From (27,10)
+[36.383s] Monster 1 | HUNTING area target (25,12) | From (23,13)
+[36.400s] Director: BACKSTAGE starts | Menace 77
+[36.400s] Monster 6: WITHDRAWING to (27,9)
+[36.400s] Auto-solve: EVADING toward (28,13); replanning full exit path.
+[36.400s] Player AUTO: (27,13) -> (28,13)
+[36.400s] Movement hint #304 | Local footstep area: rows 25-29, cols 10-14 | Heard by 4 of 6
+[36.407s] Monster 3: Movement blocked at (27,8)
+[36.440s] Player AUTO: (28,13) -> (27,13)
+[36.440s] Movement hint #305 | Local footstep area: rows 25-29, cols 10-14 | Heard by 4 of 6
+[36.480s] Player AUTO: (27,13) -> (28,13)
+[36.480s] Movement hint #306 | Local footstep area: rows 25-29, cols 10-14 | Heard by 4 of 6
+[36.520s] Auto-solve: DETOUR committed toward (29,17) | 7 steps | Rechecking safety every action.
+[36.520s] Player AUTO: (28,13) -> (27,13)
+[36.520s] Movement hint #307 | Local footstep area: rows 25-29, cols 10-14 | Heard by 4 of 6
+[36.560s] Auto-solve: EVADING toward (27,14); replanning full exit path.
+[36.560s] Player AUTO: (27,13) -> (27,14)
+[36.560s] Movement hint #308 | Local footstep area: rows 25-29, cols 10-14 | Heard by 4 of 6
+[36.600s] Monster 3: WITHDRAWING to (25,1)
+[36.600s] Auto-solve: EVADING toward (27,15); replanning full exit path.
+[36.600s] Player AUTO: (27,14) -> (27,15)
+[36.600s] Movement hint #309 | Local footstep area: rows 25-29, cols 15-19 | Heard by 4 of 6
+[36.640s] Auto-solve: EVADING toward (27,16); replanning full exit path.
+[36.640s] Player AUTO: (27,15) -> (27,16)
+[36.640s] Movement hint #310 | Local footstep area: rows 25-29, cols 15-19 | Heard by 4 of 6
+[36.660s] Monster 2 | HUNTING area target (28,17) | From (28,19)
+[36.679s] Monster 1 | HUNTING area target (25,18) | From (25,13)
+[36.680s] Auto-solve: EVADING toward (27,17); replanning full exit path.
+[36.680s] Player AUTO: (27,16) -> (27,17)
+[36.680s] Movement hint #311 | Local footstep area: rows 25-29, cols 15-19 | Heard by 4 of 6
+[36.720s] Auto-solve: EVADING toward (28,17); replanning full exit path.
+[36.720s] Player AUTO: (27,17) -> (28,17)
+[36.720s] Movement hint #312 | Local footstep area: rows 25-29, cols 15-19 | Heard by 4 of 6
+[36.760s] Player AUTO: (28,17) -> (29,17)
+[36.760s] Movement hint #313 | Local footstep area: rows 25-29, cols 15-19 | Heard by 4 of 6
+[36.800s] Auto-solve: Detour reached at (29,17) | Previous waypoint (29,17)
+[36.800s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[36.800s] Auto-solve: WAITING at (29,17) for a safer move.
+[37.271s] Monster 1: Movement blocked at (25,9)
+[37.280s] Auto-solve: EVADING toward (28,17); replanning full exit path.
+[37.280s] Player AUTO: (29,17) -> (28,17)
+[37.280s] Movement hint #314 | Local footstep area: rows 25-29, cols 15-19 | Heard by 4 of 6
+[37.320s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[37.320s] Auto-solve: WAITING at (28,17) for a safer move.
+[37.520s] Auto-solve: BACKTRACK committed toward (27,11) | 7 steps | Rechecking safety every action.
+[37.520s] Auto-solve: EVADING toward (27,17); replanning full exit path.
+[37.520s] Player AUTO: (28,17) -> (27,17)
+[37.520s] Movement hint #315 | Local footstep area: rows 25-29, cols 15-19 | Heard by 4 of 6
+[37.560s] Auto-solve: EVADING toward (27,16); replanning full exit path.
+[37.560s] Player AUTO: (27,17) -> (27,16)
+[37.560s] Movement hint #316 | Local footstep area: rows 25-29, cols 15-19 | Heard by 4 of 6
+[37.567s] Monster 1: Movement blocked at (25,10)
+[37.600s] Auto-solve: EVADING toward (27,15); replanning full exit path.
+[37.600s] Player AUTO: (27,16) -> (27,15)
+[37.600s] Movement hint #317 | Local footstep area: rows 25-29, cols 15-19 | Heard by 4 of 6
+[37.640s] Auto-solve: EVADING toward (27,14); replanning full exit path.
+[37.640s] Player AUTO: (27,15) -> (27,14)
+[37.640s] Movement hint #318 | Local footstep area: rows 25-29, cols 10-14 | Heard by 4 of 6
+[37.680s] Auto-solve: EVADING toward (27,13); replanning full exit path.
+[37.680s] Player AUTO: (27,14) -> (27,13)
+[37.680s] Movement hint #319 | Local footstep area: rows 25-29, cols 10-14 | Heard by 4 of 6
+[37.696s] Monster 2 | HUNTING area target (28,11) | From (29,17)
+[37.715s] Monster 1 | HUNTING area target (25,13) | From (25,10)
+[37.720s] Auto-solve: EVADING toward (27,12); replanning full exit path.
+[37.720s] Player AUTO: (27,13) -> (27,12)
+[37.720s] Movement hint #320 | Local footstep area: rows 25-29, cols 10-14 | Heard by 4 of 6
+[37.760s] Auto-solve: EVADING toward (27,11); replanning full exit path.
+[37.760s] Player AUTO: (27,12) -> (27,11)
+[37.760s] Movement hint #321 | Local footstep area: rows 25-29, cols 10-14 | Heard by 4 of 6
+[37.800s] Director: BACKSTAGE ends | Menace 6
+[37.800s] Auto-solve: Detour reached at (27,11) | Previous waypoint (27,11)
+[37.800s] Auto-solve: All exit routes blocked; standing still so monsters lose the movement hint. Bounded wait; then try a detour or backtrack.
+[37.800s] Auto-solve: WAITING at (27,11) for a safer move.
+[37.854s] Monster 6 | HUNTING area target (28,13) | From (25,9)
+[37.863s] Monster 1 | HUNTING area target (29,11) | From (25,11)
+[37.887s] Monster 3 | HUNTING area target (28,11) | From (25,3)
+[38.020s] Monster 4: Search found nothing, switching SEARCHING -> ROAMING.
+[38.020s] Monster 5: Search found nothing, switching SEARCHING -> ROAMING.
+[38.069s] Monster 4 | ROAMING waypoint (5,6) | From (24,25)
+[38.074s] Monster 5 | ROAMING waypoint (15,4) | From (17,13)
+[38.200s] Director: RELIEF started; player confined, widening monster search areas | Radio area: 25x25 | Retasked: 4 | Interceptors released: 0
+[38.288s] Monster 2 | HUNTING area target (31,6) | From (27,15)
+[38.298s] Monster 6 | HUNTING area target (31,12) | From (26,7)
+[38.307s] Monster 1 | HUNTING area target (31,7) | From (25,8)
+[38.320s] Player stopped moving for 560 ms | Scent fading.
+[38.320s] Monster 1: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[38.320s] Monster 2: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[38.320s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[38.320s] Monster 6: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[38.320s] Auto-solve: EVADING toward (28,11); replanning full exit path.
+[38.320s] Player AUTO: (27,11) -> (28,11)
+[38.320s] Movement hint #322 | Local footstep area: rows 20-32, cols 6-18 | Heard by 4 of 6
+[38.320s] Monster 1: Heard the player, switching SEARCHING -> HUNTING.
+[38.320s] Monster 2: Heard the player, switching SEARCHING -> HUNTING.
+[38.320s] Monster 3: Heard the player, switching SEARCHING -> HUNTING.
+[38.320s] Monster 6: Heard the player, switching SEARCHING -> HUNTING.
+[38.331s] Monster 3 | HUNTING area target (22,7) | From (27,4)
+[38.360s] Auto-solve: EVADING toward (29,11); replanning full exit path.
+[38.360s] Player AUTO: (28,11) -> (29,11)
+[38.400s] Auto-solve: EVADING toward (29,12); replanning full exit path.
+[38.400s] Player AUTO: (29,11) -> (29,12)
+[38.436s] Monster 2 | HUNTING area target (31,12) | From (28,15)
+[38.440s] Player AUTO: (29,12) -> (29,13)
+[38.446s] Monster 6 | HUNTING area target (31,6) | From (27,7)
+[38.455s] Monster 1 | HUNTING area target (23,18) | From (25,7)
+[38.455s] Monster 1: Movement blocked at (25,7)
+[38.480s] Player AUTO: (29,13) -> (28,13)
+[38.520s] Auto-solve: DETOUR committed toward (23,21) | 25 steps | Rechecking safety every action.
+[38.520s] Player AUTO: (28,13) -> (27,13)
+[38.560s] Auto-solve: Detour cancelled; exit route reopened at (27,13) | Previous waypoint (23,21)
+[38.560s] Player AUTO: (27,13) -> (27,14)
+[38.600s] Player AUTO: (27,14) -> (27,15)
+[38.627s] Monster 3: Movement blocked at (26,5)
+[38.640s] Player AUTO: (27,15) -> (27,16)
+[38.680s] Player AUTO: (27,16) -> (27,17)
+[38.720s] Player AUTO: (27,17) -> (28,17)
+[38.720s] Movement hint #323 | Local footstep area: rows 20-32, cols 11-23 | Heard by 4 of 6
+[38.742s] Monster 6 | HUNTING area target (31,11) | From (26,6)
+[38.742s] Monster 6: Movement blocked at (26,6)
+[38.760s] Player AUTO: (28,17) -> (29,17)
+[38.775s] Monster 3 | HUNTING area target (28,11) | From (26,5)
+[38.775s] Monster 3: Movement blocked at (26,5)
+[38.800s] Player AUTO: (29,17) -> (30,17)
+[38.840s] Player AUTO: (30,17) -> (31,17)
+[38.880s] Player AUTO: (31,17) -> (31,18)
+[38.920s] Player AUTO: (31,18) -> (31,19)
+[38.960s] Auto-solve: DETOUR committed toward (23,24) | 17 steps | Rechecking safety every action.
+[38.960s] Player AUTO: (31,19) -> (30,19)
+[39.000s] Auto-solve: Detour cancelled; exit route reopened at (30,19) | Previous waypoint (23,24)
+[39.000s] Player AUTO: (30,19) -> (29,19)
+[39.000s] Monster 4: Heard the player, switching ROAMING -> HUNTING.
+[39.029s] Monster 4 | HUNTING area target (21,22) | From (25,29)
+[39.040s] Player AUTO: (29,19) -> (28,19)
+[39.080s] Player AUTO: (28,19) -> (27,19)
+[39.120s] Player AUTO: (27,19) -> (26,19)
+[39.120s] Movement hint #324 | Local footstep area: rows 20-32, cols 11-23 | Heard by 5 of 6
+[39.120s] Monster 5: Director radio, switching ROAMING -> SEARCHING.
+[39.120s] Director: REPORT 13 | RELIEF | Estimated player area: rows 8-32, cols 8-32 | Remote receivers: 1 | Using local evidence: 5 | Lead investigators: 1
+[39.160s] Player AUTO: (26,19) -> (25,19)
+[39.200s] Player AUTO: (25,19) -> (25,18)
+[39.226s] Monster 5 | SEARCHING area target (9,10) | From (21,11)
+[39.240s] Player AUTO: (25,18) -> (25,17)
+[39.280s] Player AUTO: (25,17) -> (24,17)
+[39.320s] Player AUTO: (24,17) -> (23,17)
+[39.324s] Monster 2 | HUNTING area target (30,15) | From (31,12)
+[39.360s] Player AUTO: (23,17) -> (23,18)
+[39.360s] Auto-solve: Full path to exit updated | 22 steps | Current monster cells avoided.
+[39.400s] Auto-solve: DETOUR committed toward (31,32) | 22 steps | Rechecking safety every action.
+[39.400s] Player AUTO: (23,18) -> (23,19)
+[39.440s] Auto-solve: Detour cancelled; exit route reopened at (23,19) | Previous waypoint (31,32)
+[39.440s] Player AUTO: (23,19) -> (23,20)
+[39.480s] Player AUTO: (23,20) -> (23,21)
+[39.520s] Player AUTO: (23,21) -> (23,22)
+[39.520s] Movement hint #325 | Local footstep area: rows 16-28, cols 16-28 | Heard by 1 of 6
+[39.560s] Player AUTO: (23,22) -> (23,23)
+[39.600s] Player AUTO: (23,23) -> (23,24)
+[39.640s] Player AUTO: (23,24) -> (23,25)
+[39.680s] Monster 3: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[39.680s] Player AUTO: (23,25) -> (24,25)
+[39.720s] Player AUTO: (24,25) -> (25,25)
+[39.760s] Monster 2: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[39.760s] Monster 6: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[39.760s] Player AUTO: (25,25) -> (25,26)
+[39.768s] Monster 2 | SEARCHING area target (31,14) | From (31,15)
+[39.778s] Monster 6 | SEARCHING area target (30,19) | From (27,11)
+[39.800s] Player AUTO: (25,26) -> (25,27)
+[39.811s] Monster 3 | SEARCHING area target (31,12) | From (27,10)
+[39.840s] Monster 1: Lost the scent, switching HUNTING -> SEARCHING the last clue area.
+[39.840s] Auto-solve: DETOUR committed toward (30,29) | 13 steps | Rechecking safety every action.
+[39.840s] Player AUTO: (25,27) -> (25,28)
+[39.880s] Auto-solve: Detour cancelled; exit route reopened at (25,28) | Previous waypoint (30,29)
+[39.880s] Player AUTO: (25,28) -> (25,29)
+[39.917s] Monster 4 | HUNTING area target (23,20) | From (21,31)
+[39.920s] Player AUTO: (25,29) -> (25,30)
+[39.920s] Movement hint #326 | Local footstep area: rows 20-32, cols 20-32 | Heard by 1 of 6
+[39.935s] Monster 1 | SEARCHING area target (20,11) | From (27,14)
+[39.938s] Monster 2 | SEARCHING area target (31,19) | From (31,14)
+[39.948s] Monster 6: Movement blocked at (27,12)
+[39.960s] Player AUTO: (25,30) -> (25,31)
+[40.000s] Player AUTO: (25,31) -> (26,31)
+[40.040s] Player AUTO: (26,31) -> (27,31)
+[40.080s] Player AUTO: (27,31) -> (28,31)
+[40.105s] Monster 1: Movement blocked at (27,13)
+[40.120s] Player AUTO: (28,31) -> (29,31)
+[40.160s] Player AUTO: (29,31) -> (30,31)
+[40.200s] Player AUTO: (30,31) -> (31,31)
+[40.240s] Player AUTO: (31,31) -> (31,32)
+[40.240s] Player REACHED THE EXIT at (31,32)
+[40.240s] Player (31,32) | Manual steps: 0 | Auto steps: 618 | Time: 40.24 s | Auto-solve: OFF | Difficulty: Medium | Director: RELIEF | Menace: 0 | Radio reports: 13 | Radio area: 25x25 | Hint width: 13 | Hunting: 1 | Searching: 5
+Maze Runner V5.5.0 | difficulty=Medium | seed=15 | 33x33 | monsters=6 | ESCAPED | simulation_ms=40240 | auto_steps=618 | withdrawals=5 | withdrawal_steps=91 | junction_scans=1 | compute_ms=54.90

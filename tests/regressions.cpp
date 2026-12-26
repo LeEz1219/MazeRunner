@@ -4,7 +4,7 @@
 
 void run_radio() {
     // Sector privacy also applies to map-wide guidance on the largest boards.
-    for (int size : {5, 33, 63, 101, 501}) {
+    for (int size : {31, 33, 63, 101, 501}) {
         const MazeGraph map(size, size);
         for (auto difficulty : {Difficulty::Low, Difficulty::Medium, Difficulty::High}) {
             const auto profile = difficulty_settings(difficulty);

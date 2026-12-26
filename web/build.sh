@@ -14,7 +14,7 @@ Path('build/web/Shaders.cpp').write_text(
 SHADERS
 em++ -std=c++17 -O3 -DNDEBUG -fexceptions -Iweb/include -Isrc --no-entry \
   web/bridge.cpp src/core/Difficulty.cpp src/{maze,simulation,ai,solver}/*.cpp \
-  src/graphics/{Geometry,Renderer}.cpp build/web/Shaders.cpp src/ui/{Font,UiRenderer,UiState}.cpp \
+  src/graphics/{Geometry,Renderer,Themes}.cpp build/web/Shaders.cpp src/ui/{Font,UiRenderer,UiState}.cpp \
   -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 \
   -sALLOW_MEMORY_GROWTH=1 -sSINGLE_FILE=1 -sMODULARIZE=1 -sEXPORT_NAME=MazeCore \
   -sWASM_ASYNC_COMPILATION=0 -sENVIRONMENT=web,node -sFILESYSTEM=0 \

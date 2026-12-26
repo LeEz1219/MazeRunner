@@ -23,7 +23,7 @@ def main():
     core = sources('core', 'maze', 'simulation', 'ai', 'solver')
     cli = ['src/cli/Simulation.cpp']
     presentation = ['src/ui/UiState.cpp', 'src/ui/Font.cpp', 'src/graphics/Geometry.cpp']
-    graphics = ['src/graphics/Renderer.cpp', 'src/graphics/Shaders.cpp', 'src/ui/UiRenderer.cpp']
+    graphics = ['src/graphics/Themes.cpp', 'src/graphics/Renderer.cpp', 'src/graphics/Shaders.cpp', 'src/ui/UiRenderer.cpp']
     app = ['src/app/GameApplication.cpp', 'src/app/InputHandler.cpp']
     flags = [args.compiler, '-std=c++17', '-Wall', '-Wextra', '-Wpedantic', '-Werror', '-pthread', '-Isrc']
     link = []
@@ -38,7 +38,7 @@ def main():
     if target == 'desktop':
         flags += ['-DGLEW_NO_GLU', '-DGLFW_INCLUDE_NONE']
         files = core + cli + presentation + graphics + app + ['src/app/Desktop.cpp', 'src/main.cpp']
-        output = 'mazerunnerV5.4.6'
+        output = 'mazerunnerV5.5.0'
         link = ['-lglfw', '-lGLEW', '-lGL']
     elif target == 'art':
         files = core + presentation + ['tests/art_import.cpp']

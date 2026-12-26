@@ -9,7 +9,7 @@ from pathlib import Path
 import subprocess
 import time
 
-from verify_package import source_digest
+from evidence import REPLAY_SEEDS, simulation_digest
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = '913fce2024cc9df77da5c0508649aa8a723d3cbf'
@@ -21,7 +21,7 @@ def cases(seeds):
     for side, count, level, seed in itertools.product(
             (33, 63, 101), (0, 1, 5, 10), ('low', 'medium', 'high'), range(1, seeds + 1)):
         yield side, side, count, seed, level, 60000
-    for rows, cols, count in [(5, 5, 0), (21, 31, 5), (32, 62, 10), (501, 501, 10)]:
+    for rows, cols, count in [(32, 62, 10), (501, 501, 10)]:
         for level in ('low', 'medium', 'high'):
             yield rows, cols, count, 26, level, 5000 if rows == 501 else 60000
 
@@ -55,12 +55,13 @@ def main():
     parser.add_argument('--reference', type=Path, help='v5.4.4 source if Git history is unavailable')
     parser.add_argument('--compiler', default='g++')
     parser.add_argument('--jobs', type=int, default=4)
-    parser.add_argument('--seeds', type=int, default=100)
+    parser.add_argument('--seeds', type=int, default=REPLAY_SEEDS)
     parser.add_argument('--output', type=Path, default=ROOT / 'build/replays/summary.json')
     args = parser.parse_args()
     if args.seeds < 1 or args.jobs < 1:
         parser.error('jobs and seeds must be positive')
     work = ROOT / 'build/replays'
+    compiled = simulation_digest(replay=True)
     compile_probes(args, work)
 
     def compare(job):
@@ -81,7 +82,9 @@ def main():
             if changed:
                 failures.append(dict(case=case, fields=changed, baseline=a, candidate=b))
             digest.update(json.dumps([case, a, b]).encode())
-    report = dict(baseline=BASE, baseline_sha256=REFERENCE, source_sha256=source_digest(),
+    if simulation_digest(replay=True) != compiled:
+        raise RuntimeError('Replay inputs changed during the run. Rebuild and retry.')
+    report = dict(baseline=BASE, baseline_sha256=REFERENCE, simulation_sha256=compiled,
                   compiler=subprocess.check_output([args.compiler, '--version'], text=True).splitlines()[0],
                   seeds_per_cell=args.seeds, cases=total, fields=FIELDS, trace_sha256=digest.hexdigest(),
                   mismatches=len(failures), examples=failures[:10], jobs=args.jobs,

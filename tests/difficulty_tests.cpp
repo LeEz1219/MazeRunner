@@ -101,7 +101,7 @@ void test_director_profiles(){
         oscillate(m,first_tick+8*m.settings.relief_ms-100);m.advance_to(first_tick+8*m.settings.relief_ms);
         require(m.director_hint_width()==m.settings.hint_area_size+2*m.settings.max_padding,"relief respects maximum uncertainty");
         m.reset_game();require(m.director_hint_width()==m.settings.hint_area_size,"reset restores profile precision");
-        for(auto dims:std::vector<std::pair<int,int>>{{5,5},{5,51},{51,5}}){
+        for(auto dims:std::vector<std::pair<int,int>>{{31,31},{31,51},{51,31}}){
             auto small=fixture(d,dims.first,dims.second);small.monsters={monster(0,small.terrain.id({3,1}),NEVER)};
             small.move_player(0,1);const auto&hint=small.monsters[0].hint;
             require(hint.min_row>=0&&hint.min_col>=0&&hint.max_row<small.terrain.rows&&hint.max_col<small.terrain.cols,"hint clipping never produces negative bounds");
@@ -115,6 +115,15 @@ int enumerate_paths(const Maze&m,int u,std::vector<unsigned char>&seen,int remai
     if(u==m.terrain.exit_cell)return 1;
     seen[u]=1;int count=0;
     for(int v:m.terrain.neighbors(u))if(v>=0&&!seen[v]){
+        // Prune dead ends on larger maps, keeping this oracle independent of the certificate.
+        std::vector<unsigned char> reachable=seen;
+        std::vector<int> queue{v}; reachable[v]=1;
+        for(size_t i=0;i<queue.size()&&!reachable[m.terrain.exit_cell];++i) {
+            for(int next:m.terrain.neighbors(queue[i])) if(next>=0&&!reachable[next]) {
+                queue.push_back(next);reachable[next]=1;
+            }
+        }
+        if(!reachable[m.terrain.exit_cell])continue;
         count+=enumerate_paths(m,v,seen,remaining-count);if(count>=remaining)break;
     }
     seen[u]=0;return count;
@@ -122,7 +131,10 @@ int enumerate_paths(const Maze&m,int u,std::vector<unsigned char>&seen,int remai
 void test_diversity_certificates(){
     // Every 3x3 interior subgraph catches articulation and off-route cycle errors.
     for(unsigned mask=0;mask<512;++mask){
-        Maze m(5,5,0,nullptr,Difficulty::Low);
+        Maze m(31,31,0,nullptr,Difficulty::Low);
+        // Extend the far corner of this local test pattern to the real exit.
+        for(int r=4;r<=29;++r)m.terrain.grid[m.terrain.id({r,3})]=PATH;
+        for(int c=4;c<=29;++c)m.terrain.grid[m.terrain.id({29,c})]=PATH;
         for(int i=0;i<9;++i)if(mask&(1u<<i))m.terrain.grid[m.terrain.id({1+i/3,1+i%3})]=PATH;
         m.terrain.grid[m.terrain.entrance]=PATH;m.terrain.grid[m.terrain.exit_cell]=EXIT;m.rebuild_graph();
         std::vector<unsigned char> seen(m.terrain.grid.size(),0);int actual=enumerate_paths(m,m.terrain.entrance,seen,4);
@@ -130,7 +142,7 @@ void test_diversity_certificates(){
         require(m.terrain.solution_diversity(true)<=m.terrain.solution_diversity(),"useful-route filter is conservative");
     }
     for(unsigned seed=0;seed<40;++seed){
-        Maze m(5+2*(seed%2),5+2*((seed/2)%2),seed,nullptr,Difficulty::Low);m.generate(0);
+        Maze m(31+2*(seed%2),31+2*((seed/2)%2),seed,nullptr,Difficulty::Low);m.generate(0);
         std::vector<unsigned char> seen(m.terrain.grid.size(),0);
         require(enumerate_paths(m,m.terrain.entrance,seen,4)>=4,"Low generation has four independently enumerated solutions");
     }
@@ -140,7 +152,7 @@ void test_diversity_certificates(){
 
 void test_all_profile_simulation_invariants(){
     for(auto d:{Difficulty::Low,Difficulty::Medium,Difficulty::High})for(unsigned seed=0;seed<12;++seed){
-        Maze a(21,25,seed,nullptr,d),b(21,25,seed,nullptr,d);a.generate(5);b.generate(5);a.set_auto_solve(true);b.set_auto_solve(true);
+        Maze a(31,31,seed,nullptr,d),b(31,31,seed,nullptr,d);a.generate(5);b.generate(5);a.set_auto_solve(true);b.set_auto_solve(true);
         for(Millis time=20;time<=12000&&a.outcome==Outcome::Playing;time+=20){
             int before=a.player;a.advance_to(time);
             require(a.terrain.manhattan(before,a.player)<=1,"player movement remains cardinal at all speeds");
@@ -150,8 +162,8 @@ void test_all_profile_simulation_invariants(){
             check_overlay(a);
         }
         b.advance_to(12000);require(snapshot(a)==snapshot(b)&&a.director_hint_width()==b.director_hint_width(),"all profiles deterministic across frame partitions");
-        Maze free(11,15,seed,nullptr,d);free.generate(0);int optimum=bfs(free,free.player,free.terrain.exit_cell);
-        free.set_auto_solve(true);free.advance_to(10000);
+        Maze free(31,31,seed,nullptr,d);free.generate(0);int optimum=bfs(free,free.player,free.terrain.exit_cell);
+        free.set_auto_solve(true);free.advance_to(100000);
         require(free.outcome==Outcome::Won&&free.automatic_steps==optimum,"no-monster solver remains optimal on every difficulty");
         require(free.elapsed_ms==optimum*AUTO_SOLVE_SPEED_MS,"player speed is unchanged on every difficulty");
     }

@@ -1,7 +1,7 @@
 name: Browser game
 on:
   push:
-    paths: ['web/**', 'src/**', '.github/workflows/browser.yml']
+    paths: ['web/**', 'src/**', 'art/Themes/**', '.github/workflows/browser.yml']
   workflow_dispatch:
 permissions:
   contents: read

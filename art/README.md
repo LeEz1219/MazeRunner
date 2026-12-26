@@ -1,5 +1,7 @@
 # Drawing MazeRunner characters in Figma
 
+For menus, walls, paths and gates, see [the six maze themes](Themes/README.md). The V5.4.6 Figma starter remains an archive for character work.
+
 The designer can replace one character at a time. A first handoff consists of a transparent PNG and a link to its editable Figma frame. No programming is required.
 
 ![The default monster roster](Roster.png)

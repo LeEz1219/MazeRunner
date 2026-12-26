@@ -37,7 +37,7 @@ def png(scale=1, color='66C745', eyes='FFD43B', mixed=False):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--game',type=Path,default=ROOT/'build/mazerunnerV5.4.6')
+    parser.add_argument('--game',type=Path,default=ROOT/'build/mazerunnerV5.5.0')
     parser.add_argument('--check',action='store_true',help='Run the checks (also the default)')
     args=parser.parse_args()
     binary=args.game.resolve()

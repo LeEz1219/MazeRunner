@@ -1,14 +1,14 @@
-# MazeRunner v5.4.6 AI design deep dive
+# MazeRunner v5.5.0 AI design deep dive
 
 The monster reasons from private evidence, the Director regulates the information and duties given to the pack, and the automatic player plans against observed monster positions and a conservative reach model. These are different information sets. A property proved for one does not transfer automatically to the others. Sections 1–5 follow their interactions. Section 6 gives the actual difficulty profiles and measured outcomes. Section 7 proves the terrain and motion guarantees, derives the tactical bounds, and accounts for time and memory.
 
-In v5.4.5 a retreat commits to a physically outward path, a sustained second hunter can support the lead, junction scans rank fresh arms, and every eligible listener can nominate the pack’s learned ambush site. The forecast advances copies of these same retreat paths. A quick comparison pairs the seed-26 encounter in section 5 with the four-edge charge example in section 7. [Production source](src/) · [C++ function guide](01-SourceCode-Deepdive-and-%20Explanation.md) · [Validation procedure](04-Build-Test-and-Reproduce.md)
+In v5.4.5 a retreat commits to a physically outward path, a sustained second hunter can support the lead, junction scans rank fresh arms, and every eligible listener can nominate the pack’s learned ambush site. The forecast advances copies of these same retreat paths. A quick comparison pairs the seed-15 encounter in section 5 with the four-edge charge example in section 7. [Production source](src/) · [C++ function guide](01-SourceCode-Deepdive-and-%20Explanation.md) · [Validation procedure](04-Build-Test-and-Reproduce.md)
 
-## What changes for players in v5.4.6
+## What changes for players in v5.5.0
 
-A searching monster now has an amber bar above it. A hunter has a red chevron. Patrol has neither. The short-lived scan diamond still marks the inspected direction. The HUD can show both SEARCH and HUNT counts. A new sprite, layer name or eye color cannot change a target, role or detection range. [State comparison](artifacts/screenshots/states.png) · [Figma handoff](03-Graphics-Design.md#figma-brief-for-a-complete-redraw)
+A searching monster shows an amber bar. A hunter has a chevron. Patrol has neither state marker. A separate diamond points down the inspected arm during a search scan or toward a player first spotted on High, even if the monster is already hunting by sound. All six themes share the same detection rules. [State comparison](artifacts/screenshots/states.png) · [Figma handoff](03-Graphics-Design.md#figma-brief-for-a-complete-redraw)
 
-The Director knows the player's position but steers distant monsters with intermittent approximate regions. Report timing and precision respond to difficulty and pressure. A report can bring an investigator closer on a large maze without giving it an exact player coordinate. Local sight is a separate channel. The [module walk-through](01-SourceCode-Deepdive-and-%20Explanation.md#trace-a-turn-across-the-boundary) follows one such decision. [Nine verbose comparisons](validation/gameplay.log) matched V5.4.5 after excluding version and compute time.
+The Director knows the player's position but steers distant monsters with intermittent approximate regions. Report timing and precision respond to difficulty and pressure. A report can bring an investigator closer on a large maze without giving it an exact player coordinate. Local sight is a separate channel. The [module walk-through](01-SourceCode-Deepdive-and-%20Explanation.md#trace-a-turn-across-the-boundary) follows one such decision. The [verbose comparison](validation/gameplay.log) covers nine seeded runs against v5.4.6. Section 6 covers the v5.5.0 replay and balance data.
 
 ## 1. Architecture and game rules
 
@@ -24,7 +24,9 @@ A developer changing pursuit runs `maze-regressions radio`, `maze-regressions v5
 
 The player must reach the exit without occupying a monster's cell. Terrain is a rectangular grid containing wall, open-path, and exit cells. Actors are separate from that terrain: a moving monster does not overwrite a wall or corridor character. Coordinates use `(row,column)` in simulation and `(x=column,y=row,z=height)` in rendering. Adjacency is orthogonal, never diagonal. The generated entrance is on the left boundary near the top, and the exit is on the right boundary near the bottom.
 
-The setup permits **0–10 monsters** and dimensions **5–501** per axis. Even dimensions round upward to odd numbers. Width and height can differ. The presets are **Small 33×33**, **Standard 63×63**, and **Large 101×101**. The initial editable defaults are **31×21 with five monsters and Medium difficulty**; Standard is a selectable preset, not the initial form value. Form settings remain available during the application's lifetime but are not saved to a configuration file. Manual moves are ignored while automatic solving is enabled; turn it off with G or the HUD toggle before taking control. Pressing a movement key moves at once; holding it repeats the move after 220 ms and then every 120 ms. These repeats are driven by the maze's simulation clock, not by the operating system's key-repeat events.
+The setup opens at **33×33 with six monsters on Medium**. The 33×33, 63×63 and 101×101 buttons change only the dimensions. Width and height can differ. Choose 0–10 monsters and 5–501 cells per axis. Even sizes round up to the next odd number. Release tests and balance measurements use at least 30 cells on **each** axis. Themes change presentation only.
+
+Press G or use the HUD toggle to switch between manual and automatic play. Manual moves are ignored while the solver runs. Key repeats follow the simulation clock independently of the operating system's repeat setting.
 
 ![Large preset selected](artifacts/screenshots/preset-101.png)
 
@@ -32,11 +34,13 @@ The setup permits **0–10 monsters** and dimensions **5–501** per axis. Even 
 
 Time is represented as signed 64-bit integer milliseconds. An automatic action is due every 40 ms, or 25 action opportunities per simulated second. A wait is an action opportunity but not a successful movement step. Rendering frequency does not change the action interval. Monsters have their own per-profile periods and initially staggered deadlines.
 
-`Maze::advance_to` processes the earliest deadline before proceeding to the next. At equal times it expires scent/search/roles, samples the director, moves due monsters, checks for a terminal result, then dispatches an auto action or held manual repeat. Capture takes precedence when a monster and player coincide. The application applies the first accepted keypress immediately, schedules the first repeat 220 ms later and repeats successful steps every 120 ms. A wall, release, pause, focus loss or control-mode transition can cancel the hold.
+`Maze::advance_to` processes the earliest deadline before proceeding to the next. At equal times it expires scent/search/roles, samples the director, moves due monsters, checks for a terminal result, then dispatches an auto action or held manual repeat. Capture takes precedence when a monster and player coincide. The application applies the first accepted keypress immediately, schedules the first repeat 220 ms later and repeats successful steps every 120 ms. Each repeat takes the most recently pressed direction that is still held and open. A blocked press preserves the current deadline. An older key cannot reverse a step while the opposing direction remains held. Pause, focus loss and mode changes clear all holds.
+
+The application tracks physical keys separately. Hold W, then hold Up and release Up. W keeps the upward direction active. If another direction was pressed between them, releasing Up restores the remaining keys' actual press order. A move that wins or loses the game publishes the result immediately, before another event such as Escape in the same input batch can pause it. [Application regressions](tests/app_tests.cpp)
 
 **Monsters stay frozen until the player's first successful move or until automatic solving is enabled.** At that moment `start_timer` releases them, adding the current time to their spawn-relative deadlines so their staggering is preserved. Before V5.4.2, monsters roamed from time zero. An idle player still reading the screen could then be caught, about 5% of the time within 30 seconds on a 33×33 map with ten monsters, and the result screen read "0.0 seconds, 0 steps". The HUD now shows "MOVE OR PRESS G TO START" until the first input. The run timer and the director's sampling schedule start at the same moment.
 
-The graphical application advances simulation only on the Playing screen. It consumes the complete nonnegative playing interval, including intervals longer than 250 ms, and schedules movement inside that interval. Setup, loading, pause and result screens freeze the game. Focus loss pauses play and cancels the hold. The renderer uses a frame deadline while playing.
+Only the Playing screen advances the simulation. Desktop and browser limit one rendered frame to 250 ms. After a three-second stall the game advances 250 ms, then a normal 16 ms frame advances another 16 ms. The missed time does not accumulate. Setup, loading, pause and results freeze play. Losing focus pauses the game and cancels held directions. The simulation API still accepts long intervals for headless runs and checks each scheduled event in order.
 
 ## 2. Maze generation and multiple solutions
 
@@ -46,23 +50,25 @@ The loop budget is derived from grid area, with a denominator of 100 for maximum
 
 The resulting graph must pass an entrance-to-exit diversity check. Medium and High require at least two distinct simple solutions. An iterative DFS computes discovery times, low-link values, and bridges. If a non-bridge edge lies on the DFS tree route from entrance to exit, a cycle supplies an alternative route between points of that route. A cycle attached only to a side branch does not satisfy this check. This distinction prevents cosmetic loops from being mistaken for meaningful alternate solutions.
 
-Low requires a certificate of at least four choices using biconnected blocks along the route. The implementation derives each block's contribution from its edge and vertex counts, caps contributions/products at four, and applies a minimum block size for meaningful diversity. Within a biconnected block, a cycle rank of r guarantees at least r+1 simple paths between its entry and exit (start from a cycle through both, then each added ear contributes a new path). This is a conservative certificate used by this generator, not an exhaustive enumeration of all simple paths. It also does not claim four edge-disjoint or vertex-disjoint routes: alternatives may share corridors. The included small-graph tests compare these certificates against explicit path enumeration.
+Low requires a certificate of at least four choices using biconnected blocks along the route. The implementation derives each block's contribution from its edge and vertex counts, caps contributions/products at four, and applies a minimum block size for meaningful diversity. Within a biconnected block, a cycle rank of r guarantees at least r+1 simple paths between its entry and exit (start from a cycle through both, then each added ear contributes a new path). This is a conservative certificate used by this generator, not an exhaustive enumeration of all simple paths. It also does not claim four edge-disjoint or vertex-disjoint routes: alternatives may share corridors. The [independent path counter](tests/difficulty_tests.cpp) checks all 512 patterns in a nine-cell region of a 31×31 maze and counts escape paths on generated Low maps.
 
-Generation retries with the same seeded random stream continuing through attempts, so each retry is a new layout. **V5.4.2 caps reseeded attempts at 64.** After that, `add_connections_until_diverse` keeps the current layout and opens connecting walls in seeded batches (one eighth of the candidates per pass, at least one) until the requirement holds. Every pass opens at least one wall, and a fully opened interior satisfies every profile, so generation always terminates. In practice the cap is not reached: over 200 seeds per shape, the worst observed case was 31 attempts (Low, 5×33). Valid topology is checked before monsters spawn, so the guarantee is about terrain. Monsters can still occupy every currently available route later.
+Generation retries with the same seeded random stream continuing through attempts, so each retry is a new layout. **V5.4.2 caps reseeded attempts at 64.** After that, `add_connections_until_diverse` keeps the current layout and opens connecting walls in seeded batches (one eighth of the candidates per pass, at least one) until the requirement holds. Every pass opens at least one wall, and a fully opened interior satisfies every profile, so generation always terminates. Valid topology is checked before monsters spawn, so the guarantee is about terrain. Monsters can still occupy every currently available route later.
 
 ### Graph representation and reusable searches
 
 `rebuild_graph` caches up to four walkable neighbors per cell, degree, dead-end information, terrain distance to the exit, the exit chokepoint tree described in section 3, patrol regions, and a terrain signature. Reverse BFS produces shortest grid-distance fields in linear time in the traversed graph. A **least-recently-used** cache retains up to 24 destination fields with shared ownership; a hit moves to the back, so long-lived monster-target fields are not evicted by churn.
 
+The [graph builder](src/maze/MazeGraph.cpp) records up, down, left and right in four bits of `open_sides` alongside the neighbor list. Full distance fields and [weighted guidance](src/solver/RouteGuidance.cpp) apply the offsets `-cols`, `+cols`, `-1` and `+1` only for open sides. This prevents a horizontal step from wrapping across a row boundary. The mask costs one byte per grid cell, or 251,001 bytes at 501×501.
+
 Threat forecasts request a bounded field of 64 corridor steps. Its sentinel of 65 is a conservative lower bound for any farther cell. Hearing requests the same BFS machinery with the acoustic radius, which may exceed 64 on large maps. The cache identifies a field by source **and radius**. Generation stamps distinguish valid cells and a buffer retained by a live caller stays allocated.
 
 Debug builds (without `NDEBUG`) hash the terrain at each `rebuild_graph` and check the hash at simulation entry points. Editing `grid` without rebuilding then fails with a clear error instead of running on stale adjacency. Release builds skip the check. The exact A* search that V5.4.1 kept in the game class is now only an independent oracle in the tests; the live game never used it.
 
-At the maximum 501×501 grid there are 251,001 cells, so repeated whole-grid work and mesh allocation matter. Iterative graph algorithms avoid deep recursive DFS stacks. The recovery search is separately bounded. With ten monsters on Medium or High, V5.4.2 spends about 4.7–5.8 ms of simulation per 16 ms frame on average, with a worst frame near 20 ms. V5.4.1 spent 12–15 ms on average with worst frames near 80 ms. The gains come from the LRU cache, bounded threat fields, short reservation lists instead of grid-sized arrays, and rebuilding the solver overlay once per frame rather than after every monster event. The graphics guide describes the renderer’s large-map detail policy. These are measurements on one host, not a promise of identical frame rate across devices.
+At the maximum 501×501 grid there are 251,001 cells, so repeated whole-grid work matters. The current renderer uses a tile map for the terrain. Iterative graph algorithms avoid deep recursive DFS stacks. The recovery search is separately bounded. In historical measurements with ten monsters on Medium or High, V5.4.2 spent about 4.7–5.8 ms of simulation per 16 ms frame on average, with a worst frame near 20 ms. V5.4.1 spent 12–15 ms on average with worst frames near 80 ms. The gains come from the LRU cache, bounded threat fields, short reservation lists instead of grid-sized arrays, and rebuilding the solver overlay once per frame rather than after every monster event. The graphics guide describes the renderer’s large-map detail policy. These are measurements on one host, not a promise of identical frame rate across devices.
 
 ## 3. Monster AI: hearing, hunting, searching, and interception
 
-Every monster uses the same behavioral rules. The ten creature appearances are visual variants, not classes with different speed, vision, damage, or intelligence. Spawn IDs give them distinct stable artwork. Spawn selection excludes the entrance/player and exit and keeps monsters on unique open cells. It favors positions sufficiently far from the player using graph distance, but can fall back to nearer candidates when necessary; there is no universal minimum separation guarantee on all allowed sizes. On a very small maze, the requested monster count is also capped by the number of distinct available spawn cells.
+The ten creature appearances share the same rules. The game excludes the entrance and exit, shuffles the remaining open cells and applies its distance preference. It then removes every cell one corridor step from the player. This keeps the seeded order of the remaining candidates. Each monster gets a distinct open cell and a stable appearance. The opening step is clear at time zero, though a monster can still approach before the first repeat. The number of available cells limits how many can spawn. [Spawn logic](src/simulation/Maze.cpp)
 
 Each monster has three independent pieces of state. Its sensory state is `Patrolling`, `Hunting`, or `Searching`. Its role is `Chaser` or `Cutter`. Its pack duty is `Roam`, `Investigate`, `Perimeter`, or `Withdraw`. A listener can still be hunting while it walks away under a withdrawal order. Eye color shows its sensory state.
 
@@ -114,7 +120,7 @@ Expiry is an exact simulation event (`next_monster_state_change`), not a frame-t
 
 `rebuild_graph` builds an exit-rooted depth-first tree with an iterative Tarjan traversal. For each cell it records whether the cell's parent separates that cell's subtree from the exit. When a parent does, every route from anywhere in the subtree to the exit must pass through it. When a new clue is published, `assign_interceptors` starts from the walkable cell of the clue rectangle nearest the exit; it never uses the player's cell. It then walks up that tree for at most 80 links, collecting chokepoints outside the clue area and at least four steps ahead. For each chokepoint, the nearest eligible hunter is sent if it can arrive before a player moving one cell per 80 ms would. Medium sends at most one interceptor and High at most two. Low sends none.
 
-**How the learned ambush chooses its junction in v5.4.6.** Each current listener with a usable clue can nominate, except one in confirmed sight or on a withdrawal order. A radius-four BFS from that listener visits candidates in corridor-distance order. A candidate must lie in the listener’s own rectangle, have at least three open arms and have zero dead-end depth. Across all nominations the game minimizes the ordered pair (corridor distance, cell ID). An earlier listener with no qualifying junction cannot suppress a later listener’s proposal; if two listeners nominate equally near cells, the smaller cell ID wins regardless of listener order.
+**How the learned ambush chooses its junction in v5.5.0.** Each current listener with a usable clue can nominate, except one in confirmed sight or on a withdrawal order. A radius-four BFS from that listener visits candidates in corridor-distance order. A candidate must lie in the listener’s own rectangle, have at least three open arms and have zero dead-end depth. Across all nominations the game minimizes the ordered pair (corridor distance, cell ID). An earlier listener with no qualifying junction cannot suppress a later listener’s proposal; if two listeners nominate equally near cells, the smaller cell ID wins regardless of listener order.
 
 The allocator tries the winning junction before ordinary exit chokepoints. It assigns a distinct eligible hunter only if the hunter can meet the timing test. The ambush uses an eight-step lead at the 80 ms Cutter reference pace, so an assigned candidate must satisfy $d\,T_{hunt}\le640$ ms. On Medium, four cells cost $4\times148=592$ ms and five cost 740 ms. The nominating listener and assigned guard can be different monsters. Nominating a junction depends on local evidence; being selected to guard it still depends on speed, travel distance, available slots and current duties. The nomination phase costs $O(\sum_i(P+B_4(i)))$ with reusable fields, where $P$ is the pool scan and $B_4(i)$ is that listener’s radius-four neighborhood. The allocator’s later travel tests may request a separate radius-64 field. [Interceptor allocation](src/ai/Interception.cpp#L24)
 
@@ -122,7 +128,9 @@ A cutter can hold a reachable chokepoint, then release it at its role deadline. 
 
 ### Corridor sight (High only)
 
-High samples visual contact when each monster is due to act. An uncharged monster needs two successive checks with the player 3–6 open cells away in the same row or column. The first check spends the motion opportunity facing the player. If the player moves from three cells to two before the second check, the notice resets. The renderer draws the directional diamond only in the Searching state. Low and Medium rely on hearing and radio.
+High samples visual contact when each monster is due to act. An uncharged monster needs two successive checks with the player 3–6 open cells away in the same row or column. The first check spends the motion opportunity facing the player. If the player moves from three cells to two before the second check, the notice resets. The renderer draws the directional diamond during a search scan and during this notice, whatever the monster's state. Low and Medium rely on hearing and radio.
+
+A hunter following a sound can still be noticing the player for the first time. The [renderer](src/graphics/Renderer.cpp) checks the active scan deadline and either a search state or a pending sighting. The diamond radius stays between 2.5 and 6.5 screen pixels. [Rendering tests](tests/render_tests.cpp) check all four directions, a hunter without a sighting and disappearance at expiry.
 
 A confirmed charge updates its exact target at 1–6 cells. After losing sight the hunter follows the last observed position. Upon reaching it the monster can continue around the corner only if the player is genuinely visible from the new tile. On High, a charge period is 107 ms, compared with 126 ms for a sound hunt and 120 ms for a held player key after its initial delay. Exact player positions come from firsthand sight.
 
@@ -143,11 +151,11 @@ The exit field classifies monster cells before calculating the route. This lets 
 
 Guidance is a weighted shortest-path field from the exit, computed with Dial's bucket queue. Edge costs are 1 or 25, so 26 circular buckets suffice. The cache key includes the classification, so guidance is rebuilt when a monster crosses the near threshold even if no monster moved. If near or parked monsters cut every route, the solver is "blocked" and uses the terrain-only field for direction.
 
-For a step from v into u, the candidate cost is `1 + entry_penalty(u) + distance[u]`. Relaxation stores the successor u that achieved this value. Simply choosing the neighbor with the lowest remaining distance can hide the cost of entering that neighbor and draw a route through a monster. The overlay follows the stored chain all the way to the exit. An occupied route or the fallback for a disconnected weighted field is amber. With zero monsters a downhill terrain step is sufficient. Tactical decisions may wait, retreat or take another branch.
+For a step from v into u, the candidate cost is `1 + entry_penalty(u) + distance[u]`. Relaxation stores the successor u that achieved this value. Simply choosing the neighbor with the lowest remaining distance can hide the cost of entering that neighbor and draw a route through a monster. The overlay follows the stored chain all the way to the exit. An occupied route or the fallback for a disconnected weighted field is amber. With zero monsters a downhill terrain step is sufficient. Tactical decisions may wait, retreat or take another branch. The clear route uses the current theme color. Its final line stops at the gate threshold so the doorway remains visible.
 
 ![Medium HUD during an investigator withdrawal](artifacts/screenshots/hud.png)
 
-The HUD capture uses seed 8 at 12.400 seconds, while the lead is taking its first physical withdrawal step. The full escape trace in section 5 uses seed 26. [HUD capture](artifacts/screenshots/hud.png) · [Encounter trace](artifacts/results/director-relief.log)
+The [HUD capture](artifacts/screenshots/hud.png) shows a 33×33 Medium game with **five** monsters, seed 12, at 18.600 simulated seconds. The radio area has widened to 25×25 and the pack has taken two withdrawal steps. The [full escape trace](artifacts/results/director-relief.log) uses the default **six** monsters and seed 15.
 
 ### Tactical forecast and beam search
 
@@ -156,6 +164,8 @@ The planner normally looks ahead 12 actions (480 ms). It extends to **18 actions
 For a positive corridor distance d, the physical arrival bound is the remaining time to the first move plus (d − 1) times the fastest permitted step. The periods are 210/148/107 ms on Low/Medium/High. A High sound-hunter that has already noticed a stationary player four tiles away reaches them in 447 ms. Its action-by-action forecast still uses the gait actually predicted at each deadline. Dead-end gates and risk scoring use the physical bound.
 
 The score combines movement/action cost with danger, recent repetitions, decaying visit heat, and the chosen guidance. A wait adds 0.35; reversing toward the prior node adds 0.8; danger is weighted by 2.0 in accumulated cost. Threatened deep dead ends and low-degree endpoints receive extra penalties. Deduplication retains the better candidate for a cell at a given depth. An available goal candidate is preserved before beam truncation. If no goal is reached within the horizon, the search retains a feasible deepest frontier. With no monsters, the code bypasses tactical search and follows the exact terrain shortest-path gradient.
+
+The [beam planner](src/solver/RoutePlanner.cpp) now computes history and visit heat once for each cell in a plan. It shares danger and eligibility only among candidates reaching that cell at the same depth, since a monster can move between depths. Waiting and reversing still depend on the candidate's own parent. A new plan starts a fresh cache.
 
 The state space is approximated: per-cell/per-depth merging and a finite beam do not preserve every distinct history. The result is not a globally optimal time-expanded path and does not prove survival.
 
@@ -179,15 +189,19 @@ Every 200 ms of active play the director samples the player on the simulation cl
 
 An escalation clears the audible heading, sector route and unresolved local-search evidence. It widens the last local clue, the last radio rectangle and each informed monster's **own** memory. It clears stale waypoints, releases cutters and leaves a directly visible High target eligible for sight pursuit. It preserves the source evidence revision and the existing scent/search expiry. A director sample by itself never transmits a new position. Future reports use a wider footprint and longer cooldown. Once padding reaches its cap, another hold period can elapse without repeatedly invalidating broad plans.
 
-Recovery requires that confinement end, the minimum hold elapse and the recovery condition remain true for 2,000 ms. The player must either gain at least six terrain steps toward the exit relative to relief entry or move at least six Manhattan cells from the relief anchor. An automatic player must also have a reachable weighted exit route. Returning to normal narrows subsequent reports. Existing broad memories keep their recorded extent until new evidence arrives.
+Recovery requires that confinement end, the minimum hold elapse and the recovery condition remain true for 2,000 ms. The player must either gain at least six terrain steps toward the exit relative to relief entry or move at least six Manhattan cells from the relief anchor. An automatic player must also have a reachable weighted exit route at the latest solver observation. Auto activation and each automatic action record this value. Refreshing the visible route between actions cannot change it. Returning to normal narrows subsequent reports. Existing broad memories keep their recorded extent until new evidence arrives.
 
-| Time | Default Medium setup, seed 26 |
+**Why a frame used to change the result.** A frame can end after a monster moves but before the next automatic action. Reading a route refreshed for that frame let the Director change precision at a different time. It now uses only the last scheduled solver observation. In the [frame regression](tests/director_tests.cpp), a 31×31 Medium game with five monsters and seed 242 runs to the same final snapshot and hint width in one call or in 40, 16, 8 or 1 ms slices. On the reference toolchain it escapes in 328 steps at 16.240 s.
+
+| Time | Default 33×33 Medium game, six monsters, seed 15 |
 |---|---|
-| 4.000 s | Confinement triggers relief and widens the radio footprint to 21×25. |
-| 21.800 s | Menace reaches 78. Monster 3 receives a withdrawal toward row 12, column 3. |
-| 23.200 s | Backstage ends at menace zero. |
-| 29.400 s | Sustained escape from confinement restores normal clue precision. |
-| 30.800 s | The solver escapes after 330 moves. The pack recorded nine withdrawal steps and four junction scans. |
+| 4.600 s | Relief widens the radio footprint to 25×25 and retasks six monsters. |
+| 6.400 s | Menace reaches 76. Backstage begins and monster 2 withdraws toward row 5, column 9. |
+| 7.800 s | Backstage ends at zero menace. |
+| 11.200 s | Normal 17×17 radio precision returns. |
+| 15.800 s | A new Backstage episode begins. |
+| 16.000 s | Monster 5 joins monster 4 in withdrawal. |
+| 40.240 s | The solver escapes after 618 moves. The pack recorded five withdrawals, 91 withdrawal steps and one junction scan. |
 
 A wider clue can give the player time to get past a choke. The outcome depends on where monsters are and which walkable targets they choose. [Complete event trace](artifacts/results/director-relief.log)
 
@@ -225,41 +239,68 @@ All values below are read from `difficulty_settings`. Lower periods mean more fr
 
 ### Measured escape rates
 
-The release benchmark covers 4,740 deterministic auto-solver games. Five-monster calibration uses seeds 1–400 on 21×21 and 31×31 with a 60-second limit. The pooled calibration counts were Low 748/800 (93.50%), Medium 532/800 (66.50%), High 262/800 (32.75%). The design targets are 92%, 65% and 35%. On the independent square-map holdout (seeds 1201–1400) the counts were Low 376/400 (94.00%), Medium 259/400 (64.75%), High 135/400 (33.75%). Rectangular setup and ten-monster presets are reported separately.
+**The new default escaped in 135 of 200 runs (67.5%).** The automatic player used the 33×33 Medium board with six monsters. Medium runs with eight monsters on 63×63 and ten on 101×101 escaped in 135 and 143 of 200 runs respectively. The size buttons change the dimensions only. Set the monster count separately to repeat these comparisons.
 
-| Cohort | Rows × columns | Monsters | Difficulty | Escaped | Caught | At limit | Escape rate [95% Wilson interval] |
+The [benchmark](scripts/run_calibration.py) records **6,540 games**. Both input dimensions must be at least 30 for release testing and balance measurements. A request for 30×30 rounds up to 31×31. Smaller custom maps remain playable. Each row counts all starts, including games still running at the simulation limit. The limit applies to the benchmark only. These results describe the automatic player and do not estimate a human player's odds.
+
+| Group | Seeds | Limit | Games | Question |
+|---|---|---:|---:|---|
+| Calibration | 1–400 | 60 s | 1,200 | How do the three profiles differ on 31×31 with five monsters? |
+| Presets | 1–60 | 120 s | 540 | How does each preset play with ten monsters? |
+| Holdout | 1201–1400 | 60 s | 600 | Does the 31×31 baseline persist on fresh seeds? |
+| Preset holdout | 1201–1400 | 120 s | 3,600 | How much does raising the count from five to ten matter on each preset? |
+| Medium confirmation | 1501–1700 | 120 s | 600 | How do the 6, 8 and 10 monster choices compare on independent seeds? |
+
+The five-monster 31×31 calibration produced **96.5% Low, 72.5% Medium and 42.25% High**. The holdout produced **95.5%, 72.5% and 42%**. The older 92%, 65% and 35% design targets used a different mix of sizes. Treat them as historical guidance. On the 33×33 Medium holdout, raising the monster count from five to ten reduced escapes from 152 to 78 in the same 200 seeds. On 101×101 the change was from 190 to 148. Keep size, seeds and time limit fixed when comparing a single rule.
+
+#### Outcomes by group
+
+| Group | Map | Monsters | Difficulty | Escaped | Caught | At limit | Escape rate [95% Wilson interval] |
 |---|---|---:|---|---:|---:|---:|---|
-| calibration | 21 × 21 | 5 | Low | 362/400 | 30 | 8 | 90.5% [87.2%, 93.0%] |
-| calibration | 21 × 21 | 5 | Medium | 242/400 | 144 | 14 | 60.5% [55.6%, 65.2%] |
-| calibration | 21 × 21 | 5 | High | 93/400 | 305 | 2 | 23.2% [19.4%, 27.6%] |
-| calibration | 31 × 31 | 5 | Low | 386/400 | 12 | 2 | 96.5% [94.2%, 97.9%] |
-| calibration | 31 × 31 | 5 | Medium | 290/400 | 99 | 11 | 72.5% [67.9%, 76.6%] |
-| calibration | 31 × 31 | 5 | High | 169/400 | 226 | 5 | 42.2% [37.5%, 47.1%] |
-| presets | 33 × 33 | 10 | Low | 52/60 | 8 | 0 | 86.7% [75.8%, 93.1%] |
-| presets | 33 × 33 | 10 | Medium | 26/60 | 33 | 1 | 43.3% [31.6%, 55.9%] |
-| presets | 33 × 33 | 10 | High | 8/60 | 52 | 0 | 13.3% [6.9%, 24.2%] |
-| presets | 63 × 63 | 10 | Low | 57/60 | 3 | 0 | 95.0% [86.3%, 98.3%] |
-| presets | 63 × 63 | 10 | Medium | 38/60 | 22 | 0 | 63.3% [50.7%, 74.4%] |
-| presets | 63 × 63 | 10 | High | 15/60 | 45 | 0 | 25.0% [15.8%, 37.2%] |
-| presets | 101 × 101 | 10 | Low | 59/60 | 1 | 0 | 98.3% [91.1%, 99.7%] |
-| presets | 101 × 101 | 10 | Medium | 46/60 | 14 | 0 | 76.7% [64.6%, 85.6%] |
-| presets | 101 × 101 | 10 | High | 14/60 | 44 | 2 | 23.3% [14.4%, 35.4%] |
-| setup | 21 × 31 | 5 | Medium | 264/400 | 124 | 12 | 66.0% [61.2%, 70.5%] |
-| holdout | 21 × 21 | 5 | Low | 185/200 | 11 | 4 | 92.5% [88.0%, 95.4%] |
-| holdout | 21 × 21 | 5 | Medium | 114/200 | 82 | 4 | 57.0% [50.1%, 63.7%] |
-| holdout | 21 × 21 | 5 | High | 51/200 | 148 | 1 | 25.5% [20.0%, 32.0%] |
-| holdout | 31 × 31 | 5 | Low | 191/200 | 8 | 1 | 95.5% [91.7%, 97.6%] |
-| holdout | 31 × 31 | 5 | Medium | 145/200 | 53 | 2 | 72.5% [65.9%, 78.2%] |
-| holdout | 31 × 31 | 5 | High | 84/200 | 112 | 4 | 42.0% [35.4%, 48.9%] |
-| setup-holdout | 21 × 31 | 5 | Medium | 144/200 | 53 | 3 | 72.0% [65.4%, 77.8%] |
+| Calibration | 31×31 | 5 | Low | 386/400 | 12 | 2 | 96.5% [94.2%, 97.9%] |
+| Calibration | 31×31 | 5 | Medium | 290/400 | 99 | 11 | 72.5% [67.9%, 76.6%] |
+| Calibration | 31×31 | 5 | High | 169/400 | 226 | 5 | 42.25% [37.5%, 47.1%] |
+| Presets | 33×33 | 10 | Low | 52/60 | 8 | 0 | 86.67% [75.8%, 93.1%] |
+| Presets | 33×33 | 10 | Medium | 26/60 | 33 | 1 | 43.33% [31.6%, 55.9%] |
+| Presets | 33×33 | 10 | High | 8/60 | 52 | 0 | 13.33% [6.9%, 24.2%] |
+| Presets | 63×63 | 10 | Low | 57/60 | 3 | 0 | 95% [86.3%, 98.3%] |
+| Presets | 63×63 | 10 | Medium | 38/60 | 22 | 0 | 63.33% [50.7%, 74.4%] |
+| Presets | 63×63 | 10 | High | 15/60 | 45 | 0 | 25% [15.8%, 37.2%] |
+| Presets | 101×101 | 10 | Low | 59/60 | 1 | 0 | 98.33% [91.1%, 99.7%] |
+| Presets | 101×101 | 10 | Medium | 46/60 | 14 | 0 | 76.67% [64.6%, 85.6%] |
+| Presets | 101×101 | 10 | High | 14/60 | 44 | 2 | 23.33% [14.4%, 35.4%] |
+| Holdout | 31×31 | 5 | Low | 191/200 | 8 | 1 | 95.5% [91.7%, 97.6%] |
+| Holdout | 31×31 | 5 | Medium | 145/200 | 53 | 2 | 72.5% [65.9%, 78.2%] |
+| Holdout | 31×31 | 5 | High | 84/200 | 112 | 4 | 42% [35.4%, 48.9%] |
+| Preset holdout | 33×33 | 5 | Low | 198/200 | 2 | 0 | 99% [96.4%, 99.7%] |
+| Preset holdout | 33×33 | 5 | Medium | 152/200 | 47 | 1 | 76% [69.6%, 81.4%] |
+| Preset holdout | 33×33 | 5 | High | 79/200 | 120 | 1 | 39.5% [33.0%, 46.4%] |
+| Preset holdout | 33×33 | 10 | Low | 169/200 | 30 | 1 | 84.5% [78.8%, 88.9%] |
+| Preset holdout | 33×33 | 10 | Medium | 78/200 | 122 | 0 | 39% [32.5%, 45.9%] |
+| Preset holdout | 33×33 | 10 | High | 34/200 | 166 | 0 | 17% [12.4%, 22.8%] |
+| Preset holdout | 63×63 | 5 | Low | 199/200 | 1 | 0 | 99.5% [97.2%, 99.9%] |
+| Preset holdout | 63×63 | 5 | Medium | 181/200 | 19 | 0 | 90.5% [85.6%, 93.8%] |
+| Preset holdout | 63×63 | 5 | High | 116/200 | 82 | 2 | 58% [51.1%, 64.6%] |
+| Preset holdout | 63×63 | 10 | Low | 193/200 | 7 | 0 | 96.5% [93.0%, 98.3%] |
+| Preset holdout | 63×63 | 10 | Medium | 105/200 | 92 | 3 | 52.5% [45.6%, 59.3%] |
+| Preset holdout | 63×63 | 10 | High | 51/200 | 149 | 0 | 25.5% [20.0%, 32.0%] |
+| Preset holdout | 101×101 | 5 | Low | 200/200 | 0 | 0 | 100% [98.1%, 100.0%] |
+| Preset holdout | 101×101 | 5 | Medium | 190/200 | 10 | 0 | 95% [91.0%, 97.3%] |
+| Preset holdout | 101×101 | 5 | High | 146/200 | 53 | 1 | 73% [66.5%, 78.7%] |
+| Preset holdout | 101×101 | 10 | Low | 197/200 | 3 | 0 | 98.5% [95.7%, 99.5%] |
+| Preset holdout | 101×101 | 10 | Medium | 148/200 | 48 | 4 | 74% [67.5%, 79.6%] |
+| Preset holdout | 101×101 | 10 | High | 74/200 | 123 | 3 | 37% [30.6%, 43.9%] |
+| Medium confirmation | 33×33 | 6 | Medium | 135/200 | 65 | 0 | 67.5% [60.7%, 73.6%] |
+| Medium confirmation | 63×63 | 8 | Medium | 135/200 | 62 | 3 | 67.5% [60.7%, 73.6%] |
+| Medium confirmation | 101×101 | 10 | Medium | 143/200 | 55 | 2 | 71.5% [64.9%, 77.3%] |
 
-The [paired replay study](artifacts/results/replay-comparison.json) compares v5.4.6 with v5.4.4 separately from balance calibration. It checks terrain, actor samples, route overlays, Director metrics, verbose events and end states. Matching escape rates alone would miss a changed pursuit that ended in the same capture.
+[Per-game CSV](artifacts/results/calibration-runs.csv) · [Summary and intervals](artifacts/results/calibration.json) · [Experiment definitions](scripts/evidence.py)
 
-Every game has an outcome, seed, simulated duration and step count. [Per-game CSV](artifacts/results/calibration-runs.csv) · [Summary and intervals](artifacts/results/calibration.json)
+The separate [paired replay comparison](artifacts/results/replay-comparison.json) found **zero mismatches in 3,606 cases** against v5.4.4. It compares terrain, actors, decisions, route overlays, Director state, logged events and outcomes at a fixed 40 ms sampling interval. A match at this cadence can miss a display-dependent bug. The [Director tests](tests/director_tests.cpp) also vary the frame interval, and the [application tests](tests/app_tests.cpp) exercise manual input, pauses and held-key timing.
 
 ## 7. Why the navigation algorithms work
 
-The notation uses $N=RC$ for rectangular storage, $V$ for the number of walkable cells, $E$ for undirected walkable adjacencies and $M$ for the number of monsters. The graph is undirected, unweighted for physical travel, and has maximum degree four, so $E\le 2V$. A graph theorem may cost $O(V+E)$ on an adjacency list while its implementation still initializes $N$ array entries. The following bounds distinguish those costs. [Carving and diversity](src/maze/MazeGenerator.cpp#L8) · [Bounded fields](src/maze/MazeGraph.cpp#L206) · [Director](src/ai/EncounterPacing.cpp#L9) · [Scan](src/ai/Inspection.cpp#L26) · [Tactical player](src/solver/RoutePlanner.cpp#L47) A tactical claim about escape needs both this static model and an explicit model of actors and time.
+The notation uses $N=RC$ for rectangular storage, $V$ for the number of walkable cells, $E$ for undirected walkable adjacencies and $M$ for the number of monsters. The graph is undirected, unweighted for physical travel, and has maximum degree four, so $E\le 2V$. A graph theorem may cost $O(V+E)$ on an adjacency list while its implementation still initializes $N$ array entries. The following bounds distinguish those costs. [Carving and diversity](src/maze/MazeGenerator.cpp#L8) · [Bounded fields](src/maze/MazeGraph.cpp#L212) · [Director](src/ai/EncounterPacing.cpp#L9) · [Scan](src/ai/Inspection.cpp#L26) · [Tactical player](src/solver/RoutePlanner.cpp#L47) A tactical claim about escape needs both this static model and an explicit model of actors and time.
 
 ### Carving, loop budgets and certification
 
@@ -309,7 +350,7 @@ Let $B_r$ be the number of cells in a radius-$r$ graph ball, $U$ the sweep union
 
 | Operation | Work | Principal storage and qualification |
 |---|---|---|
-| Build adjacency, prune branches, certify routes | $O(N+E)$ per graph or certificate pass | $O(N+E)$ arrays and explicit stacks |
+| Build adjacency, prune branches, certify routes | $O(N+E)$ per graph or certificate pass | $O(N+E)$ arrays and explicit stacks, including one byte of open-side flags per cell |
 | Full reverse field | $O(N+E)$ cold, scan of at most 24 entries on hit | $O(N)$ per retained field, including externally held references |
 | Bounded field | $O(P+B_r)$ with reusable storage on this degree-four graph | $O(N)$ per buffer, $O(N)$ extra initialization on allocation or epoch wrap |
 | Hearing on one footstep | $O(M)$ broad checks plus at most one shared acoustic field for audibility | Local evidence processing, duties and lesson verification are additional work |

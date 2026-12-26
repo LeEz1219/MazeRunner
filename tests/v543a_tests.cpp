@@ -1,9 +1,9 @@
 #include "Tests.hpp"
 
 void test_weighted_overlay_fork() {
-    Maze maze(9,41,17,nullptr,Difficulty::Medium);
+    Maze maze(31,41,17,nullptr,Difficulty::Medium);
     for(int c=0;c<=39;++c) maze.terrain.grid[maze.terrain.id({1,c})]=PATH;
-    for(int r=1;r<=7;++r) maze.terrain.grid[maze.terrain.id({r,39})]=PATH;
+    for(int r=1;r<=29;++r) maze.terrain.grid[maze.terrain.id({r,39})]=PATH;
     for(int c=19;c<=21;++c) maze.terrain.grid[maze.terrain.id({2,c})]=PATH;
     maze.terrain.grid[maze.terrain.exit_cell]=EXIT;
     maze.rebuild_graph();
@@ -11,23 +11,23 @@ void test_weighted_overlay_fork() {
     maze.monsters={monster(0,maze.terrain.id({1,20}),148)};
     maze.set_auto_solve(true);
     check_overlay(maze);
-    require(maze.overlay_avoids_monsters && maze.solution_overlay.size()==49,
-            "weighted overlay picks the 48-step clear detour over the 46-step occupied route");
+    require(maze.overlay_avoids_monsters && maze.solution_overlay.size()==71,
+            "weighted overlay picks the 70-step clear detour over the 68-step occupied route");
     maze.terrain.grid[maze.terrain.id({2,20})]=WALL;
     maze.rebuild_graph();
     maze.set_auto_solve(true);
     check_overlay(maze);
-    require(!maze.overlay_avoids_monsters && maze.solution_overlay.size()==47,
+    require(!maze.overlay_avoids_monsters && maze.solution_overlay.size()==69,
             "the only remaining route crosses the soft blocker and is amber");
 }
 
 void test_sound_around_walls_and_at_range() {
-    Maze maze(15,31,13,nullptr,Difficulty::Medium);
+    Maze maze(31,31,13,nullptr,Difficulty::Medium);
     for(int c=1;c<=29;++c) {
         maze.terrain.grid[maze.terrain.id({1,c})]=PATH;
         maze.terrain.grid[maze.terrain.id({3,c})]=PATH;
     }
-    for(int r=1;r<=13;++r) maze.terrain.grid[maze.terrain.id({r,29})]=PATH;
+    for(int r=1;r<=29;++r) maze.terrain.grid[maze.terrain.id({r,29})]=PATH;
     maze.terrain.grid[maze.terrain.entrance]=PATH;
     maze.terrain.grid[maze.terrain.exit_cell]=EXIT;
     maze.rebuild_graph();
@@ -43,9 +43,9 @@ void test_sound_around_walls_and_at_range() {
     maze.advance_to(maze.settings.scent_ms);
     require(maze.monsters[0].state==MonsterState::Searching, "a stationary player stops refreshing scent");
 
-    Maze wide(5,501,4,nullptr,Difficulty::High);
+    Maze wide(31,501,4,nullptr,Difficulty::High);
     for(int c=0;c<=499;++c) wide.terrain.grid[wide.terrain.id({1,c})]=PATH;
-    for(int r=1;r<=3;++r) wide.terrain.grid[wide.terrain.id({r,499})]=PATH;
+    for(int r=1;r<=29;++r) wide.terrain.grid[wide.terrain.id({r,499})]=PATH;
     wide.terrain.grid[wide.terrain.exit_cell]=EXIT;
     wide.rebuild_graph();
     wide.reset_game();
@@ -64,10 +64,10 @@ void test_sound_around_walls_and_at_range() {
 }
 
 void test_global_interceptor_reservations() {
-    Maze maze(15,51,3,nullptr,Difficulty::Medium);
+    Maze maze(31,51,3,nullptr,Difficulty::Medium);
     for(int r=1;r<=13;++r) for(int c=1;c<=9;++c) maze.terrain.grid[maze.terrain.id({r,c})]=PATH;
     for(int c=10;c<=49;++c) maze.terrain.grid[maze.terrain.id({7,c})]=PATH;
-    for(int r=7;r<=13;++r) maze.terrain.grid[maze.terrain.id({r,49})]=PATH;
+    for(int r=7;r<=29;++r) maze.terrain.grid[maze.terrain.id({r,49})]=PATH;
     maze.terrain.grid[maze.terrain.entrance]=PATH;
     maze.terrain.grid[maze.terrain.exit_cell]=EXIT;
     maze.rebuild_graph();
@@ -151,10 +151,10 @@ void test_director_radio_without_local_hearing() {
 }
 
 void test_director_relief_retasks_stale_clues_and_guards() {
-    Maze game(15,51,3,nullptr,Difficulty::Medium);
+    Maze game(31,51,3,nullptr,Difficulty::Medium);
     for(int r=1;r<=13;++r) for(int c=1;c<=9;++c) game.terrain.grid[game.terrain.id({r,c})]=PATH;
     for(int c=10;c<=49;++c) game.terrain.grid[game.terrain.id({7,c})]=PATH;
-    for(int r=7;r<=13;++r) game.terrain.grid[game.terrain.id({r,49})]=PATH;
+    for(int r=7;r<=29;++r) game.terrain.grid[game.terrain.id({r,49})]=PATH;
     game.terrain.grid[game.terrain.entrance]=PATH;game.terrain.grid[game.terrain.exit_cell]=EXIT;
     game.rebuild_graph();game.reset_game();
     game.player=game.terrain.id({7,2});
@@ -180,7 +180,11 @@ void test_director_relief_retasks_stale_clues_and_guards() {
     require(searcher.target<0 && searcher.search_until==8000 && searcher.scent_until==NEVER &&
             searcher.hint.min_col==31 && searcher.hint.max_col==43 && !searcher.hint.contains(game.terrain.point(game.player)),
             "stale radio evidence widens around its own sector without disclosing the current player or extending its life");
+    // Complete the missed 4000 ms left step. Starting the next oscillation
+    // one cell farther right would shorten the progress-based radio interval.
+    require(game.move_player(0,-1),"resume the same two-cell oscillation");
     oscillate(game,doubled-100);
+    require(2*game.radio_interval_ms()==doubled,"route progress remains fixed during relief");
     require(game.director_reports()==reports && guard.role==MonsterRole::Chaser,"relief spaces reports and suppresses new guards");
     game.advance_to(doubled);game.move_player(0,1);
     require(game.director_reports()==reports+1 && guard.role==MonsterRole::Chaser,"doubled radio cadence resumes with broad search only");
@@ -212,7 +216,7 @@ void test_hunter_retains_radio_until_scent_fades() {
 }
 
 void test_director_observes_solver_waits() {
-    auto game=open_maze(21,31);
+    auto game=open_maze(31,31);
     game.monsters={monster(0,game.terrain.id({18,29}),NEVER)};
     game.set_auto_solve(true);
     // Isolate the director scheduler: an active solver has an open route but
@@ -224,8 +228,8 @@ void test_director_observes_solver_waits() {
     require(game.director_hint_width()>game.settings.hint_area_size && game.director_reports()==0 &&
             game.monsters[0].state==MonsterState::Patrolling,"solver inactivity counts even before a scent or blocked-route flag exists");
 
-    std::ostringstream log;Maze real(21,31,8,&log);
-    real.generate(5);real.set_auto_solve(true);real.advance_to(60000);
+    std::ostringstream log;Maze real(33,33,15,&log);
+    real.generate(6);real.set_auto_solve(true);real.advance_to(60000);
     const auto trace=log.str();auto relief=trace.find("Director: RELIEF started");
     require(relief!=std::string::npos && trace.find("Director: NORMAL precision restored",relief)!=std::string::npos,
             "a generated game enters relief and returns to normal through the normal simulation loop");

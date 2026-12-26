@@ -55,10 +55,21 @@ std::vector<int> RoutePlanner::beam_plan(const MazeGraph& terrain, int player, c
         if (a.cell != b.cell) return a.cell < b.cell;
         return a.parent < b.parent;
     };
-    for (int depth = 0; depth < forecast.horizon; ++depth) {
-        if (++beam_epoch == 0) {
-            std::fill(beam_seen.begin(), beam_seen.end(), 0); ++beam_epoch;
+    if (++beam_epoch == 0) {
+        std::fill(beam_seen.begin(), beam_seen.end(), 0); ++beam_epoch;
+    }
+    beam_cells.clear();
+    const auto memo = [&](int v) -> CellMemo& {
+        if (beam_seen[v] != beam_epoch) {
+            beam_seen[v] = beam_epoch; beam_index[v] = static_cast<int>(beam_cells.size());
+            CellMemo fresh;
+            fresh.repeat_cost = 0.1 * static_cast<int>(std::count(player_history.begin(), player_history.end(), v));
+            fresh.heat_cost = 0.5 * visit_heat(visits[v], now);
+            beam_cells.push_back(fresh);
         }
+        return beam_cells[beam_index[v]];
+    };
+    for (int depth = 0; depth < forecast.horizon; ++depth) {
         candidates.clear();
         candidates.reserve(frontier.size() * 5);
         for (int parent : frontier) {
@@ -67,10 +78,14 @@ std::vector<int> RoutePlanner::beam_plan(const MazeGraph& terrain, int player, c
             std::copy(terrain.adjacency[previous.cell].begin(), terrain.adjacency[previous.cell].end(), moves.begin() + 1);
             for (int v : moves) {
                 if (v < 0 || guidance[v] == INF_DISTANCE) continue;
-                double danger;
-                if (!evaluate_action(terrain, forecast, v, depth, conservative, danger)) continue;
-                int repeats = static_cast<int>(std::count(player_history.begin(), player_history.end(), v));
-                double cost = previous.cost + 1.0 + 2.0 * danger + 0.1 * repeats + 0.5 * visit_heat(visits[v], now);
+                CellMemo& cell = memo(v);
+                if (cell.action_depth != depth) {
+                    cell.action_depth = depth;
+                    cell.allowed = evaluate_action(terrain, forecast, v, depth, conservative, cell.danger);
+                }
+                if (!cell.allowed) continue;
+                const double danger = cell.danger;
+                double cost = previous.cost + 1.0 + 2.0 * danger + cell.repeat_cost + cell.heat_cost;
                 if (v == previous.cell) cost += 0.35;
                 if (previous.parent >= 0 && tree[previous.parent].cell == v) cost += 0.8;
                 // Penalize entering deep branches only while a threat is nearby.
@@ -78,11 +93,11 @@ std::vector<int> RoutePlanner::beam_plan(const MazeGraph& terrain, int player, c
                 // Prefer a junction over a blind branch when danger is comparable.
                 if (danger > 0 && terrain.degrees[v] < 2 && v != terrain.exit_cell) cost += 2.0;
                 PlanNode candidate{v, parent, depth + 1, cost, cost + guidance[v]};
-                if (beam_seen[v] == beam_epoch) {
-                    auto& old = candidates[beam_index[v]];
+                if (cell.candidate_depth == depth) {
+                    auto& old = candidates[cell.candidate];
                     if (better(candidate, old)) old = candidate;
                 } else {
-                    beam_seen[v] = beam_epoch; beam_index[v] = static_cast<int>(candidates.size());
+                    cell.candidate_depth = depth; cell.candidate = static_cast<int>(candidates.size());
                     candidates.push_back(candidate);
                 }
             }

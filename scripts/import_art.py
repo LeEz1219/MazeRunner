@@ -37,7 +37,7 @@ def render(binary, source):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--game',type=Path,default=ROOT/'build/mazerunnerV5.4.6')
+    parser.add_argument('--game',type=Path,default=ROOT/'build/mazerunnerV5.5.0')
     parser.add_argument('--source',type=Path,default=ROOT/'design/masters')
     parser.add_argument('--output',type=Path,default=ROOT/'src/graphics/EmbeddedSprites.hpp')
     parser.add_argument('--check',action='store_true')

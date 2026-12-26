@@ -117,6 +117,7 @@ void MazeGraph::rebuild_graph() {
     const int n = static_cast<int>(grid.size());
     adjacency.assign(n, {-1, -1, -1, -1});
     degrees.assign(n, 0);
+    open_sides.assign(n, 0);
     open_cells.clear();
     for (int u = 0; u < n; ++u) {
         if (!walkable(u)) continue;
@@ -124,7 +125,10 @@ void MazeGraph::rebuild_graph() {
         Point p = point(u);
         for (int d = 0; d < 4; ++d) {
             int v = id({p.r + directions[d].r, p.c + directions[d].c});
-            if (walkable(v)) { adjacency[u][d] = v; ++degrees[u]; }
+            if (walkable(v)) {
+                adjacency[u][d] = v; ++degrees[u];
+                open_sides[u] = static_cast<std::uint8_t>(open_sides[u] | (1 << d));
+            }
         }
     }
     // Prune leaves toward junctions; protect the entrance-to-exit backbone.
@@ -189,11 +193,13 @@ std::shared_ptr<const std::vector<int>> MazeGraph::distance_field(int destinatio
         (*distances)[destination] = 0;
         queue.push_back(destination);
     }
+    const auto step = offsets();
+    int* const field = distances->data();
     for (std::size_t head = 0; head < queue.size(); ++head) {
-        int u = queue[head];
-        for (int v : adjacency[u]) if (v >= 0 && (*distances)[v] == INF_DISTANCE) {
-            (*distances)[v] = (*distances)[u] + 1;
-            queue.push_back(v);
+        const int u = queue[head];
+        for (int d = 0; d < 4; ++d) if (open_sides[u] >> d & 1) {
+            const int v = u + step[d];
+            if (field[v] == INF_DISTANCE) { field[v] = field[u] + 1; queue.push_back(v); }
         }
     }
     if (fields.size() >= 24) fields.pop_front();

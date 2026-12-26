@@ -2,6 +2,8 @@
 """Configure, build, and test MazeRunner with CMake/CTest; record logs under artifacts/results/cmake."""
 import argparse, datetime, json, os, pathlib, re, shutil, subprocess, sys, time
 
+from verify_package import native_digest
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
 p = argparse.ArgumentParser(description=__doc__)
@@ -49,6 +51,7 @@ def run(name, command, timeout=1800):
     return process.stdout
 
 status = 0
+compiled = native_digest()
 summary = {}
 try:
     version = run('cmake-version', ['cmake', '--version']).splitlines()[0]
@@ -66,6 +69,8 @@ try:
     if not match or int(match.group(3)) == 0:
         raise RuntimeError('CTest did not report a positive test count; see artifacts/results/cmake/ctest.log')
     tests = re.findall(r'Test\s+#\d+: (\S+) \.+\s+(\w+)', output)
+    if compiled != native_digest():
+        raise RuntimeError('Native validation inputs changed during the run. Rebuild and retry.')
     summary = dict(cmake=version, graphical_target=not args.headless, generator=args.generator or 'default',
                    tests_total=int(match.group(3)),
                    tests_failed=int(match.group(2)),
@@ -80,5 +85,5 @@ finally:
         recorded_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
         cmake_configure_build_ctest_status='passed' if status == 0 else 'failed',
         scope='Real CMake configure, Release build with warnings as errors, and CTest run on this Linux host.',
-        summary=summary, checks=records), indent=2) + '\n')
+        native_sha256=compiled, summary=summary, checks=records), indent=2) + '\n')
 sys.exit(status)

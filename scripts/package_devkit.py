@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, help='archive destination (default: dist/)')
+    parser.add_argument('--check', action='store_true', help='verify existing ZIP contents without replacing the file')
     args = parser.parse_args()
     subprocess.run([sys.executable, str(ROOT / 'scripts/verify_package.py')], check=True)
     manifest = json.loads((ROOT / 'manifest.json').read_text(encoding='utf-8'))
@@ -23,6 +24,15 @@ def main():
     paths = sorted([item['path'] for item in manifest['files']] + ['manifest.json', 'SHA256SUMS'])
     if output in {(ROOT / path).resolve() for path in paths}:
         parser.error('choose an output path outside the manifest payload')
+    if args.check:
+        with zipfile.ZipFile(output) as archive:
+            if archive.namelist() != [folder + '/' + name for name in paths]:
+                parser.error('distributed archive membership or order differs from the release')
+            for name in paths:
+                if archive.read(folder + '/' + name) != (ROOT / name).read_bytes():
+                    parser.error('stale archive member: ' + name)
+        print(f'PASS: {output.name} matches all {len(paths)} approved files')
+        return
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=output.parent, delete=False) as handle:
         temporary = Path(handle.name)

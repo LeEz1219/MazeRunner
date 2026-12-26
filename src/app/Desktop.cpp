@@ -2,6 +2,7 @@
 #include "app/GameApplication.hpp"
 #include "app/InputHandler.hpp"
 #include <GLFW/glfw3.h>
+#include <algorithm>
 #include <chrono>
 #include <thread>
 #include <stdexcept>
@@ -56,7 +57,9 @@ int run_graphical(std::uint32_t seed,bool quiet,bool verbose,
             const auto frame_deadline=current+std::chrono::microseconds(4166);
             Millis delta=std::chrono::duration_cast<std::chrono::milliseconds>(current-previous).count();
             previous+=std::chrono::milliseconds(delta);
-            app.tick(delta);glfwPollEvents();
+            // A stalled loop (window drag, sleep, debugger) must not be replayed as one
+            // burst the player cannot react to. The browser build uses the same cap.
+            app.tick(std::min<Millis>(delta,MAX_FRAME_MS));glfwPollEvents();
             if(app.ui.quit||glfwWindowShouldClose(window))break;
             if(app.ui.screen==Screen::Setup&&app.maze)app.discard_game();
             app.finish_generation(glfwGetWindowAttrib(window,GLFW_FOCUSED)==GLFW_TRUE);

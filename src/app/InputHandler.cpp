@@ -13,7 +13,7 @@ std::pair<float,float> ui_cursor(GLFWwindow* window) {
 /// Route menu navigation and game controls according to the visible screen.
 void key_callback(GLFWwindow* window,int key,int,int action,int mods) {
     auto* app=static_cast<GameApplication*>(glfwGetWindowUserPointer(window));if(!app)return;
-    if(action==GLFW_RELEASE) {if(key==app->held_key)app->release_hold();return;}
+    if(action==GLFW_RELEASE) {app->release_key(key);return;}
     if(action!=GLFW_PRESS&&action!=GLFW_REPEAT)return;
     auto& ui=app->ui;
     // Esc never quits: it leaves a text field, pauses/resumes, or leaves results.
@@ -39,7 +39,14 @@ void key_callback(GLFWwindow* window,int key,int,int action,int mods) {
         return;
     }
     if(action!=GLFW_PRESS)return;
-    if(key==GLFW_KEY_ENTER||key==GLFW_KEY_KP_ENTER||key==GLFW_KEY_SPACE) {ui.activate(ui.focus,app->maze.get());return;}
+    if(key==GLFW_KEY_ENTER||key==GLFW_KEY_KP_ENTER||key==GLFW_KEY_SPACE) {
+        if (ui.screen==Screen::Playing && (ui.focus==Control::AutoSolve || ui.focus==Control::Pause)) app->release_hold();
+        ui.activate(ui.focus,app->maze.get());return;
+    }
+    if(ui.screen==Screen::Setup&&(key==GLFW_KEY_LEFT||key==GLFW_KEY_RIGHT)) {
+        ui.activate(key==GLFW_KEY_LEFT?Control::ThemePrev:Control::ThemeNext);
+        return;
+    }
     if(key==GLFW_KEY_Q) {ui.quit=true;return;}
     if(ui.screen!=Screen::Playing||!app->maze||!app->renderer)return;
     if(key==GLFW_KEY_HOME) {app->renderer->reset_view();return;}
@@ -64,7 +71,10 @@ void character_callback(GLFWwindow* window,unsigned int codepoint) {
 void mouse_callback(GLFWwindow* window,int button,int action,int) {
     if(button!=GLFW_MOUSE_BUTTON_LEFT)return;
     auto* app=static_cast<GameApplication*>(glfwGetWindowUserPointer(window));if(!app)return;
+    const bool playing=app->ui.screen==Screen::Playing;
+    const bool automatic=app->maze && app->maze->auto_solve;
     auto p=ui_cursor(window);app->ui.pointer_button(action==GLFW_PRESS,p.first,p.second,app->maze.get());
+    if (playing && (app->ui.screen!=Screen::Playing || (app->maze && automatic!=app->maze->auto_solve))) app->release_hold();
 }
 
 /// Keep camera zoom available during play without changing any game state.

@@ -9,11 +9,13 @@
 // are embedded, so menus require neither a font package nor image asset files.
 class UiRenderer {
     MonsterArt art;
-    GLuint program=0,vao=0,buffer=0;
+    GLuint program=0,vao=0,buffer=0,landscape=0;
+    Theme loaded=Theme::Count;
     GLint projection=-1;
     std::vector<Vertex> vertices;
-    const RGB ink{0.055f,0.07f,0.085f}, panel{0.085f,0.105f,0.125f};
-    const RGB white{0.92f,0.92f,0.86f},muted{0.56f,0.62f,0.66f},gold{0.87f,0.71f,0.39f};
+    RGB ink{},panel{},white{},muted{},gold{},edge{},alert{};
+    void draw_landscape(Theme theme, UiTransform transform, int height);
+    void flush();
     void rect(UiRect box,RGB color);
     void border(UiRect b,RGB color,float thickness=2);
     void text(float x,float y,std::string value,float size,RGB color,bool preserve_case=false);
@@ -21,7 +23,7 @@ class UiRenderer {
     void icon(float x,float y,const PixelSprite& sprite,float size,bool hunting=false);
     void widget(const UiWidget& w,const UiState& ui);
     void setup(const UiState& ui);
-    void hud(const Maze& maze);
+    void hud(const Maze& maze, Theme theme);
     void release();
 public:
     explicit UiRenderer(const MonsterArt& artwork = {});

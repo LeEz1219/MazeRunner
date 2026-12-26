@@ -70,8 +70,15 @@ int main(){try{
         GameApplication app(42,true,true,false,Difficulty::High);GLFWwindow w;w.app=&app;
         require(app.ui.screen==Screen::Setup&&!app.maze,"launch shows setup without terminal input");
         require(app.ui.form.difficulty==Difficulty::High,"CLI difficulty preselects card");
+        for(int theme=0;theme<int(Theme::Count);++theme) {
+            app.draw(1280,960);
+            require(int(app.ui.form.theme)==theme,"next theme selects the expected menu");
+            click(w,Control::ThemeNext);
+        }
+        key(w,GLFW_KEY_LEFT);require(app.ui.form.theme==Theme::SunkenKeep,"left wraps to last theme");
+        key(w,GLFW_KEY_RIGHT);require(app.ui.form.theme==Theme::Moonkeep,"right wraps to first theme");
         app.draw(1280,960);click(w,Control::Low);click(w,Control::Small);
-        click(w,Control::Width);character_callback(&w,'2');character_callback(&w,'0');
+        click(w,Control::Width);character_callback(&w,'3');character_callback(&w,'0');
         key(w,GLFW_KEY_ENTER);
         require(app.ui.screen==Screen::Setup&&app.ui.focus==Control::Start,"Enter commits field without starting");
         click(w,Control::Height);key(w,GLFW_KEY_ESCAPE);
@@ -79,7 +86,7 @@ int main(){try{
         key(w,GLFW_KEY_ESCAPE);require(!app.ui.quit&&app.ui.screen==Screen::Setup,"Esc on setup never quits");
         key(w,GLFW_KEY_ENTER);require(app.ui.screen==Screen::Loading,"keyboard Start enters loading");
         app.draw(1280,960);app.begin_generation();app.begin_generation();ready(app);
-        require(app.maze->terrain.cols==21&&app.maze->terrain.rows==33&&app.maze->monsters.size()==5,"form transferred to maze");
+        require(app.maze->terrain.cols==31&&app.maze->terrain.rows==33&&app.maze->monsters.size()==6,"form transferred to maze");
         require(app.maze->difficulty==Difficulty::Low,"selected difficulty reaches simulation");
         auto first_grid=app.maze->terrain.grid;
         app.tick(100);auto now=app.maze->now;require(now==100,"active play advances");
@@ -106,6 +113,38 @@ int main(){try{
             int toggled=m.player;app.tick(300);require(m.player==toggled,"an auto-solve toggle cannot resurrect the old hold");
             key(w,GLFW_KEY_S);focus_callback(&w,0);focus_callback(&w,1);click(w,Control::Resume);
             int held=m.player;app.tick(1000);require(m.player==held,"focus loss cancels a held direction");
+            key(w,GLFW_KEY_D,0,GLFW_RELEASE);key(w,GLFW_KEY_S,0,GLFW_RELEASE);
+            // Two physical keys share a direction, and a lifted turn returns to the older key.
+            m.player=m.terrain.id({5,1});
+            key(w,GLFW_KEY_D);key(w,GLFW_KEY_RIGHT);key(w,GLFW_KEY_D,0,GLFW_RELEASE);
+            app.tick(220);require(m.player==m.terrain.id({5,4}),"an alternate key keeps the direction held");
+            key(w,GLFW_KEY_S);key(w,GLFW_KEY_S,0,GLFW_RELEASE);
+            app.tick(220);require(m.player==m.terrain.id({6,5}),"releasing a turn resumes the older key");
+            key(w,GLFW_KEY_RIGHT,0,GLFW_RELEASE);held=m.player;app.tick(1000);require(m.player==held,"no key leaves a stuck direction");
+            // Changes made with the mouse must cancel the old physical key, just like G.
+            for (Control action : {Control::AutoSolve, Control::Pause}) {
+                m.player = m.terrain.id({5,1});
+                key(w, GLFW_KEY_D);
+                click(w, action);
+                click(w, action == Control::Pause ? Control::Resume : Control::AutoSolve);
+                key(w, GLFW_KEY_RIGHT);
+                key(w, GLFW_KEY_RIGHT, 0, GLFW_RELEASE);
+                const int stopped = m.player;
+                app.tick(MANUAL_HOLD_DELAY_MS);
+                require(m.player == stopped, "a cancelled D must not keep an arrow tap walking");
+                key(w, GLFW_KEY_D, 0, GLFW_RELEASE);
+            }
+            // The newest remaining physical key should win, even across aliases.
+            m.player = m.terrain.id({5,1});
+            key(w, GLFW_KEY_D);
+            key(w, GLFW_KEY_S);
+            key(w, GLFW_KEY_RIGHT);
+            key(w, GLFW_KEY_RIGHT, 0, GLFW_RELEASE);
+            require(m.player == m.terrain.id({6,3}), "lifting an alias adds no step");
+            app.tick(MANUAL_HOLD_DELAY_MS);
+            require(m.player == m.terrain.id({7,3}), "S is newer than the surviving D");
+            key(w, GLFW_KEY_S, 0, GLFW_RELEASE);
+            key(w, GLFW_KEY_D, 0, GLFW_RELEASE);
             now=m.now;
         }
         scroll_callback(&w,0,2);require(app.renderer->zoom_factor()>1,"mouse wheel zoom");
@@ -116,7 +155,9 @@ int main(){try{
         key(w,GLFW_KEY_ESCAPE);app.tick(20);require(app.maze->now==now+20,"resume excludes paused time");
         key(w,GLFW_KEY_ESCAPE);click(w,Control::Setup);app.discard_game();
         require(!app.maze&&!app.renderer&&app.ui.screen==Screen::Setup,"New Game releases map and returns setup");
+        click(w,Control::ThemeNext);
         click(w,Control::Start);app.begin_generation();ready(app,false);
+        require(app.ui.form.theme==Theme::NeonEclipse,"generation preserves the selected theme");
         require(app.ui.screen==Screen::Paused&&app.maze->terrain.grid==first_grid,"fixed seed replays and unfocused loading pauses");
         click(w,Control::Setup);app.discard_game();
         click(w,Control::Count);key(w,GLFW_KEY_A,GLFW_MOD_CONTROL);character_callback(&w,'0');
@@ -141,9 +182,16 @@ int main(){try{
     }
     {
         GameApplication app(42,false,true,false,Difficulty::Medium);
+        app.ui.form.height = "31";
         app.ui.request_start();app.begin_generation();ready(app);auto first=app.maze->seed;
         app.ui.show(Screen::Result);app.ui.activate(Control::Again,app.maze.get());app.begin_generation();ready(app);
         require(app.maze->seed!=first,"ordinary replay chooses a fresh maze seed");
+        app.maze->monsters.clear();
+        app.maze->player = app.maze->terrain.exit_cell - 1;
+        GLFWwindow w; w.app = &app;
+        key(w, GLFW_KEY_D);
+        require(app.maze->outcome == Outcome::Won && app.reported && app.ui.screen == Screen::Result,
+                "a manual win is reported before another callback can pause the game");
         app.ui.show(Screen::Paused);app.draw(0,0);
     }
     require(glGetError()==GL_NO_ERROR,"all app draw and destruction paths free of GL errors");

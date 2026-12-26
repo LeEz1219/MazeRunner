@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare deterministic simulation logs. Pass a V5.4.5 executable and the new game."""
+"""Compare deterministic simulation logs. Pass a V5.4.6 executable and the new game."""
 from pathlib import Path
 import argparse
 import re
@@ -11,7 +11,7 @@ def run(binary, n, level, seed):
                              '--difficulty',level,'--verbose'],capture_output=True,
                             check=True,timeout=120,text=True)
     output = re.sub(r'compute_ms=[.0-9]+','',result.stdout)
-    return re.sub(r'Maze Runner V5\.4\.[56]','Maze Runner',output)
+    return re.sub(r'Maze Runner V5\.(?:4\.6|5\.0)','Maze Runner',output)
 
 
 if __name__=='__main__':

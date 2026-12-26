@@ -8,7 +8,9 @@
     ArrowUp:'Up', ArrowDown:'Down', ArrowLeft:'Left', ArrowRight:'Right'};
   const board = gameView($('board'));
   let mode = 'setup', core, config;
-  let held = null, last = 0, remainder = 0, raf = 0;
+  // Every key or finger that is down, by token. The C++ session picks the direction.
+  const held = new Map();
+  let last = 0, remainder = 0, raf = 0;
   const text = (id, value) => { if ($(id).textContent !== value) $(id).textContent = value; };
 
   function icon(id, symbol, name) {
@@ -33,9 +35,12 @@
     copy.getContext('2d').drawImage(spriteCanvas(index,state),0,0);
     $(id).replaceChildren(copy);
   }
-  portrait('hero',0); portrait('door',11); portrait('villain',1,1);
-  const setup = setupMenu($, (w,h,count,level) => {
-    config = {w,h,count,level};
+  portrait('hero',0); portrait('door',11); portrait('villain',1,1);portrait('avatar',0);
+  const setup = setupMenu($, (w,h,count,level,theme) => {
+    config = {w,h,count,level,theme};
+    text('world',THEMES[theme].name);
+    text('runMeta',['Low','Medium','High'][level]+' · '+w+' × '+h);
+    $('board').setAttribute('aria-label',THEMES[theme].name+' maze with knight, monsters and green exit');
     start();
   });
 
@@ -79,6 +84,7 @@
         return;
       }
       core._mr_discard();
+      if (!core._mr_set_theme(config.theme)) throw new Error('Unknown theme');
       board.render(core,mode,true);
       // Present the native loading screen before synchronous maze generation.
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
@@ -173,15 +179,28 @@
     $('result').addEventListener(event,()=>requestAnimationFrame(repaint));
   }
   function release(token) {
-    if (held===null || (token!==undefined && held!==token)) return;
-    held=null;
-    core._mr_release();
-    list('#dpad .pressed').forEach(btn=>btn.classList.remove('pressed'));
+    if (token===undefined) {
+      if (!held.size) return;
+      held.clear();
+      core._mr_release();
+      list('#dpad .pressed').forEach(btn=>btn.classList.remove('pressed'));
+      return;
+    }
+    const direction = held.get(token);
+    if (!direction) return;
+    held.delete(token);
+    if ([...held.values()].includes(direction)) {
+      // Restore physical press order, oldest first, without moving the player.
+      for (const other of held.values()) core._mr_prioritize(...directions[other]);
+      return;
+    }
+    core._mr_lift(...directions[direction]);
+    list('#dpad .pressed').forEach(btn=>{ if (btn.dataset.dir===direction) btn.classList.remove('pressed'); });
   }
   function press(direction,token) {
     if (mode!=='game'||!directions[direction]||core.snapshot()[9]) return;
-    release();
-    held = token;
+    held.delete(token);
+    held.set(token,direction);
     core._mr_press(...directions[direction]);
     draw();
   }
@@ -222,7 +241,7 @@
       e.preventDefault();
       btn.setPointerCapture(e.pointerId);
       press(btn.dataset.dir,e.pointerId);
-      if (held===e.pointerId) btn.classList.add('pressed');
+      if (held.has(e.pointerId)) btn.classList.add('pressed');
     };
     btn.onpointercancel = btn.onpointerup = btn.onlostpointercapture = e=>release(e.pointerId);
     btn.onclick=e=>{ if (!e.detail) {press(btn.dataset.dir,'access'); release('access');} };

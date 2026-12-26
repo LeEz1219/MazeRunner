@@ -1,9 +1,10 @@
 {
-  "recorded_utc": "2026-12-16T00:34:39.696890+00:00",
+  "recorded_utc": "2026-12-26T22:59:03.695190+00:00",
   "cmake_configure_build_ctest_status": "passed",
   "scope": "Real CMake configure, Release build with warnings as errors, and CTest run on this Linux host.",
+  "native_sha256": "d92a081daf9aef126439768d707fb01b243c33257f73ed35af2ab7520fc4f02d",
   "summary": {
-    "cmake": "cmake version 3.31.6",
+    "cmake": "cmake version 4.2.3",
     "graphical_target": true,
     "generator": "Ninja",
     "tests_total": 29,
@@ -133,7 +134,7 @@
       "maze-regressions",
       "maze-render-tests",
       "maze-visibility",
-      "mazerunnerV5.4.6"
+      "mazerunnerV5.5.0"
     ]
   },
   "checks": [
@@ -144,7 +145,7 @@
         "--version"
       ],
       "exit_code": 0,
-      "seconds": 0.483,
+      "seconds": 0.006,
       "status": "passed"
     },
     {
@@ -156,7 +157,7 @@
         "-S",
         ".",
         "-B",
-        "build/cmake",
+        "build/cmake-validation",
         "-DCMAKE_BUILD_TYPE=Release",
         "-DBUILD_TESTING=ON",
         "-DMAZERUNNER_WARNINGS_AS_ERRORS=ON",
@@ -165,7 +166,7 @@
         "-DMAZERUNNER_ART=ON"
       ],
       "exit_code": 0,
-      "seconds": 2.447,
+      "seconds": 0.597,
       "status": "passed"
     },
     {
@@ -173,12 +174,12 @@
       "command": [
         "cmake",
         "--build",
-        "build/cmake",
+        "build/cmake-validation",
         "--parallel",
-        "2"
+        "7"
       ],
       "exit_code": 0,
-      "seconds": 40.077,
+      "seconds": 12.724,
       "status": "passed"
     },
     {
@@ -186,12 +187,12 @@
       "command": [
         "ctest",
         "--test-dir",
-        "build/cmake",
+        "build/cmake-validation",
         "--output-on-failure",
         "--no-tests=error"
       ],
       "exit_code": 0,
-      "seconds": 8.958,
+      "seconds": 7.715,
       "status": "passed"
     }
   ]

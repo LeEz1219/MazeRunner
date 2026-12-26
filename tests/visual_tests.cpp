@@ -3,23 +3,43 @@
 #include "graphics/Sprites.hpp"
 
 void test_geometry_and_projection(){
-    for(auto dims:std::vector<std::pair<int,int>>{{5,5},{13,19},{21,31},{5,101},{101,5},{125,125}}){
+    for(auto dims:std::vector<std::pair<int,int>>{{30,30},{33,33},{63,63},{31,101},{101,31},{125,125}}){
         Maze m(dims.first,dims.second,42,nullptr);m.generate(3);
-        auto mesh=build_wall_mesh(m);require(!mesh.empty()&&mesh.size()%6==0,"walls consist of quad triangles");
-        bool base=false,raised=false;
-        for(const auto&v:mesh){
-            require(v.x>=0&&v.x<=m.terrain.cols&&v.y>=0&&v.y<=m.terrain.rows,"wall stays inside maze bounds");
-            require(v.z>=0&&v.z<=WALL_HEIGHT,"wall height is bounded");
-            require(v.r==v.g&&v.g==v.b,"walls are neutral gray");base=base||v.z==0;raised=raised||v.z==WALL_HEIGHT;
+        auto expected=m;
+        const auto& map=m.terrain;
+        const auto tiles=build_tile_map(m);
+        require(tiles.size()==map.grid.size()*4,"exactly one RGBA texel per cell");
+        require(tiles==build_tile_map(m),"camera and redraws cannot shuffle tiles");
+        require(tiles[4*map.exit_cell+2]==7 && build_tile_map(m,false)[4*map.exit_cell+2]==0,
+                "custom exit replaces the themed gate");
+        int fixtures=0,details=0;
+        for(int u=0;u<int(map.grid.size());++u){
+            const Point p=map.point(u);
+            const bool wall=!map.walkable(u);
+            const auto differs=[&](int r,int c){
+                const int v=map.id({r,c});
+                return wall!=(v>=0 && map.grid[v]==WALL);
+            };
+            const int mask=differs(p.r-1,p.c)+2*differs(p.r,p.c+1)+
+                           4*differs(p.r+1,p.c)+8*differs(p.r,p.c-1);
+            require(tiles[4*u]==mask,"clockwise wall and floor edges match the atlas");
+            require(tiles[4*u+1]/8==(wall?0:1),"tile selects the correct material band");
+            int object=tiles[4*u+2];
+            if(object==1 || object==2){
+                require(wall && (mask&4),"fixtures face south over a floor or outer edge");
+                ++fixtures;
+            } else if(object>=3 && object<=6){
+                require(wall,"wall details never obscure the path");
+                ++details;
+            } else require(object==0 || (object==7 && u==map.exit_cell),"unknown tile object");
         }
-        require(base&&raised,"wall mesh has real height and vertical sides");
+        require(fixtures>0 && details>0,"board carries both fixtures and wall details");
         for(auto viewport:std::vector<std::pair<int,int>>{{1200,900},{1600,600},{600,1000}}){
             auto a=scene_projection(m,viewport.first,viewport.second);
             require(std::abs(a[0]*viewport.first-a[9]*viewport.second/VIEW_SIN)<0.01,"horizontal and camera-vertical scales preserve aspect");
-            for(const auto&v:mesh){
-                float x=a[0]*v.x+a[12],y=a[5]*v.y+a[9]*v.z+a[13],z=a[6]*v.y+a[10]*v.z+a[14];
-                require(std::abs(x)<=1&&std::abs(y)<=1&&std::abs(z)<1,"full view fits every wall in clip volume");
-            }
+            for(float x:{0.0f,float(map.cols)})for(float y:{-10.0f/24,map.rows+6.0f/24})
+                require(std::abs(a[0]*x+a[12])<=1 && std::abs(a[5]*y+a[13])<=1 &&
+                        std::abs(a[6]*y+a[14])<1,"fit includes raised caps and overhanging details");
         }
         std::vector<Vertex> actors;
         std::vector<const PixelSprite*> sprites{&KNIGHT_SPRITE,&EXIT_SPRITE};
@@ -29,10 +49,10 @@ void test_geometry_and_projection(){
             require(actors.size()>100&&actors.size()<20*20*6,"sprite is detailed and has transparent pixels");
             for(const auto&v:actors)require(std::isfinite(v.x)&&std::isfinite(v.y)&&std::isfinite(v.z),"sprite coordinates finite");
         }
-        auto expected=m;std::vector<Vertex> route;m.set_auto_solve(true);append_route(route,m);
+        std::vector<Vertex> route;m.set_auto_solve(true);append_route(route,m,{0.2f,0.7f,1},24);
         require(route.size()==(m.solution_overlay.size()-1)*12,"every full-route segment receives glow and center line");
         expected.set_auto_solve(true);m.advance_to(5000);expected.advance_to(5000);
-        require(snapshot(m)==snapshot(expected),"mesh and sprite generation consume no gameplay RNG");
+        require(snapshot(m)==snapshot(expected),"tile and sprite generation consume no gameplay RNG");
     }
     auto m=fixture(Difficulty::Low);bool threw=false;
     try{scene_projection(m,0,100);}catch(const std::invalid_argument&){threw=true;}
@@ -59,7 +79,7 @@ void test_distinct_monster_silhouettes(){
         require(changed==eyes*6,"hunting changes only the eye pixels");
     }
     for(auto difficulty:{Difficulty::Low,Difficulty::Medium,Difficulty::High}){
-        Maze m(21,31,42,nullptr,difficulty);m.generate(MAX_MONSTERS);
+        Maze m(31,31,42,nullptr,difficulty);m.generate(MAX_MONSTERS);
         std::set<const PixelSprite*> appearances;
         for(const auto& monster:m.monsters)appearances.insert(&monster_appearance(monster.id).sprite);
         require(m.monsters.size()==MAX_MONSTERS&&appearances.size()==MAX_MONSTERS,"ten-monster games spawn ten different appearances");
