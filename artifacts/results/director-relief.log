@@ -1943,4 +1943,4 @@ Monsters wait for the first move or auto-solve | Director confinement: 4000 ms |
 [40.240s] Player AUTO: (31,31) -> (31,32)
 [40.240s] Player REACHED THE EXIT at (31,32)
 [40.240s] Player (31,32) | Manual steps: 0 | Auto steps: 618 | Time: 40.24 s | Auto-solve: OFF | Difficulty: Medium | Director: RELIEF | Menace: 0 | Radio reports: 13 | Radio area: 25x25 | Hint width: 13 | Hunting: 1 | Searching: 5
-Maze Runner V5.5.0 | difficulty=Medium | seed=15 | 33x33 | monsters=6 | ESCAPED | simulation_ms=40240 | auto_steps=618 | withdrawals=5 | withdrawal_steps=91 | junction_scans=1 | compute_ms=54.90
+Maze Runner V5.5.0 | difficulty=Medium | seed=15 | 33x33 | monsters=6 | ESCAPED | simulation_ms=40240 | auto_steps=618 | withdrawals=5 | withdrawal_steps=91 | junction_scans=1 | compute_ms=47.29

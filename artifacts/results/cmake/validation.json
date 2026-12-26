@@ -1,8 +1,8 @@
 {
-  "recorded_utc": "2026-12-26T22:59:03.695190+00:00",
+  "recorded_utc": "2026-12-26T23:06:19.844265+00:00",
   "cmake_configure_build_ctest_status": "passed",
   "scope": "Real CMake configure, Release build with warnings as errors, and CTest run on this Linux host.",
-  "native_sha256": "d92a081daf9aef126439768d707fb01b243c33257f73ed35af2ab7520fc4f02d",
+  "native_sha256": "1a8a23d6a1034d0860a4a897b3ef84e731686fe9dc4ae41e4838fc14b8f2b00f",
   "summary": {
     "cmake": "cmake version 4.2.3",
     "graphical_target": true,
@@ -145,7 +145,7 @@
         "--version"
       ],
       "exit_code": 0,
-      "seconds": 0.006,
+      "seconds": 0.013,
       "status": "passed"
     },
     {
@@ -166,7 +166,7 @@
         "-DMAZERUNNER_ART=ON"
       ],
       "exit_code": 0,
-      "seconds": 0.597,
+      "seconds": 0.269,
       "status": "passed"
     },
     {
@@ -179,7 +179,7 @@
         "7"
       ],
       "exit_code": 0,
-      "seconds": 12.724,
+      "seconds": 1.833,
       "status": "passed"
     },
     {
@@ -192,7 +192,7 @@
         "--no-tests=error"
       ],
       "exit_code": 0,
-      "seconds": 7.715,
+      "seconds": 6.621,
       "status": "passed"
     }
   ]

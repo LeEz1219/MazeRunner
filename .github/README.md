@@ -10,7 +10,7 @@ Lead the knight to the glowing green gate. Monsters follow footsteps, search cor
 
 Start with **Moonkeep** or choose **Neon Eclipse**, **Sakura Moon**, **Frostwatch**, **Ember Crown** or **Sunken Keep**. [Compare the six menus and mazes](../art/Themes/README.md). Each has matching walls, paths, lights, decorations, a gate and a HUD. Switching themes keeps your run settings.
 
-On desktop, use the arrows next to **Theme** or press Left and Right outside a number field. In the browser, choose a name in the theme bar or use the phone selector. The browser remembers your choice when storage is available.
+On desktop, use the arrows next to **Theme** or press Left and Right outside a number field. When Start has focus, you can press Right to preview the next theme and Enter to play it. In the browser, choose a name in the theme bar or use the phone selector. The browser remembers your choice when storage is available.
 
 The default is **Medium, 33 × 33, six monsters**. Choose a 33 × 33, 63 × 63 or 101 × 101 preset, or enter custom dimensions. Select zero monsters for a quiet run or up to ten for pursuit. The clock starts on your first successful step or when you enable the solver.
 

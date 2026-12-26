@@ -44,7 +44,10 @@ void key_callback(GLFWwindow* window,int key,int,int action,int mods) {
         ui.activate(ui.focus,app->maze.get());return;
     }
     if(ui.screen==Screen::Setup&&(key==GLFW_KEY_LEFT||key==GLFW_KEY_RIGHT)) {
+        // A shortcut should leave Enter on the same control, normally Start.
+        const auto focus=ui.focus;
         ui.activate(key==GLFW_KEY_LEFT?Control::ThemePrev:Control::ThemeNext);
+        ui.select(focus);
         return;
     }
     if(key==GLFW_KEY_Q) {ui.quit=true;return;}

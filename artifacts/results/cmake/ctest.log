@@ -6,37 +6,37 @@ Test project ./build/cmake-validation
       Start  3: import_art
  3/29 Test  #3: import_art .......................   Passed    0.06 sec
       Start  4: verify_art
- 4/29 Test  #4: verify_art .......................   Passed    0.44 sec
+ 4/29 Test  #4: verify_art .......................   Passed    0.49 sec
       Start  5: figma-cli
- 5/29 Test  #5: figma-cli ........................   Passed    0.03 sec
+ 5/29 Test  #5: figma-cli ........................   Passed    0.04 sec
       Start  6: figma-invalid
  6/29 Test  #6: figma-invalid ....................   Passed    0.00 sec
       Start  7: regression-feedback
- 7/29 Test  #7: regression-feedback ..............   Passed    1.00 sec
+ 7/29 Test  #7: regression-feedback ..............   Passed    0.60 sec
       Start  8: regression-director
- 8/29 Test  #8: regression-director ..............   Passed    0.50 sec
+ 8/29 Test  #8: regression-director ..............   Passed    0.45 sec
       Start  9: regression-difficulty
- 9/29 Test  #9: regression-difficulty ............   Passed    1.17 sec
+ 9/29 Test  #9: regression-difficulty ............   Passed    0.73 sec
       Start 10: regression-visual
-10/29 Test #10: regression-visual ................   Passed    0.17 sec
+10/29 Test #10: regression-visual ................   Passed    0.10 sec
       Start 11: regression-v542
-11/29 Test #11: regression-v542 ..................   Passed    0.19 sec
+11/29 Test #11: regression-v542 ..................   Passed    0.11 sec
       Start 12: regression-v543a
-12/29 Test #12: regression-v543a .................   Passed    0.36 sec
+12/29 Test #12: regression-v543a .................   Passed    0.21 sec
       Start 13: regression-stalker
-13/29 Test #13: regression-stalker ...............   Passed    0.05 sec
+13/29 Test #13: regression-stalker ...............   Passed    0.03 sec
       Start 14: regression-ui
 14/29 Test #14: regression-ui ....................   Passed    0.00 sec
       Start 15: regression-radio
 15/29 Test #15: regression-radio .................   Passed    0.00 sec
       Start 16: state-visibility
-16/29 Test #16: state-visibility .................   Passed    2.33 sec
+16/29 Test #16: state-visibility .................   Passed    2.25 sec
       Start 17: artwork-egl
-17/29 Test #17: artwork-egl ......................   Passed    0.45 sec
+17/29 Test #17: artwork-egl ......................   Passed    0.59 sec
       Start 18: render-egl
-18/29 Test #18: render-egl .......................   Passed    0.59 sec
+18/29 Test #18: render-egl .......................   Passed    0.61 sec
       Start 19: app-egl
-19/29 Test #19: app-egl ..........................   Passed    0.20 sec
+19/29 Test #19: app-egl ..........................   Passed    0.16 sec
       Start 20: cli-help
 20/29 Test #20: cli-help .........................   Passed    0.00 sec
       Start 21: smoke-33-low
@@ -52,12 +52,12 @@ Test project ./build/cmake-validation
       Start 26: smoke-63-high
 26/29 Test #26: smoke-63-high ....................   Passed    0.01 sec
       Start 27: smoke-101-low
-27/29 Test #27: smoke-101-low ....................   Passed    0.01 sec
+27/29 Test #27: smoke-101-low ....................   Passed    0.02 sec
       Start 28: smoke-101-medium
-28/29 Test #28: smoke-101-medium .................   Passed    0.02 sec
+28/29 Test #28: smoke-101-medium .................   Passed    0.01 sec
       Start 29: smoke-101-high
 29/29 Test #29: smoke-101-high ...................   Passed    0.01 sec
 
 100% tests passed, 0 tests failed out of 29
 
-Total Test time (real) =   7.71 sec
+Total Test time (real) =   6.61 sec

@@ -67,6 +67,15 @@ int main(){try{
     Offscreen egl(1280,960);
     test_held_collision_clock();
     {
+        GameApplication app(42,true,true,false,Difficulty::Medium);GLFWwindow w;w.app=&app;
+        key(w,GLFW_KEY_RIGHT);
+        require(app.ui.form.theme==Theme::NeonEclipse && app.ui.focus==Control::Start,
+                "theme shortcut keeps Start focused");
+        key(w,GLFW_KEY_ENTER);
+        require(app.ui.screen==Screen::Loading && app.ui.form.theme==Theme::NeonEclipse,
+                "Enter after a theme shortcut starts the selected theme");
+    }
+    {
         GameApplication app(42,true,true,false,Difficulty::High);GLFWwindow w;w.app=&app;
         require(app.ui.screen==Screen::Setup&&!app.maze,"launch shows setup without terminal input");
         require(app.ui.form.difficulty==Difficulty::High,"CLI difficulty preselects card");

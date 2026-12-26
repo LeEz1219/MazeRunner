@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "native_sha256": "d92a081daf9aef126439768d707fb01b243c33257f73ed35af2ab7520fc4f02d",
+  "native_sha256": "1a8a23d6a1034d0860a4a897b3ef84e731686fe9dc4ae41e4838fc14b8f2b00f",
   "captures": {
     "game.png": "afc27abf68054a2fdb3a0bcc12e0cc0fa54afeb789ac8554ea04abbc47d9f0d1",
     "hud.png": "9b98fcf9efccd4feeced7a93fc7ea4dcaa89092f6dda304b2302a28d5e25ac49",
@@ -30,7 +30,7 @@
         "--version"
       ],
       "exit_code": 0,
-      "seconds": 0.002,
+      "seconds": 0.003,
       "status": "passed"
     },
     {
@@ -45,7 +45,7 @@
         "10"
       ],
       "exit_code": 0,
-      "seconds": 5.392,
+      "seconds": 3.765,
       "status": "passed"
     },
     {
@@ -72,7 +72,7 @@
         "medium"
       ],
       "exit_code": 0,
-      "seconds": 0.005,
+      "seconds": 0.004,
       "status": "passed"
     },
     {
@@ -89,7 +89,7 @@
         "medium"
       ],
       "exit_code": 0,
-      "seconds": 0.058,
+      "seconds": 0.05,
       "status": "passed"
     },
     {
@@ -104,7 +104,7 @@
         "10"
       ],
       "exit_code": 0,
-      "seconds": 5.195,
+      "seconds": 4.108,
       "status": "passed"
     },
     {
@@ -113,7 +113,7 @@
         "./build/regressions"
       ],
       "exit_code": 0,
-      "seconds": 2.478,
+      "seconds": 2.573,
       "status": "passed"
     },
     {
@@ -128,7 +128,7 @@
         "10"
       ],
       "exit_code": 0,
-      "seconds": 11.631,
+      "seconds": 11.694,
       "status": "passed"
     },
     {
@@ -137,7 +137,7 @@
         "./build/regressions-asan"
       ],
       "exit_code": 0,
-      "seconds": 16.201,
+      "seconds": 18.777,
       "status": "passed"
     },
     {
@@ -155,7 +155,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.007,
+      "seconds": 0.005,
       "status": "passed"
     },
     {
@@ -173,7 +173,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.007,
+      "seconds": 0.004,
       "status": "passed"
     },
     {
@@ -191,7 +191,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.007,
+      "seconds": 0.008,
       "status": "passed"
     },
     {
@@ -209,7 +209,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.006,
+      "seconds": 0.009,
       "status": "passed"
     },
     {
@@ -245,7 +245,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.006,
+      "seconds": 0.005,
       "status": "passed"
     },
     {
@@ -263,7 +263,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.006,
+      "seconds": 0.009,
       "status": "passed"
     },
     {
@@ -281,7 +281,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.008,
+      "seconds": 0.007,
       "status": "passed"
     },
     {
@@ -299,7 +299,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.008,
+      "seconds": 0.009,
       "status": "passed"
     },
     {
@@ -335,7 +335,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.005,
+      "seconds": 0.006,
       "status": "passed"
     },
     {
@@ -353,7 +353,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.008,
+      "seconds": 0.007,
       "status": "passed"
     },
     {
@@ -371,7 +371,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.009,
+      "seconds": 0.012,
       "status": "passed"
     },
     {
@@ -389,7 +389,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.009,
+      "seconds": 0.012,
       "status": "passed"
     },
     {
@@ -425,7 +425,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.01,
+      "seconds": 0.018,
       "status": "passed"
     },
     {
@@ -443,7 +443,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.012,
+      "seconds": 0.016,
       "status": "passed"
     },
     {
@@ -461,7 +461,7 @@
         "--quiet"
       ],
       "exit_code": 0,
-      "seconds": 0.011,
+      "seconds": 0.01,
       "status": "passed"
     },
     {
@@ -476,7 +476,7 @@
         "10"
       ],
       "exit_code": 0,
-      "seconds": 3.479,
+      "seconds": 4.492,
       "status": "passed"
     },
     {
@@ -491,7 +491,7 @@
         "10"
       ],
       "exit_code": 0,
-      "seconds": 3.683,
+      "seconds": 4.138,
       "status": "passed"
     },
     {
@@ -500,7 +500,7 @@
         "./build/render-tests"
       ],
       "exit_code": 0,
-      "seconds": 0.418,
+      "seconds": 0.403,
       "status": "passed"
     },
     {
@@ -515,7 +515,7 @@
         "10"
       ],
       "exit_code": 0,
-      "seconds": 3.815,
+      "seconds": 4.414,
       "status": "passed"
     },
     {
@@ -524,7 +524,7 @@
         "./build/app-tests"
       ],
       "exit_code": 0,
-      "seconds": 0.244,
+      "seconds": 0.163,
       "status": "passed"
     }
   ]

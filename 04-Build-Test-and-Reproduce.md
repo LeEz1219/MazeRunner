@@ -593,7 +593,7 @@ The sanitizer run sets `ASAN_OPTIONS=detect_leaks=0` and `UBSAN_OPTIONS=halt_on_
 | [stalker_tests.cpp](tests/stalker_tests.cpp) | Checks paired retreat paths and forecast isolation, directional scan decisions, the pending-notice 447 ms bound, open and cut-open sector circuits, interrupted hunts, hidden-cell equivalence, failed local alcove inspections, pack jobs and replay timing. |
 | [ui_tests.cpp](tests/ui_tests.cpp) | Release-label glyphs, 33/63/101 presets, dimensions/count validation, pointer and keyboard focus, DPI transform, transitions; top-level portable runner |
 | [render_tests.cpp](tests/render_tests.cpp) | Real offscreen draw/readback, screenshot fixtures, actual shaders, sprite visibility, scan-marker direction and expiry, large-map texture |
-| [app_tests.cpp](tests/app_tests.cpp) | Injected production callbacks, async loading, pauses, Esc never quitting, hold-to-move timing and release, replay seeding, real-GL UI/world composition, error recovery |
+| [app_tests.cpp](tests/app_tests.cpp) | Injected production callbacks, keyboard focus after a theme shortcut, async loading, pauses, Esc never quitting, hold-to-move timing and release, replay seeding, real-GL UI/world composition, error recovery |
 | [egl_test_context.h](tests/egl_test_context.h) | Offscreen application-test context creation and destruction |
 
 The regression runner links individual test translation units. Shared fixtures are declared in [Tests.hpp](tests/Tests.hpp). Run all suites with `build/regressions` or pass one name such as `radio`, `director`, `visual` or `stalker`. Desktop startup and the production entry point are separate compilation units so tests need no source inclusion macros.
@@ -783,7 +783,7 @@ After a native graphical build, the tester records the OS, architecture, compile
 10. With zero monsters the tester can verify the escape screen, elapsed time and step count. Play Again reuses a fixed `--seed`. Other replays select fresh seeds. Change Setup returns the player to configuration.
 11. **Shutdown.** The tester verifies an orderly exit through the UI, Q and the native window close control, and records any startup, shader, DLL or driver errors with the platform details.
 
-12. **Themes.** Cycle through all six menus, including both wrap directions. Check identical settings after each switch. Compare the gate, floor, wall, route and light at fit and close zoom. Open the standalone browser download offline and repeat with keyboard and touch.
+12. **Themes.** From the opening screen, press Right and then Enter. Confirm the game starts in Neon Eclipse. Cycle through all six menus, including both wrap directions. Check identical settings after each switch. Compare the gate, floor, wall, route and light at fit and close zoom. Open the standalone browser download offline and repeat with keyboard and touch.
 
 ## 12. Troubleshooting by symptom
 
